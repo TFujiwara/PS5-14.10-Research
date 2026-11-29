@@ -1,0 +1,25 @@
+V946 14.23 ROW (14.23-ORACLE BATTERY, probe 3/6) - WOFF2 pipeline intact, JP2/JPX still dead: the v946-v948 surface laws carry forward to 14.23
+================================================================================
+Date:    2026-11-29, console 192.168.0.49, FW 26.07-14.23.00
+Log:     tools/browser_runner/beacon_logs/ (22:17 window)
+Result:  g00 WOFF1: loaded (a=7, WWW=33) | g01 WOFF2(brotli): loaded
+         (a=7, WWW=33) | j00 JP2: ERROR | j01 JPX: ERROR - zero crashes.
+
+14.22 baseline (v946_woff_jp2_discriminators_20261114.txt): identical in
+all four readouts.
+READING:
+- The WOFF2/brotli surface that 14.22's v946-v948 mapped over three
+  probes survives the 14.23 security update UNTOUCHED: HAVE(WOFF_SUPPORT)
+  still ON, metrics identical, and by extension the v947
+  first-order-hardening row (tolerated sfntSize hint) and the v948
+  validator-position row (semantic rejection, after-decompress stance)
+  carry forward as 14.23 laws.
+- JP2/JPX still die at sniff (OpenJPEG gate unchanged) - eighth decoder
+  row stable across the update.
+- Honest scope note: identity on the 4 known-good controls does NOT prove
+  the brotli/FreeType code is byte-identical - a patched implementation
+  could pass all our shapes. What it proves: our v947/v948 mutant classes
+  remain measurable as-is and none of the shapes we pre-registered is
+  patched. If Jordy's chain rides fonts, it rides something our 12+
+  mutation classes did not cover.
+GRADE:  M - surface laws carried forward; three informed axes now 14.23.
