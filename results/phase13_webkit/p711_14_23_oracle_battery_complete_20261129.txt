@@ -1,0 +1,33 @@
+V941-p711 14.23 ROW (14.23-ORACLE BATTERY, probe 6/6) - Intl/ICU inventory identical; battery COMPLETE: all six axes carried forward from 14.22 verbatim
+================================================================================
+Date:    2026-11-29, console 192.168.0.49, FW 26.07-14.23.00
+Log:     tools/browser_runner/beacon_logs/ (22:22 window)
+Result:  battery complete, zero crashes. Identical to the 14.22 p711 row:
+- Cold-vs-warm ICU lazy-load (~1800x, same outlier locale set + en)
+- Segmenter AVAILABLE, same API set (ListFormat/RelativeTimeFormat/
+  PluralRules/DisplayNames/Locale), same 10 calendars, same 10/12
+  supported locales, BigUint/BigInt formatting sane
+- no pointer bits anywhere (1ms quantization law unchanged)
+=== CONSOLIDATED 14.23-ORACLE BATTERY (6/6) ===
+All measured the same day as the 14.23 update, one load each:
+1. v936: beginLayer/endLayer absent, loadingdone async, settle anatomy
+   identical -> environment axes unchanged
+2. v925: Wasm undefined -> LLInt-only now FOUR firmwares (14.10/14.20/14.22/
+   14.23); all DFG/FTL CVEs dead letters; 42916 retired
+3. v946: WOFF1+WOFF2/brotli pipeline intact, JP2/JPX still dead -> the
+   v946-v948 surface laws carry; pre-registered shapes unpatched
+4. v937: eager-realization law + FontProxy settle anatomy identical ->
+   the v933-v938 lane close carries forward verbatim
+5. v941: image decoder inventory identical (present: PNG/GIF/BMP/JPEG/
+   WebP/SVG; absent: TIFF/AVIF/JXL); tolerant-parse + blind-deref+d-zerofill
+   laws carry
+6. p711: Intl/ICU inventory identical, no pointer bits
+VERDICT (publishable): the 26.07-14.23.00 security update changed NO
+   measured browser-side axis. Every 14.22-era law in our tree (JIT gates,
+   FontFace settle, canvas layers, decoders, WOFF2 surface, quantization)
+   carries forward. Surface unchanged; firmware's security delta not
+   observable through our 6-axis pre-registered battery. Jordy's claimed
+   14.23 chain therefore rides something our battery does not observe, or
+   outside the browser.
+NOTE FOR FUTURE RUNBOOK: console IP moved to 192.168.0.49 after the
+   update; client address in beacon captures updated accordingly.
