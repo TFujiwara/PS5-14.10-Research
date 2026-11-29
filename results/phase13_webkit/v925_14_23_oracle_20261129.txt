@@ -1,0 +1,16 @@
+V925 14.23 ROW (14.23-ORACLE BATTERY, probe 2/6) - Wasm still undefined: LLInt-only law holds on 14.23
+================================================================================
+Date:    2026-11-29, console 192.168.0.49, FW 26.07-14.23.00
+Log:     tools/browser_runner/beacon_logs/ (22:16 window)
+Result:  typeof WebAssembly === "undefined" -> INTERPRETER-ONLY verdict
+         carried by the probe itself, zero crashes.
+
+14.22 baseline (v925_interpreter_only_decider_20261109.txt): undefined.
+14.23 (this row): undefined. LAW EXTENDS to a fourth firmware:
+14.10 / 14.20 / 14.22 / 14.23 all interpreter-only (OptionsPlayStation
+JIT gates untouched by the security update).
+CONSEQUENCES carried forward unchanged:
+- All DFG/FTL-family CVEs remain dead letters on 14.23 (config-silent).
+- CVE-2023-42916 stays retired as leak candidate (DFG never executes).
+- The AnyLLInt-only constraint on any chain design remains.
+GRADE:  M - era law confirmed on the new firmware.
