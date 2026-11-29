@@ -1,0 +1,18 @@
+V941 14.23 ROW (14.23-ORACLE BATTERY, probe 5/6) - image decoder inventory identical to 14.22 (corrected baseline); tolerant-parse class carries forward
+================================================================================
+Date:    2026-11-29, console 192.168.0.49, FW 26.07-14.23.00
+Log:     tools/browser_runner/beacon_logs/ (22:19 window)
+Result:  inventory complete, zero crashes. vs the CORRECTED 14.22 baseline
+         (v942_incl SVG load + valid-ICO; this v941 file predates the MIME
+         fix hence its SVG/ICO errors are artifacts as classified then):
+- PRESENT: PNG, GIF, BMP, JPEG, WebP, SVG - (ICO inconclusive in this
+  probe shape; the corrected 14.22 reading "ICO loads with valid file"
+  carries as the baseline)
+- ABSENT: TIFF, AVIF, JXL (and per v946-14.23, JP2/JPX)
+- TOLERANT-PARSE class UNCHANGED: png-missing-IEND LOAD, gif-trunc LOAD,
+  bmp-offset-OOB LOAD (blind in-file deref shape from v942), webp
+  riff-lie + trunc LOAD; dims-lies and CRC errors still cleanly rejected.
+READING: Sony's security update did not touch the image-decoder enablement
+  or the first-order validation behavior. v942's BMP laws (blind in-file
+  deref, zero-fill past buffer) carry forward.
+GRADE:  M - axes 5/6 carried; battery complete pending p711.
