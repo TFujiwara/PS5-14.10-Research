@@ -1,0 +1,26 @@
+V936 14.23 ROW (14.23-ORACLE BATTERY, probe 1/6) - beginLayer/OffscreenCanvas/loadingdone/settle anatomy: ALL identical to 14.22
+================================================================================
+Date:    2026-11-29 (post-update bench; console now on 26.07-14.23.00)
+Client:  192.168.0.49 (console IP CHANGED from 192.168.0.39 after the
+         update - DHCP lease; update runbook for future probes)
+Log:     tools/browser_runner/beacon_logs/ (22:15 window, V936-*)
+Result:  four beacons + A-FULFILL, zero crashes.
+
+14.22 baseline (beacons_20261112_200339.log) vs 14.23 (this log):
+- beginLayer = undefined          -> UNCHANGED (Port e0558372 lane stays
+  closed at the API gate; CanvasLayersEnabled still OFF)
+- endLayer = undefined            -> UNCHANGED
+- loadingdone inWindowFlag = 0    -> UNCHANGED (event dispatch still async;
+  no reentry window via FontFaceSet/events)
+- measureText(B) w=6, faceStatus=loaded -> UNCHANGED (local() load resolves
+  synchronously; no in-window settlement)
+- A-FULFILL: typeof=object isFace=true ctor=FontFace -> UNCHANGED (loaded
+  fulfills WITH the face; spec-compliant thenable Get exists but never
+  inside the measureText window)
+READING: the 14.23 security update did NOT touch the FontFace settle
+  anatomy, the canvas-layers enablement, or the event-dispatch timing.
+  The environment rows from the 14.22 campaign carry forward as 14.23
+  laws. Jordy's claimed exploit presumably rides something else (or
+  browser-independent).
+GRADE:  M - first 14.23 device row; carry-forward confirmed for 4 measured
+  environment axes.
