@@ -1,0 +1,24 @@
+EXTERNAL SIGNAL - Jordy (@couldbeautism) 14.23 jailbreak claim, 2026-11-29
+================================================================================
+Verbatim: "sorry ghetto phone photo lazy but 14.23 completely done just wait
+for patch uh if it isnt patched by the 1st jan i will just drop it anyway so
+you have an ETAWEN latest 1st jan 2027" + follow-up: "do not update past
+14.23 if you want to jailbreak your console only warning i can give you, and
+do not update past 14.00 if you're there or below".
+READING:
+- "14.23 completely done" = a jailbreak FOR 14.23 finished; published ETA
+  January 1, 2027 unless Sony patches first. Kernel-level status NOT
+  claimed in the text (userland/loader-level is what PS5 scene "jailbreak"
+  usually means). Treat as unresolved until release.
+- Strategic alignment: the operator's decision to move the testbed to
+  14.23 matches the author's own guidance ("do not update past 14.23").
+  The 14.00-and-below audience has a different, unrevealed exploit.
+- OPERATING POLICY UPDATED: once the console is on 14.23, FURTHER updates
+  are blackholed (fuk01 + gs2 hosts, serve.py as usual). The 14.23 window
+  is now a stake: a public release unlocks kernel-side work (N1 on a
+  kernel-access vehicle) with firmware-matched tooling for the first time.
+- Watch: @couldbeautism releases + repo presence; watcher (p72x/NEW_CVE)
+  continues; ETA date is the hard deadline (2027-01-01).
+- No device action: the console update to 14.23 proceeds as already
+  decided; nothing else to measure until the release or the 14.23 oracle
+  battery (which runs as soon as the console lands on 14.23).
