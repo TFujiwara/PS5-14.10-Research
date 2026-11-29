@@ -1,0 +1,17 @@
+V937 14.23 ROW (14.23-ORACLE BATTERY, probe 4/6) - eager-realization law + settle anatomy identical to 14.22; FontProxy lane close carries forward
+================================================================================
+Date:    2026-11-29, console 192.168.0.49, FW 26.07-14.23.00
+Log:     tools/browser_runner/beacon_logs/ (22:18 window)
+vs 14.22 baseline (v933_v938_fontproxy_lane_close + v937 raw):
+- S1: status=loaded immediately after ctx.font=  -> EAGER realization law
+  UNCHANGED (load completes inside the font-set; measureText finds a
+  realized font; the 673f4df5 UAF window stays structurally unreachable)
+- S2: getter fired during font-set, survived with saves -> inline settle
+  point still holds NO stale reference
+- S3: generic-family fallback face NEVER consulted (CJK w=18, emoji w=20,
+  system-rendered) -> FontFaceSet outside the font-set path UNCHANGED
+VERDICT: the entire v933-v938 lane close (FontProxy structurally
+  unreachable; trigger-side cls present-both-generations) carries forward
+  to 14.23 verbatim. Sony's security update did not touch the FontFace
+  settle path.
+GRADE:  M - law 3/6 axes carried; battery continues with v941/p711.
