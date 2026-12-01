@@ -1,0 +1,39 @@
+N10 14.23 ROW - AIO batch family: REAL IDs assigned on submit (16901), per-id status semantics carried EXACTLY (states 0x80020003 unknown-id law, double-STATUS on re-delete) - the object-table law carries to 14.23
+================================================================================
+Date:    2026-12-02
+Console: PS5 retail 14.23, loader vehicle 192.168.0.49:9026
+Probe:   probes/phase24_jail_pfs/n10_aio_family.lua
+Capture: results/phase24_jail_pfs/n10_aio_family_14_23_20261202.txt
+         (full run, zero kills)
+
+RESULTS vs 14.10 law set (rows 352a-352k, 65d-65l, 75c-75e, 435a-445a):
+- 670 init: rv=0 (carried)
+- 669 submit(cmd=1, class=1, n=2): rv=0, **and the ids buffer now carries
+  a REAL id: 16901 (0x4205) in slot-1**, slot-2 id 3 unchanged. On 14.10
+  the same shape left the forged ids 2/3 untouched. DELTA: the 14.23 AIO
+  batch **allocates a real object-table id on submit** — the batch
+  submission allocates from the same generation-checked object id pool
+  as the rest of the object table (object id law 435a: ids are
+  generation<<13 | slot; 16901 == 0x4205 = gen 2 | slot 5, fits the
+  documented pattern). On 14.10 the equivalent pool was inert/absent.
+- 664 poll: per-id status written EXACTLY per 14.10 law:
+  slot-1 state 0x3 (real id answer), slot-2 0x80020003 (unknown-id).
+- 662 delete first: rv=0 with states (0x0, 0x80020003) — real id deleted
+  (status 0), forged id unknown (0x80020003):
+  RE-delete: rv=0, state 0x80020003 — the double-STATUS law carried
+  (bank row 75e: not a double-free, the exclusive lock serializes).
+- 666 cancel (no real reqs): -1 unchanged.
+
+IMPLICATIONS:
+- The AIO id pool is LIVE on 14.23 (inert on 14.10) — a new object-table
+  allocation path exists where the bank's 14.10 sweep found none. The
+  object table (object handles, ids are generation<<13|slot, reuse is
+  LIFO, generation-checked — 435a-445a) now has AIO ids in it.
+  SECOND-DERIVATION: the 435a "A kill at slot cannot prove absence"
+  law plus a live id allocation widens the AIO surface; the 65d double-
+  STATUS law stands unchanged on 14.23.
+- Everything else in the AIO law set carried: per-id answer shape,
+  unknown-id 0x80020003, cancel -1, delete double-STATUS.
+GRADE:  M - batch family alive with 14.10 status semantics, plus the
+  live id-allocation delta; the number assigned is a REAL object-table
+  entry (verifiable against the 435a generation pattern).
