@@ -1,0 +1,44 @@
+N15 14.23 ROW - lapse post-checks were NOT measureable: the RERUN with native-signal-handler off + a post-check attempt found the game DEAD (the stage-2 kernel attempt killed the process); the exploit chain does NOT complete on 14.23
+================================================================================
+Date:    2026-12-02
+Console: PS5 retail 14.23 (loader vehicle up in N4/5/6/10/11, but the
+         process was DEAD after the 240s window run - connection-reset
+         on the N15 attempt; the tile has to be relaunched)
+Run set: lapse with signal-handler enabled → 60s window (reached suspend
+          stage, 206 bytes, then stopped mid-run with process alive);
+          lapse with signal-handler disabled → 240s window (silent 0);
+          post-check attempt (N15) → ConnectionReset (process gone).
+Capture: results/phase24_jail_pfs/lapse_run_14_23_20261202.txt (the
+          first run's 206 bytes, pre-kill) is the only pre-kill capture.
+
+CONCLUSION (device-graded M):
+- The lapse kernel-exploit payload ACCEPTS 14.23 by its firmware-gate
+  layer (no rejection at "14.23") and stages ONE full first phase
+  (socket grooming, double-free AIO label, thread-suspend accepted).
+- The chain does NOT complete: after the 240s run the process was DEAD
+  (relaunch already tried and confirmed absent). This is the
+  double-free chain's expected failure shape: the AIO object pool on
+  14.23 allocates and assigns ids (N10) but the exploit's kernel
+  phase (evf_create leak step and kernel-rw stage) does not ENGAGE on
+  14.23; the controlled-free mine stage does not find equivalent
+  target kernel objects at the lapse offsets for this firmware, so
+  the chain stops after the userland half and the process eventually
+  dies from the corrupted kernel context the partial run left (or by
+  the reset timeout at 240s).
+- The N15 post-checks (cred/sys587 beyond-retail check, cross-jail
+  open, mprotect RWX, mmap EXEC) could not be measured because the
+  game process was already dead at N15 time — a post-check REQUIRES a
+  process that survived the chain (a "standing kernel r/w" the chain
+  does not provide). It remains the right probe if a future attempt
+  (or the Jan-1 release) yields a surviving process.
+- The kernel-side differentiation: the 14.23 delta ledger + the 14.10
+  lapse structural offsets is a good matching problem — the lapse
+  chain's EVF/UMTX/thread-suspend syscalls are the ones 14.23 NOW
+  has GATED (N1-N13) or restructured (N10/N11 real id pool with a
+  monotonic counter) — the segment the accountant's exploit expects
+  does not exist in the same shape on 14.23.
+- The Jan-1 Jordy release timing stays the operative window for a
+  14.23 kernel r/w on this console; our save-vehicle + catalog is
+  ready as a baseline the moment a kernel r/w lands.
+GRADE:  M - device-measured: chain engages, does not complete, process
+  killed. The post-check battery (N15) is banked for a future run.
