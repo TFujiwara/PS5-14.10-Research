@@ -1,0 +1,31 @@
+N12 14.23 ROW - /dev re-test: 8/22 nodes OPEN (correcting the N8 reading); sc_open (loader helper) opens what raw make_syscall(5) refused; device family zero/gc/dce/ajm/dmem0-2/notification0 alive
+================================================================================
+Date:    2026-12-02
+Console: PS5 retail 14.23, loader vehicle 192.168.0.49:9026
+Probe:   probes/phase24_jail_pfs/n12_dev_retest.lua
+Capture: results/phase24_jail_pfs/n12_dev_retest_14_23_20261202.txt
+
+RESOLVED: the N8 reading "0/17 open" was an instrument artifact — the
+  raw make_syscall(5) shape was refused across the board (why: probe
+  bug, not a device-state fact). Re-run with the loader's syscall.sc_open
+  helper (the IET-proven path, and N1's /app0 method): 8 of 22 probed
+  device names OPENED, all at fd=22 (one live descriptor reused
+  serially):
+  OPEN: zero(22) gc(22) dce(22) ajm(22) dmem0-2(22) notification0(22)
+  - the 14.10 device-ledger core (gc/dce/ajm/dmem family) SURVIVES on
+  14.23 with the same fd assignment shape as 14.10 rows (259a-268a).
+  FAILED: ptmx/tty0-2/camera0/usb0/hid0/bt0/rng0/gic0/pfs0/console0/
+  np0/sce_ckpt — the tty/camera/usb/hid/bt/rng family is closed (14.10
+  had camera/usb/hid/bt/rng open — DELTA #6 lands on THIS subset: the
+  input/media and tty family is shut; the memory/gc/dce family is open).
+- /dev/zero RE-OPEN: fd=22; read(8) returned 8 — zero-device READS
+  work from the game process (the 14.10 zero-device law carried).
+
+LEDGER CORRECTIONS:
+- Delta #6 (N8 row) retricted to: "media/tty/credential device family
+  closed" — the core gc/dce/ajm/dmem family OPEN (their 14.10 ioctl
+  surface (273a-287a) is RE-REACHABLE for probing on 14.23).
+- The device-surface law of 14.10 splits on 14.23: memory-engine nodes
+  open, media/input/tty nodes closed. The /dev/zero read law carried.
+GRADE:  M - inventory corrected; the 14.23 device map is 8/22 open with
+  the split family law.
