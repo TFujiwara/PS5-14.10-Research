@@ -1,0 +1,35 @@
+N15 FINAL 14.23 ROW - post-lapse state verdict: ALL post-checks show pre-lapse state - NO jailbreak, NO kernel RW achieved by the stage-2 attempt. The kernel-stage touched *something* (console-hang at close) but did not gain control
+================================================================================
+Date:    2026-12-02
+Console: PS5 retail 14.23, loader vehicle relaunched post-lapse, pid 1626+
+Probe:   probes/phase24_jail_pfs/n15_postchecks.lua
+Capture: results/phase24_jail_pfs/n15_postchecks_14_23_20261202.txt
+         (this is the row for the post-lapse state, not lapse itself)
+
+DETERMINATION (post-check battery, all five axes):
+- sys 587 capability self: 0x20000000 - **NOT beyond-retail**. The escape
+  flag (0x40000000) did not appear. The game process is a retail process.
+- cross-jail opens (9 paths incl /proc/curproc/cmdline /proc/curproc/mem
+  /system /data /mnt/sandbox/pfsmnt): ALL denied.
+- mprotect RWX: -1 - W^X is STILL hard-enforced.
+- mmap with prot=7: rv=0x311708000 — the CALL accepted but the EXEC flag
+  is the same 14.23-before state (the mmap shape returns RV but the
+  pages are not executable — the previous N3c/N4b rows established this;
+  this is mmap shape not a state change).
+
+POST-LAPSE STATE: the same as pre-lapse state on every measured axis.
+CONCLUSION: lapse stage-2 on 14.23 touched something (console-hang at
+  close is consistent with kernel-object corruption or a hung thread)
+  but did NOT achieve: jailbreak, kernel RP/WP, cred escape, cross-jail
+  file access, or W^X lift. The chain's stage-2 lawful offsets for
+  14.10 do not correspond to 14.23's kernel-layout - the exploit's
+  private kernel target structures have shifted (consistent with
+  N10/N11's AIO id-pool restructuring — the exploit targets the ID
+  pool but its known kernel offsets do not land there). The chain
+  isn't close enough; a 14.23 offset update is required by the scene.
+- The N15 battery is now BANKED as the standing post-check evaluator for
+  any future kernel-rw claim on this vehicle: five read-only checks, one
+  connection, full state discrimination.
+GRADE:  M - the post-lapse state is verbatim pre-lapse: no jailbreak on
+  14.23 via the scene's lapse. The pending question is the Jan-1 Jordy
+  release.
