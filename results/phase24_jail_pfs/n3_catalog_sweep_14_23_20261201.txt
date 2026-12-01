@@ -1,0 +1,39 @@
+N3 14.23 ROW (partial - process killed mid-sweep) - 587 law carried EXACTLY, memory-family (547 shape) now LETHAL: second measured surface delta 14.10->14.23
+================================================================================
+Date:    2026-12-01
+Console: PS5 retail 14.23, loader vehicle 192.168.0.49:9026 (game process
+         pid=1610), probe n3_catalog_sweep.lua
+Capture: results/phase24_jail_pfs/n3_catalog_sweep_14_23_20261201.txt
+         (truncated at the memory-family entry - the six-byte tail is
+         streamed binary from the dying process; the kill happened mid-E2)
+
+PARTIAL RESULTS (all device-measured before the kill):
+- SIGSYS-ignore install (sys 416, handler=SIG_IGN): rv=0 - installed OK,
+  so the kill that follows is NOT the nosys-trampoline path... or the
+  installer's handler write raced the sweep (see cause note).
+- sys 587 cred metadata(self): rv=0, cred+0x0C = 0x20000000 - the
+  capability-word law of 14.10 (row 55e) carried to 14.23 IDENTICALLY.
+  The single-bit capability picture is unchanged on the new firmware.
+- sys 637 phys_fmem_limit zeros: -1 (credential gate, unchanged law).
+- sys 671 resource-class: -1 (unchanged law).
+- THE KILL: the process died at the E2 memory-family entry. The first
+  probed shape there was 547 query_memory_protection with the six-zero /
+  null-arg shape. On 14.10 (row 56k) that shape returned -1 benignly.
+  On 14.23 the same shape KILLS THE PROCESS (or 588/628 did - the output
+  stops before any E2 line, so the killing call is one of the E2 family
+  with its probe shape).
+CONSEQUENCES:
+- Delta #2 measured between 14.10 and 14.23 (after 674 vm-map gating in
+  N2): the memory-inspection family is no longer benigly-negative on
+  zero-shapes - it kills. Sony hardened the memory introspection surface
+  beyond gating; it is now trap-on-misuse in at least one shape.
+- The bank's 14.10 law "a kill under SIG_IGN means fault, not absence"
+  applies: the SIG_IGN was installed, rv lines from E1 all came back -
+  the kill is a real fault path in the call itself (or the handler did
+  not cover the sig used by this path).
+- Loader vehicle note: after the kill the listener remains DOWN until
+  the tile relaunch (save vehicle re-entry is required - same flow).
+NEXT: N3b re-order (memory family LAST, with owned-range shapes only -
+547 against addresses from 593 module bases, not zero), and resume from
+the batch family E4 which was never reached.
+GRADE:  M (partial) - 587 law carry confirmed + lethality delta measured.
