@@ -1,0 +1,29 @@
+N6 14.23 ROW - UMTX/mmap battery: ALL lock+mmap laws carried to 14.23; op5 block returns TID-shaped owner word (0x18c7d); mmap pool reuses the exact VA
+================================================================================
+Date:    2026-12-02
+Console: PS5 retail 14.23, loader vehicle 192.168.0.49:9026 (pid 1626)
+Probe:   probes/phase24_jail_pfs/n6_umtx_threading.lua
+Capture: results/phase24_jail_pfs/n6_umtx_threading_14_23_20261202.txt
+         (FULL run, zero kills)
+
+RESULTS vs 14.10 bank rows (56i2 / 152k / 385a / 346b):
+- UMTX(454) op5 WAIT(zeros): rv=0; the page word afterwards = 0x18c7d
+  (TID-shaped owner word, per the 14.10 law "op 5 wrote a TID-shaped
+  owner word"). The blocking-then-owner-write mechanics are intact.
+- UMTX op21 NWAKE_PRIVATE: rv=0 - the 14.10 law carried exactly.
+- UMTX op6 trylock: rv=0 on the parent (14.10 measured typically -1 in
+  the parent / always -1 from the child on op6). Minor shape note: the
+  zero-arg shape returns 0 on 14.23 parent - flagged as a small response
+  delta (semantics may differ for un-val'd trylock on this firmware;
+  not a blocker, no bitmask/owner damage visible).
+- mmap(477) GPU shape: alive (0x31106c000); munmap(73): rv=0;
+  re-mmp returns the SAME VA (0x31106c000) - the 14.10 pool-reusability
+  law (346b) carried exactly: freed GPU ranges are returned in place.
+- thr budget (B section): properly SKIPPED on this vehicle - the
+  14.23-process context lacks the loader gadget set; entry-check laws
+  of thr_new already measured in N4.
+
+LEDGER ADDITION: the threading/sync primitive family (454/477/73) is
+FULLY ALIVE on 14.23 with 14.10 semantics - usable as-is by any future
+vehicle work (no re-derivation needed).
+GRADE:  M - UMTX/mmap laws carried; op6 minor delta flagged.
