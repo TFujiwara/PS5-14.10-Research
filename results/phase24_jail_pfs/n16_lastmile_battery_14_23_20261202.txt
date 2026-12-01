@@ -1,0 +1,43 @@
+N16 FINAL 14.23 ROW - kernel-REACHABILITY battery: NO userland-visible kernel bytes; the 624 VM-op side channel (the ONLY intra-kernel discriminator of 14.10) is DEAD on 14.23
+================================================================================
+Date:    2026-12-02
+Console: PS5 retail 14.23, loader vehicle 192.168.0.49:9026
+Probe:   probes/phase24_jail_pfs/n16_lastmile_battery.lua
+Capture: results/phase24_jail_pfs/n16_lastmile_battery_14_23_20261202.txt
+         (full run, zero kills)
+
+RESULTS (the last un-swept kernel-reading surfaces on 14.23):
+- 615 self-stat: ALIVE, a=0xc42=b — the kernel-computed resident count
+  reaches userland as a NUMBER (a resource statistic, not memory, not
+  pointers). The 14.10 credential-free self-stat law (docs/SYS_611_613_
+  615_STATS_FAMILY_13_60.md) carried exactly. This is the deepest
+  userland-visible kernel-derived datum on 14.23 — and it is a count.
+- 572 VM info (out,cmd,size): rv=0 with ZERO touched bytes — the 14.10
+  "0-but-empty" law carried exactly (the call responds but delivers
+  nothing; kernel VA contents do not reach userland via 572).
+- 612 family: all -1 (14.10 law carried).
+- 620 zeros: 0 (14.10 law carried).
+- **624 VM-op counter: DELTA=0** — on 14.10 this counter incremented
+  +5 per mmap with zero jitter (row 52b) and was the ONLY intra-kernel
+  discrimination channel the bank had (userland/kernel call shape
+  difference — probe 56f). On 14.23 the counter does NOT respond to
+  mmap/madvise (c1==c2==0xd2f; zero delta after a map+advise cycle).
+  DELTA #9: the side channel is plugging — Sony hardened the exact
+  path that let 14.10 userland observe kernel VM operations.
+
+DEFINITIVE ANSWER to the reachability question:
+- NO. On 14.23, no userland byte is kernel memory. The kernel is mapped
+  (never KPTI'd — same as 14.10) but the supervisor bit enforcement
+  kills reads (N4b), the vm-map dump is gated (N2), kernel sysctls are
+  gated (N7), the self-stat family delivers only resource COUNTERS
+  (615 → the class-0 count), and the last discriminating side channel
+  (the 624 counter) is dead on 14.23 (this row).
+- Persistence check of the pattern: every single route the 14.10 bank
+  flagged as kernel-reading-relevant is now either gated, closed, or
+  counter-mute on 14.23. The kernel becomes COMPLETELY opaque to the
+  game process on this firmware: the bank's kernel-read stage is
+  formally at an end without a kernel-exploit artifact (the Jan-1
+  release or the equivalent).
+GRADE:  M - the kernel-reachability question is answered with a
+  6-syscall battery and a retracted-false-positive corpse (the N3c
+  artifact); 14.23 is read-opaque from the game process as measured.
