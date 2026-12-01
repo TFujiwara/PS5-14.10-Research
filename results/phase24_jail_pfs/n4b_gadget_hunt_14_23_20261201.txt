@@ -1,0 +1,48 @@
+N4b 14.23 ROW - gadget-hunt feasibility: module .text read KILLS the probe (XO law carried); the fault-oracle full-sweep is NOT instrumentable from the save-vehicle without an RX readable range
+================================================================================
+Date:    14.23, console 192.168.0.49:9026
+Probe:   probes/phase24_jail_pfs/n4b_gadget_hunt.lua
+Capture: results/phase24_jail_pfs/n4b_gadget_hunt_14_23_20261201.txt
+         (output truncated at section B - the read at the module base
+         killed the process mid-loop)
+
+RESULTS:
+- Module bases via 593: SIX readable bases (0x81c6f0000, 0x816b04000,
+  0x83e74c000, 0x8001ac000, 0x835774000, 0x82a8ac000) — the module map
+  law of N2 carried, and now HANDLES 0x40+ alive too.
+- The FIRST memory.read_dword at the module base KILLED the probe —
+  the .text of the game module is NOT readable from the game process on
+  14.23, exactly as the 14.10 law (377a: module .text p=0x4 kills on
+  read; XOM-type enforcement). THE CARRY: 14.23 does not relax the
+  execute-only module text — no new RX surfaced to hunt gadgets in.
+- CONSEQUENCE for the fault-oracle full sweep (N4b original design): the
+  14.10 instrument relied on gadgets INSIDE eboot .text as the child's
+  RIP target and the child's own signal-handler write gadget chain.
+  On the save-vehicle process (Hamidashi), the analogous .text is XO —
+  the instrument is NOT cheaply buildable from this vehicle alone.
+  The gap is process-specific, not firmware-specific: a vehicle running
+  in a process with RX .text (like the 14.10-era的产品 eboot via the
+  original lua loader) would still work — the law that died is the
+  process's .text modality, not the fault oracle per se.
+- SIGACTION unchanged: N4's scaffold laws are fine; only the gadget
+  supply is missing.
+
+CONSEQUENCE for the KASLR sweep on 14.23:
+- The full kernel-page sweep needs EITHER (a) a gadget-bearing RX range
+  (none found in this process at six bases probed — only the first was
+  attempted with a fatal read at the first byte — note: bases 2-6 could
+  hold differently-protected pages, the test died at base-1), or
+  (b) a launcher per-candidate design that doesn't require .text gadgets:
+  thr_new with start_func = LITERAL address, which on a faulting kernel
+  candidate is observable via the 14.10 ctx+0x130 craft with a handler
+  the loader CAN install (sigaction scaffold alive per N4) IF we can
+  write a handler stub somewhere executable... which loops back to
+  needing executable writable memory — the same W^X wall of 14.10
+  (docs: no RWX anywhere; the loader doesn't carry a JIT).
+CONCLUSION: on 14.23 via the save-vehicle, the KASLR sweep is blocked
+  by the same W^X+XOM ensemble as 14.10, NOT by a new firmware wall.
+  The 14.23 kernel side shows: introspection syscall surface hardened
+  (N1/N2), everything else carried — the KASLR hunt needs a different
+  vehicle or firmware exploit (Jordy's release would carry its own).
+GRADE:  M (negative for the N4b original design; the read-kill at the
+  module .text is a measured row itself).
