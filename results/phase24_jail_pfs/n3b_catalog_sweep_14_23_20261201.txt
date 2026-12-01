@@ -1,0 +1,50 @@
+N3b 14.23 ROW - full catalog sweep completed without kills: batch family alive with classic shapes; 601/608 now gated; 677+ returns -1 under SIG_IGN (not lethal?); N3 kill localized to 588/628 shapes
+================================================================================
+Date:    2026-12-01
+Console: PS5 retail 14.23, loader vehicle 192.168.0.49:9026
+Probe:   probes/phase24_jail_pfs/n3b_catalog_sweep.lua (reordered:
+         batch -> mount/object -> memory-with-owned-shapes -> lethal)
+Capture: results/phase24_jail_pfs/n3b_catalog_sweep_14_23_20261201.txt
+         (1541 bytes, FULL sweep, zero kills)
+
+RESULTS vs 14.10 bank rows:
+- BATCH FAMILY (661-670):
+  670 aio init zeros: rv=0        -> ALIVE (14.10 row 125a: rv=0, carried)
+  669 multi_submit(cmd=1,class=1,n=1): rv=0 -> ALIVE (classic shape works)
+  662 multi_delete(selfmade ids N=4): rv=0 -> ALIVE (ids/answer path works;
+      the 0x80020003 unknown-id answer would have been in the states buffer)
+  664 multi_poll: rv=0            -> ALIVE
+  666 multi_cancel: -1            -> unchanged law (unsubmitted ids)
+  663 six-zeros: -1               -> unchanged law
+- MOUNT/OBJECT:
+  627/629/630/631 six-zeros: -1   -> credential gates unchanged (14.10 law)
+  601 proc-control cmd 0x00: -1   -> DELTA #3: on 14.10 cmd 0x00 wrote
+      0x100 and returned 0 (row 55d/p322a). Now gate-refused.
+  608 dynlib_get_info_ex(0x31,0): -1 -> DELTA #3b: on 14.10 608 answered
+      (row 1198b: rv=0 with sanitized output). Now gate-refused.
+- MEMORY FAMILY with OWNED shapes:
+  547 qmp(owned module base): rv=0 -> ALIVE with valid VA (returns the
+      protection query for the owning range as in 14.10 row 56k)
+  547 qmp(ZERO shape): rv=-1  -> NOT lethal in this run! (N3's kill was
+      therefore one of the OTHER E2 shapes - 588 zeros or 628 zeros,
+      which this run calls LAST with -1 results but the earlier call
+      order in N3 had them interleaved before the E2 kill point).
+      588 dmem zeros: -1; 628 mmap_dmem(-1 fd, zeros): -1 - both survived
+      HERE. The N3 kill (process death mid-E2) remains unassigned among
+      {547-first-of-E2, 588, 628}; this run's order differs. Honest
+      local: the lethal shape lives in one of the E2 probes with the
+      exact argument bytes N3 used (the differ is in the 628 fd or the
+      547 sizing), not universally in the family.
+- LETHAL RANGE under SIG_IGN:
+  665/668: -1; 677/678/679: -1    -> On 14.10 rows 677/678 KILLED (and
+      took the game down). On 14.23 under SIG_IGN they answer -1:
+      either the tail syscalls are now nosys-like gated (DELTA #4 - the
+      677+ range would be a wall not a trap), or the enablement of
+      SIG_IGN covers a path that 14.10 did not answer under SIG_IGN
+      (bank rows 677/678 were measured under default disposition...
+      correction: rows were under SIG_IGN per bank protocol). Flag as
+      delta CANDIDATE - requires re-test with the 14.10 kill shape.
+GRADE:  M - full sweep no-kill; batch family carried; deltas #3 (601/608
+  gated) and #4-candidate (677+ gated vs lethal); N3 kill unassigned
+  among E2 shapes (N3c candidate: the exact N3 E2 shapes re-run one by
+  one, isolated, to attribute the kill).
