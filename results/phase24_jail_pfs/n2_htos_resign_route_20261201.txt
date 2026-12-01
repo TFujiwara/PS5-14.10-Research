@@ -1,0 +1,34 @@
+HTOS RE-SIGN ROUTE — the unbanked arm that closes the loader chain WITHOUT the PS4
+(Discord: https://discord.gg/fHfmjaCXtb — bot hosted free; hzhreal/HTOS on GitHub)
+================================================================================
+What we HAVE on disk already (no console needed):
+- H:\PS4\SAVEDATA\21d4fe34fb9e9f79\CUSA27390\savedata      (100 MiB encrypted container—clean PS5 file, our .bin TEMPLATE source)
+- H:\PS4\SAVEDATA\21d4fe34fb9e9f79\CUSA27390\savedata.bin  (96 B, signed to account 21d4fe34fb9e9f79 — the PS5-extracted container TEMPLATE)
+- H:\PS4\APOLLO\17c87706_CUSA27390_savedata\               (the MERGED clear save: sce_sys + 24 loader files)
+- account id hex: 21d4fe34fb9e9f79 (dec 2437852801827512185)
+
+THE HTOS FLOW (no PS4):
+1. Join the HTOS Discord (bot hosted free by the author).
+2. /decrypt with the paired files (savedata + savedata.bin) from the PS5
+   ORIGINAL export (not the Apollo-merged one — that pair is signed but
+   was system-produced on the PS4, which is the format whose container
+   the PS5 legitimately re-accepts).
+
+   Actually: USE the PS5-original pair. Decrypt it cleanly (the PS5
+   container+bin pair is system-signed — the pair format itself is what
+   HTOS reads/parses; Apollo already proved decryptability offline).
+
+3. You will get the clear file tree (save0001.dat etc.).
+4. Merge the loader payload: replace the game's clear payload files with
+   the 24 loader files (same set we put in Apollo already, 见
+   H:\PS4\APOLLO\17c87706_CUSA27390_savedata\ except that one's local
+   to the PS4 — the loader savedata payload we staged is identical and
+   you can also pull it from the n0llptr/remote_lua_loader repo zip).
+5. /encrypt with the ORIGINAL .bin (the PS5 container template), the
+   clear merged payload, and ACCOUNT ID = 21d4fe34fb9e9f79 — the bot
+   re-signs (crypto validated to that account).
+6. The bot returns the new pair (savedata + savedata.bin).
+7. Rebuild the USB in the exact official structure:
+   H:\PS4\SAVEDATA\21d4fe34fb9e9f79\CUSA27390\{savedata, savedata.bin}
+8. PS5 → Settings → Saved Data (PS4) → Copy from USB → overwrite →
+   launch the Hamidashi demo → loader popup → send_lua.py → N1.

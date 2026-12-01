@@ -1,0 +1,46 @@
+USER-FLOW ROW — remote_lua_loader deployment attempt on the sole console (PS5 retail 14.23), 2026-12-01
+(Context: the kernel-side research on our OWN bench requires a loader vehicle; the scene's remote_lua_loader
+uses Hamidashi Creative (CUSA27390) PS4 save injection — save with loader scripts must be re-signed to the
+target account and re-imported to the PS5.)
+================================================================================
+ACHIEVED:
+- PS5 side: JP account created; Hamidashi demo installed (CUSA27390); clean
+  save exported to USB (PS5-native path: Settings→Saved Data PS4→copy to USB);
+  format verified = PS4 savedata (savedata 100MiB + .bin 96B hash dir 21d4fe34fb9e9f79).
+- PC side: loader savedata payload merged (n0llptr/remote_lua_loader savedata/
+  24 files: main.lua, saveg.dat, inject.iet, .elf/.bin + user patches) — merged
+  zip built and staged.
+- PS4 side (jailbroken): Apollo Save Tool installed; fake activation toolchain
+  executed; the clear save imported, payload merged, exported again.
+
+BLOCKED (the chain closure):
+- Apollo cannot emit an ENCRYPTED save: by design (bucanero). "To get an
+  encrypted save... use the regular save exporting from the PS4 settings menu"
+  (author, GitHub Discussion #223).
+- The PS4 SYSTEM's official export refuses the Apollo-merged save listed under
+  the fake-activated user (copy blocked). Restart-after-fake-activation
+  (DrYenyen's fix in #223) did not clear it.
+- PSN sign-in on the PS4 (the other sign path) = firmware-wall blocked
+  (PSN minimum-version policy, both PS4 and PS5 families).
+- Proxy/activation workarounds (OffAct offline activation) still route
+  through the same missing system-level crypto binding and were not pursued.
+
+CONCLUSION (row-grade):
+- A PS4 save re-signed with the PS5 account ID REQUIREMENT is the
+  documented path, but on this setup the SONY-side re-signing (system export)
+  requires either (a) real PSN activation on a JB PS4 (risk + blocked by
+  the PSN-wall for this account) or (b) a JB PS4 with a system-state whose
+  official export accepts Apollo-merged saves —reported working in the
+  scene must be a firmware- or HEN-variant diff — not reproducible here
+  with (GoldHEN + this firmware).
+- The loader-vehicle path on the sole console remains CLOSED at the save-
+  re-signing step. What stands: the Jordy 14.23 release ETA (Jan 1 2027)
+  or any scene loader that accepts saves re-signed OFFLINE (e.g. via the
+  HTOS bot or GarlicTransfer that can QUIT the Sony container).
+- The PS5 importing requirement is: savedata.bin with matching PSS (account
+  id) + container key valid for that account. HTOS CAN emit that pair from
+  clear files IF the user supplies a valid .bin template; the PS5's ORIGINAL
+  .bin (we have it — the clean 96B container) is the perfect template. ROW
+  NOTE: the HTOS re-sign route was NOT attempted before this closure — it
+  is the cheapest untested arm (USB container from PS5 + merged clear
+  payload + HTOS re-sign with the SAME .bin).
