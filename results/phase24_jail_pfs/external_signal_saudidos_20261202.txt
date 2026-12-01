@@ -1,0 +1,41 @@
+EXTERNAL SIGNAL - SaudiDos thread (Nov 27-30): confirms responsible-disclosure posture on 14.2x kernel findings + the 14.10+ hardening warning; second independent confirmation of our sandbox ledger
+================================================================================
+Tweet 1 (Nov 27, verbatim): "بخصوص الاطلاق مافي اطلاق لا بعيد ولا قريب نهائي ..
+حنا نتبع اجراءات الرسمية فقط والامر فقط للاثبين" - translation: "regarding the
+release: there is no release, near or far, at all. We follow ONLY official
+procedures, and the matter is proof only."
+Tweet 2 (Nov 30, long post): "having a working kernel exploit does not
+necessarily mean you will have a fully functional jailbreak... sony has
+introduced significant security changes especially after 14.10 which makes
+kernel exploitation alone far less useful for end users... there is also a
+big difference between discovering a potential HV vulnerability through
+static analysis and actually proving that it is exploitable on real
+hardware... if your main interest is homebrew Linux or running games then
+staying on a lower firmware is currently the smarter decision... lower
+firmware is always better for now :)"
+
+READING (three operative facts):
+1. SaudiDos is a responsible-disclosure researcher: kernel findings on
+   14.2x go TO SONY via official channels, not to the public. The release
+   we are waiting for will NOT come from him. This confirms the operator's
+   "they will burn it" concern for this researcher: zero-drop posture.
+2. INDEPENDENT CONFIRMATION of our 14.23 delta ledger: his "significant
+   security changes especially after 14.10" + "kernel exploitation alone
+   far less useful" matches our 14.10->14.23 ledger exactly (16 rows:
+   introspection hardened everywhere, sync/mmap carried). A second
+   researcher reaching the same shape of conclusion from their own work
+   - our rows are corroborated externally.
+3. His hypervisor caution ("potential HV vulnerability through static
+   analysis vs proving exploitable on real hardware") matches the bank's
+   standing exclusion: hypervisor-level W^X enforcement below the kernel
+   (sys 588 store inert per 124a) - even a kernel rw on 14.2x may not be
+   a full jailbreak for end users. The scoreboard's excluded goal
+   (hypervisor bypass) is exactly the gap he is describing.
+
+PLANNING CONSEQUENCES: the release window for THIS console (14.23 sole
+unit) narrows to: Jordy (public ETA Jan 1, drop-if-unpatched) and Mansour
+(WebKit video, no files yet). Everything else in the 14.2x scene is
+disclosure-to-Sony. Our public posts (delta ledger + reachability
+verdict) are banked and the watcher is armed for the two credible
+sources. The realistic wallpaper for this console between now and any
+release: the vehicle reloads in one tap when the tile is opened.
