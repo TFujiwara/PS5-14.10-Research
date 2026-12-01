@@ -1,0 +1,34 @@
+N1 14.23 ROW - first kernel-side probe on the new firmware: loader vehicle LIVE, /mnt sandbox tree CLOSED (-1 all paths); Theory N (pfsmnt deputy) closed for 14.23
+================================================================================
+Date:    2026-12-01
+Console: PS5 retail 14.23 (26.07-14.23.00), client 192.168.0.49, port 9026
+Vehicle: remote_lua_loader (n0llptr) via Hamidashi Creative Demo save
+         (CUSA27390), deployed by That-Kidd premade save + HTOS /resign to
+         account 21d4fe34fb9e9f79 (the full deployment chain:
+         PS5-clean-save export -> Apollo merge attempt (crypto-device
+         blocked, row n1_loader_vehicle_attempt) -> HTOS resign of the
+         That-Kidd savedata pair -> PS5 import -> tile -> loader popup).
+Capture: results/phase24_jail_pfs/n1_pfsmnt_enum_14_23_20261201.txt
+Probe:   probes/phase24_jail_pfs/n1_pfsmnt_enum.lua (sent via 9026 with
+         8-byte LE length prefix; loader executed it in the game process)
+
+RESULTS (device-measured on 14.23):
+- THE VEHICLE WORKS: the loader runtime executed the probe through its
+  full stack (run_with_coroutine -> run_lua_code main.lua:313) - Lua runs
+  inside the game process on 14.23 retail. The bank's entire kernel-side
+  probe catalog is now reachable on the newest firmware.
+- /mnt, /mnt/sandbox, /mnt/sandbox/pfsmnt: ALL open=-1 (sandbox denies).
+  The Theory-N question is answered for 14.23: the mount tree is NOT
+  reachable from the game process. On 14.10 (05_file_recon, 2026-10-15)
+  /mnt/sandbox/pfsmnt was OPEN and listed "0 entries"; the 14.23 sandbox
+  is strictly tighter on the mount tree. eljcn's pfsmnt confused-deputy
+  theory (docs/UNTESTED_THEORIES.md "Theory N") is CLOSED for 14.23: no
+  deputy exposure via the mount tree.
+- Section A (sys 674 region-name scan): the call itself succeeded
+  (ok=true) but the name-reading loop hit a probe bug (string.char on
+  invalid read) - the 674 name-scan needs the N1b fix to produce data.
+  NOT a negative on 674: the syscall answered.
+- Probe self-crashed at cstr (line 60) on a null / bad dword read - probe
+  bug (memory.read_dword returning non-number), not loader/system.
+GRADE:  M (vehicle live + mount-tree closure measured) / N1b fix queued
+  for the 674 name scan.
