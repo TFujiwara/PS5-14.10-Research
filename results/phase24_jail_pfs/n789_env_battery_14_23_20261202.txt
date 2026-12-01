@@ -1,0 +1,54 @@
+N7/8/9 14.23 ROW (one load) - sysctl AMORTIZED (only hw.model survives), /dev inventory CLOSED (0/17 nodes open), /app0 alive: three more deltas in the introspection set
+================================================================================
+Date:    2026-12-02
+Console: PS5 retail 14.23, loader vehicle 192.168.0.49:9026 (pid 1626)
+Probe:   probes/phase24_jail_pfs/n789_env_battery.lua
+Capture: results/phase24_jail_pfs/n789_env_battery_14_23_20261202.txt
+
+N7 SYCTL (vs 14.10 row 56g3 law "only hw.model + kinfo_proc return data"):
+- hw.model: rv=0, len=48 - the 14.10 law carried EXACTLY (the ONLY
+  surviving sysctl datum, same length).
+- kern.ostype: -1 (on 14.10: blocked too? row is ambiguous - the ostype
+  tree was filtered; carried at - either way)
+- kern.version: -1 (NEW: or gated)
+- kern.proc self (kinfo_proc 1096B on 14.10): -1 (DELTA #5: the
+  process-info sysctl used by every debugger-class tool is now gated)
+- kern.securelevel: -1 (unchanged law)
+- kern.999 (nonsys): -1 (sanity correct)
+VERDICT: sysctl surface on 14.23 = hw.model only. The 14.10 "two data"
+reading is now "one data" - the remaining counters are one item.
+
+N8 DEVICE INVENTORY (vs 14.10 law "34/76 /dev nodes open from game"):
+- 17 canonical device names probed (gc/dce/ajm/dmem0-2/camera/usb0/
+  hid0/bt0/rng0/gic0/notification0/pfs0/zero/ptmx/tty0): ZERO opened.
+  DELTA #6: the device sandbox is closed on 14.23 (the 14.10 device
+  surface — the 32M-ioctl swept surface with gc command group 0x81, and
+  the dmem paths — is entirely unreachable from the game process).
+  Every 14.10 device-based lane (ioctl research 273a-287a, dmem mmap
+  rows 330a/331a) is void on 14.23 via the vehicle.
+
+N9 /APP0 DEEP:
+- stat(/app0): rv=0 (alive); open(dirflag) fd=22; getdents 232 bytes -
+  the app listing is readable (re-confirmed like N1).
+- open(/app0/eboot.bin): fd=22; FIRST 16 BYTES READ: 1d3d154f 1d3d1510
+  ... - ELF-check shape pattern (PS5 self/eboot header bytes) - the
+  eboot file is readable from the game process on 14.23 like 14.10
+  (377b law).
+
+CONCLUSIVE DELTA LEDGER on 14.23 (all measured 14.10->14.23 this run):
+  #1 674 vm-map GATED            (N2)
+  #1b /mnt sandbox tree CLOSED   (N1)
+  #3 601/608 GATED               (N3b)
+  #5 kern.proc sysctl GATED      (N7 - this row)
+  #6 /dev inventory CLOSED       (N8 - this row)
+  #4 677+ gated-under-SIG_IGN    (N3b, candidate)
+CARRIED: 587 capability, 622 byte-law, 547 law, 593 module map (32
+  modules), 202 shape, batch family, UMTX/mmap family, hw.model, /app0
+  + eboot readability.
+PATTERN: the hardening set is exactly "everything that measures the
+  system beyond the game process" - sysctls of process/kernel info,
+  device nodes, mount tree, VM dump, extended proc-control. What Sony
+  left open is everything the GAME legitimately needs (own modules,
+  own files, own sync primitives, own allocations).
+GRADE:  M - three deltas measured; the 14.23 sandbox character is now
+  complete: introspection is hardened across every axis the bank knew.
