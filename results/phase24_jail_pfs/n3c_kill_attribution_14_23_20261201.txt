@@ -1,0 +1,41 @@
+N3c 14.23 ROW - kill attribution: ALL E2 shapes SURVIVE isolated; N3's mid-sweep kill was NOT a syscall shape - 547 law confirmed (owned=0, zeros=-1, kernel-range=-1)
+================================================================================
+Date:    2026-12-01
+Console: PS5 retail 14.23, loader vehicle 192.168.0.49:9026
+Probe:   probes/phase24_jail_pfs/n3c_kill_attribution.lua (isolation runs:
+         pre/post markers around each shape, capture names the killer)
+Capture: results/phase24_jail_pfs/n3c_kill_attribution_14_23_20261201.txt
+         (COMPLETE 8/8 shapes survived, zero kills)
+
+RESULTS:
+- C1 547(owned module base 0x81c6f0000): rv=0 (alive, valid readback)
+- C2 547(zeros): -1
+- C3 547(kernel-range 0xFFFFFFFFF91..): -1
+- C4 588(zeros): -1            C5 588(owned): -1
+- C6 628(fd=-1, zeros): -1
+- C7 open("/dev/zero")=22, 628(fd=22,shape): -1 (fd path alive & refused)
+- C8 628(fd=0): -1
+- SIGSYS ignore installed: 0x0; module base via 593 alive.
+
+LO работает: the N3 mid-E2 kill (process death after E1 lines, before any
+  E2 line) is NOT attributable to any single E2 shape re-run isolated.
+  ALL of them live as -1 or valid answers. The N3 kill was therefore a
+  compositional/ordering effect of the N3 probe itself (accumulated
+  memory.alloc state + six-arg shapes in sequence), NOT a firmware
+  lethality law. The "memory-family now lethal" reading from N3 is
+  RETRACTED as an N3-probe artifact.
+- 547 LAW on 14.23: owned-VA -> 0, unowned/zero/kernel -> -1. Identical to
+  the 14.10 row 56k law. Memory-query family is INTACT on the new firmware.
+- fd 22 (/dev/zero) opens from the game process on 14.23 - consistent
+  with the 14.10 device inventory (34/76 nodes open).
+
+DELTA LEDGER UPDATE (removes N3's #2):
+- CONFIRMED deltas 14.10->14.23 so far: sys 674 vm-map gated (N2);
+  /mnt sandbox tree closed (N1); 601 cmd 0x00 gated (N3b); 608 gated (N3b);
+  677+ range -1-under-SIG_IGN (candidate, N3b).
+- RETRACTED: memory-family lethality (N3) - probe artifact.
+- CARRIED: 587 cred law, 622 byte-law, 547 law, 593 modules, sysctl,
+  batch family (669/662/664/670), 637/671 gates, 627-631 gates.
+GRADE:  M - attribution complete; the 14.23 surface map is now: hardening
+  heuristic on introspection syscalls (674/601/608/677+), everything else
+  carried with the 14.10 laws.
