@@ -38,7 +38,8 @@ local function make_syscall(num)
 end
 local function safe_rd(addr)
     local ok, val = pcall(function() return memory.read_dword(addr) end)
-    if ok then return to_num(val) end
+    if ok and type(val) == 'table' and val.tonumber then val = val:tonumber() end
+    if ok and type(val) == 'number' then return val end
     return nil
 end
 local function hexn(v) return string.format("0x%x", to_num(v)) end
@@ -57,22 +58,32 @@ local function cstr(addr, max)
     for i = 0, (max or 40) - 1 do
         local b = safe_rd(addr + i)
         if not b or b == 0 then break end
-        bytes[#bytes + 1] = string.char(b)
+        if type(b) ~= 'number' or b < 0 or b > 255 then return '(non-byte region)' end
+        bytes[#bytes + 1] = string.char(math.floor(b))
     end
     return table.concat(bytes)
 end
 if ok674 then
+    local printed = 0
     for i = 0, 0x40000 - 72, 72 do
         local name = cstr(outbuf + i + 0x20, 40)
         if name:len() > 3 then
             local low = name:lower()
             if name:find("mnt", 1, true) or name:find("pfs", 1, true)
-               or name:find("CUSA", 1, true) then
+               or name:find("CUSA", 1, true) or name:find("app0", 1, true) then
                 log("  region name: " .. name)
                 found = found + 1
-                if found >= 20 then break end
             end
         end
+        -- N1b: also print the FIRST 10 region headers raw (layout discovery)
+        if i < 720 and printed < 10 then
+            local startaddr = 0
+            local ok_q, v = pcall(function() return memory.read_qword(outbuf + i) end)
+            if ok_q and v ~= nil then startaddr = v end
+            log(string.format("  raw[%d] start=%s name=%q", i / 72, tostring(startaddr), cstr(outbuf + i + 0x20, 32)))
+            printed = printed + 1
+        end
+        if found >= 20 then break end
     end
 end
 log("  name-hits: " .. found)

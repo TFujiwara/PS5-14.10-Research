@@ -1,0 +1,26 @@
+N2 14.23 ROW - syscall/sysenv baseline on the loader vehicle: 593 + sysctl + 622 law carried; sys 674 vm-map now gated (-1)
+================================================================================
+Date:    2026-12-01
+Console: PS5 retail 14.23, client 192.168.0.49:9026 (loader vehicle)
+Probe:   probes/phase24_jail_pfs/n2_syscall_baseline.lua
+Capture: results/phase24_jail_pfs/n2_syscall_baseline_14_23_20261201.txt
+
+RESULTS (device-measured):
+- Identity: getpid=1610 (game process).
+- dynlib_get_info(593) ALIVE: handles 0x31-0x35 returned module bases
+  (text 0x828904000 / 0x82cdc4000 / 0x820368000 / 0x8099e8000 /
+  0x83e4c8000) - the userland module map is fully readable on 14.23.
+- sysctl(202) with CTL_KERN_PROC self shape: rv=0 (alive, classic shape).
+- sys 622 keeps the 1335a entry-check law EXACTLY: arg4=0x100 ->
+  0x800E0001 (entry reject), arg4=0x40 -> 0xFFFFFFFF (dispatch not-found).
+  The 14.10 byte-law carries to 14.23 untouched.
+- sys 674 (vm-map): rv=-1 under BOTH arg shapes (buf,0,size and
+  0,buf,size), zero buffer content - on 14.10 the same shapes returned
+  full region tables (rows 55e/55f). LAW CHANGE: the vm-map dump is
+  gated on 14.23 for the game process. This is the first measured
+  syscall-surface difference between 14.10 and 14.23 in the project.
+- /mnt family + traversal: still -1 (N1 carried).
+- Prior N1 facts carried: /app0 open/getdents/fstat work (module self-
+  listing visible), sandbox mount tree closed.
+GRADE:  M - new-firmware baseline: 593/202/622 carried alive, 674 gated
+  (first measured surface delta), loader vehicle fully operational.
