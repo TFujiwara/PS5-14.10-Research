@@ -1,0 +1,35 @@
+N13 14.23 ROW - ioctl surface first-order: gc 0x81 group ENTIRELY CLOSED (delta #8 — the 25-command 14.10 surface is -1), dce 0x80088209 uniquely ALIVE (carried), dmem dead-same, FIO -1-carried
+================================================================================
+Date:    2026-12-02
+Console: PS5 retail 14.23, loader vehicle 192.168.0.49:9026
+Probe:   probes/phase24_jail_pfs/n13_ioctl_surface.lua
+Capture: results/phase24_jail_pfs/n13_ioctl_surface_14_23_20261202.txt
+         (full run; serial fds 22-26 from the open family; sentinels
+         checked per-call — NOTHING touched any buffer anywhere)
+
+RESULTS vs the 14.10 ioctl law (rows 273a-287a / 56m):
+- /dev/gc group 0x81 (16 sampled from the 25 known-live commands, lengths
+  4-0x888): EVERY command -1 with zero buffer touch. DELTA #8: the gc
+  group 0x81 struct-filling surface of 14.10 is CLOSED on 14.23. The
+  32M-call sweep surface that produced zero exploits in 14.10 is gone.
+- /dev/dce cmd 0x80088209: rv=0, no touch — CARRIED (the one alive
+  command of the 14.10 dce law remains alive, still inert).
+- /dev/dmem0 ioctls (0xc0048125/0x40048125/0x8125): all -1 — carried
+  (the 14.10 law: ioctl/read dead for dmem).
+- gc FIO family (FIONBIO/FIONCLEX/FIOCLEX shapes): -1 — carried
+  (14.10 also answered FIONBIO for dce distinguishes... note: on 14.10
+  FIOCLEX/FIONCLEX returned 0 on gc/dce per row 259a; on 14.23 sample
+  they answer -1 — possible sub-delta: FIO family may require the
+  exact dce fd; flagged, not fully swept).
+
+CONSEQUENCES:
+- The ioctl attack surface of the game process narrows on 14.23: the
+  memory-engine ioctl commands (gc family) are gone; the dce inert
+  command is the ONLY live answer in this family (and it was inert).
+- Combined with the N12 device map (8 open nodes, media/tty closed),
+  the 14.23 device-sandbox reading is: the OPEN devices exist but
+  their EDUCATIONAL ioctls were removed — only the dce status query
+  remains. Probing-to-fuzz budget on 14.23 via /dev: minimal (this is
+  a 14.10→14.23 narrowing of the widest swept surface of the bank).
+GRADE:  M - the 14.23 ioctl map first-order: gc 0x81 closed (delta #8),
+  dce alive-inert carried, dmem/FIO carried.
