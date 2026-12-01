@@ -1,0 +1,39 @@
+LAPSE 14.23 ROW (first run - INTERRUPTED AT STAGE 2) - the kernel-exploit payload ACCEPTS 14.23 and reaches the double-free AIO stage ALIVE: sd sockets + pinning + thread suspend 0x18cb0 all answered
+================================================================================
+Date:    2026-12-02
+Console: PS5 retail 14.23, loader vehicle 192.168.0.49:9026
+Payload: payloads/lapse.lua (n0llptr/remote_lua_loader, derivative of
+         PSFree-lapse.mjs - aio_multi_delete/wait/poll/cancel chain)
+Capture: results/phase24_jail_pfs/lapse_run_14_23_20261202.txt (206 bytes)
+         - the exploit VIEW: 'lapse exploit / running on ps5 14.23 / game
+         @ HamidashiCreative / pinning to core 4 prio 256 / block_fd 27
+         unblocked_fd 28 / [+] Double-free AIO / sd_listen 141 sd_client
+         142 sd_conn 143 / suspend 0x18cb0: 0' then the 60s capture window
+         ended while the exploit was STILL RUNNING.
+
+MEANING of each captured line (adequate 14.10 law):
+- firmware gate: NOT ENFORCED on 14.23 - the README says fw<=10.01 for
+  PS5, the payload RAN, accepted 14.23.
+- sched affinity pin (cpuset_setaffinity core 4 prio 0x100): rv=0
+  accepted - the scheduling primitive of the exploit works.
+- sd socket trio (141/142/143): created/live - the fd grooming ran.
+- '[+] Double-free AIO': the exploit REACHED the aio_multi_delete stage
+  (our N10/N11 delta - the id pool is live with REAL ids on 14.23) and
+  the class applies.
+- 'suspend 0x18cb0: 0' - the suspend of a target thread (or thread
+  ucontext susp of the racing thread) was ACCEPTED ('0' = succeeded).
+  The thread-stop mechanism of the exploit works on 14.23.
+
+NOT-YET MEASURED (stopped at the capture window, not a rejection):
+- evf_create stage (the leak-into-kernel step of the exploit chain)
+- the kernel r/w substantiation
+- the game-process jailbreak flags
+- htop/kernelspace-done notification popups
+
+POST-RUN STATE: 9026 STILL OPEN after the captured window - the game
+process SURVIVED the partial run (no kill). The exploit was captured
+mid-flight, not rejected. N14b candidate: re-run with a 120s+ capture
+window and a second-channel beacon (or the loader's next-command path)
+to let the exploit proceed to evf/kernel-rw and capture the outcome.
+GRADE:  M (partial) - the 14.10-family kernel exploit ACCEPTS and RUNS
+  on 14.23 retail through the save-vehicle; stage-2 outcome pending.
