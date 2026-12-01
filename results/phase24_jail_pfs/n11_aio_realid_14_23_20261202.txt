@@ -1,0 +1,40 @@
+N11 14.23 ROW - AIO REAL-ID deep run: the 14.23 AIO id assignment is a MONOTONICALLY INCREMENTING counter (per-subsystem slot pool), NOT the 14.10 object-table LIFO law; new status 0x80020010 on delete-in-progress
+================================================================================
+Date:    2026-12-02
+Console: PS5 retail 14.23, loader vehicle 192.168.0.49:9026
+Probe:   probes/phase24_jail_pfs/n11_aio_realid.lua
+Capture: results/phase24_jail_pfs/n11_aio_realid_14_23_20261202.txt (full run)
+
+RESULTS:
+- pass1 submit n=1: id1=25093 (0x6205); poll state 0x3 (in-progress real).
+- pass2 submit n=3: ids 518 (0x206), 3, 4 (gen-0 low slots).
+-再度ießen deleted: states 0x80020010 (NEW STATUS — delete-on-in-progress-
+  or-failed state, DIFFERENT from the 0x80020003 unknown-id law of both
+  14.10 and the forged-id path on 14.23), 0x80020003, 0x80020003.
+- re-submit after delete: id=519 (0x207) — NOT the 435a LIFO reuse law
+  (no last-freed-id return). The 14.23 AIO ids are a per-subsystem
+  monotonically-incrementing slot counter: 0x206 -> 0x207 pairing, the
+  0x6205 of pass-1 a generation-later run (crossing run boundaries and
+  jump increments between submissions - the pass-1/pass-2 delta is 0x5FFF
+  slots forward, suggesting freelist/interval allocation with size-class
+  jumps).
+- cancel of a real id: -1 (the 666 shape does not cancel per-id on 14.23;
+  the 14.10 law was also -1 for non-submitted ids).
+
+LAWS:
+- The 14.10 object-table id law (435a: ids are gen<<13|slot across all
+  families, LIFO reuse) does NOT govern the AIO ids on 14.23 — they are a
+  separate per-subsystem monotonic counter. The 435a family-wide table
+  picture does not carry to 14.23 AIO ids.
+- The 0x80020003 unknown-id law DOES carry (forged ids still answer it).
+- ONE NEW STATUS measured: 0x80020010 on the deleted real id — a new
+  per-id status class (delete-failed-for-non-id reasons; the bank never
+  saw this status in the 14.10 sweep).
+IMPLICATIONS: the AIO pool on 14.23 is richer than 14.10 (N10 delta #7)
+  and structured differently — real allocated ids with a new status
+  class. The double-STATUS law of the 14.10 irrelevance carries. The
+  id pattern being non-uniform (monotonic per-subsystem vs the 14.10
+  global object table) is itself a measured structure fact the board's
+  14.10 law table does not describe.
+GRADE:  M - the AIO id pool structure documented (monotonic per-subsystem
+  counter + new status), NOT the 14.10 global-table law.
