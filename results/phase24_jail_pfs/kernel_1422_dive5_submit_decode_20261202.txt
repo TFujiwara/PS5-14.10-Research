@@ -1,0 +1,65 @@
+kernel 14.22 DIVE 5 — aio_multi_submit (669) FULL decode + dump hole map (S)
+================================================================================
+Date: 2026-12-02
+Disasm: aio_multi_submit_disasm_14_22_20261202.txt (555 insns, 0x805bae30),
+        aio_worker_side_disasm_14_22_20261202.txt (worker/destroy paths)
+
+=== A. 669 SUBMIT HANDLER: defensively clean ===
+1. cmd validation: base = cmd & 0xfff must be 1 (read) or 2 (write);
+   high field cmd & 0xff0000 must be 0 or 0x10000 (queue class selector
+   via 3 global queue pointers); MULTI flag = cmd & 0x1000 -> [rbx+0xc].
+2. num_reqs clamp: valid window [1, 0x80] (lea eax,[num-0x81]; ja
+   rejects), matching the 14.10 MAX_AIO_IDS law. No unclamped count.
+3. Buffers: reqs copyin into a kernel malloc of num*0x28 (stride 0x28
+   intact), batch object 0x38B with entries array num*8B, per-entry
+   structs 0x58B initialized in a bounded loop (0x100000001 state pair
+   + dword [+8]=1 — the two-strike counters at object granularity now
+   VISIBLE at create time).
+4. ID ENCODING DECODED: global per-subsystem counter (lock xadd at
+   [rip+0x31540b5], confirm exact N11 device law) gives base id;
+   ids[i] = base | (i << 16) for multi mode, built on a STACK array
+   fully initialized for num entries then exact-size copyout. Device
+   cross-check: N11's race slot-2 id 0x20206 = base 0x206 | idx 2<<16
+   — device and dump AGREE on the encoding.
+5. Worker dispatch: single -> 0x802b59c0, batch -> 0x802b5b40 with the
+   multi flag shifted (shr 0xc). NOTE: both targets fall INSIDE a
+   dump hole (below) — the worker engine is NOT present in this file.
+6. Entry-destroy path 0x80939110 carries a CFI guard: function ptr
+   r14 = [x+0x38] is validated by   lea rax,[rip-0x4c9d9e]; sub rax,r14;
+   ror rax,3; cmp rax,0x3a5; ja panic   -> a 933-slot ror-3 whitelist
+   window around a known code base. Sony kernel-side function-pointer
+   CFI mechanics CONFIRMED at the AIO boundary (the BT-roadmap
+   "CFI bypass via whitelist" note now has an exact mechanism sample).
+
+=== B. DUMP HOLE MAP (changes all future static claims) ===
+4 giant CC-filled (0xCC) regions in .text, total 2,362,600 bytes of a
+13.65MB .text (17%):
+  0x80210090 + 0xa1b38
+  0x802b1bd0 + 0x824ab
+  0x80334080 + 0xe76ea
+  0x8041b770 + 0x3561b
+Together they withhold essentially ALL of 0x80210000..0x80450d8b
+(the first ~2.3MB of kernel text) with sliver gaps <8B between blocks.
+- Everything we audited is above it: sysent thunks at 0x8046daxx (safe,
+  base of the sliver-gap zone), entry 0x8045a6c0 (safe), all AIO bodies
+  (0x805bxxxx-0x8065xxxx, safe), gate helpers 0x80811680 (safe).
+- What is WITHHELD: boot/SBL-critical/mm early paths — i.e. the exact
+  home of summary-vectors 1-5 (AuthMgr/PltAuth2/Tmr/Pfs/Dcn internals).
+  Those vectors are not only unreachable from the game jail — their
+  code is absent from this dump.
+- The worker engine of the AIO queue (0x802b59c0/0x802b5b40) is INSIDE
+  a hole — its audit is VOID-in-file until a fuller dump exists.
+
+=== C. Position on a self-made kernel R/W for 14.23 ===
+All readable AIO-family argument handling is cleanly bounded (clamps,
+exact copies, bounded inits) and the one racy interplay the 14.10
+family had (delete-path no-wlock) is structurally closed (dive4b),
+with the device race measured dead both directions (N23b/N24b).
+The remaining in-reach surface at kernel-handoff is the concurrency
+between 668/667 (listed lethal on 14.10, untested with real shapes on
+14.23 device) and cross-queue state. No writable-pointer primitive has
+been located in any readable code so far. Next-narrowing targets:
+- disasm sys 661/665/668 bodies (readable? thunks resolve to real
+  handlers in the safe region — CHECK before claiming)
+- pool allocator 0x805a24d0 body (id-table growth path — realloc/
+  copy patterns are classic over-reach spots)
