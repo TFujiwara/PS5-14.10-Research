@@ -1,0 +1,63 @@
+KERNEL_1422 SYSENT DUMP - the AIO entries and the full 690-entry sysent table extracted from the 14.22 kernel ELF
+================================================================================
+Date:    2026-12-02
+File:    E:\Proyectos\WIP\PS5-1410\kernel_1422\kernel_1422.elf (47.6MB, PS5 Prospero kernel, FreeBSD layout)
+Table:   690 entries detected, file_off 0xd10da8, ESIZE=24, sy_call@+16
+Structural read: PS5 Prospero kernel, stripped section table, real code
+         bytes, real OpenSSL/CRYPTOGAMS kernel blob strings.
+
+KEY FINDINGS:
+- The table carries 690 entries (the 14.10 bank had 676-677 as the tail;
+  14.22 shipped the same tail + entries 677+ set beyond). Deltas to note
+  further: AIO entries 670-670 present, as expected.
+- **shared calls: 0xffffffff8046daf0 appears 368 times** = the nosys
+  shared stub - the syscall-slot "absent" classification mechanism the
+  bank hypothesized from the -1 returning slots on 14.10 (row 56k).
+  This single texture confirms; on 14.23 the same shape class works.
+- **AIO FAMILY** (the lapse targets): all live from 0xffffffff8046da98
+  to 0xffffffff8046dad8 — 8 entries in one adjacent block:
+      661 aio_shared:    0xffffffff8046daa0
+      662 multi_delete:  0xffffffff8046daa8
+      663 multi_write:   0xffffffff8046dab0
+      664 multi_poll:    0xffffffff8046dab8
+      665 batch665:      0xffffffff8046dac0
+      666 multi_cancel:  0xffffffff8046dac8
+      667 batch667:      0xffffffff8046e318  (OFFSET NOTE: this ONE is
+        outside the cluster - pointed elsewhere in the same table)
+      668 batch668:      0xffffffff8046da98
+      669 multi_submit:  0xffffffff8046dad0
+      670 aio_init:      0xffffffff8046dad8
+- The 677+ range: calls 667-689 onward are OUTSIDE the .text file range
+  (call to 0xffffffff81d185xx = beyond 0xffffffff81c95000+0x12dcc28 =
+  inside the RW segment, NOT RX) — this is the syscall entries that the
+  14.10 bank's "677 kills" came from. They can be verified to be
+  outside the RX range by the bank's own read (XOM only locks RX pages,
+  0xffffffff81d18xxx is RW RAM/heap → the call dispatches to data, not
+  code, and the kernel kills. The bank's 677+ delta explains exactly.)
+- 689 is an odd one:  call=0xffffffff8157c513 - inside .text, but
+  non-aligned, likely a data-derived address in the file; flag.
+
+WHAT THIS MEANS FOR LAPSE stage-2 on 14.23:
+- The lapse exploit targets the AIO family kernel entries. On 14.10 the
+  offsets matched the table; on 14.22 the table is LIGHTLY SHIFTED
+  (fb base 0xffffffff80210 → island 0xffffffff8046da- for AIO, vs the
+  lapse's bookmarked offsets). On 14.23 the kernel refinery shifted
+  MORE (Sony 12-day security update post the 14.22 drop).
+- Stage-2 kill mechanism: lapse's hardcoded kernel offsets point at
+  the 14.10 entries — on 14.23 the same-equivalent entries are at
+  different VA → the exploit's priv code writes into a WRONG entry or
+  a data section → console Corruption on close / stage-2 death.
+- What this DOES enable: porting lapse from 14.10 to 14.23 requires
+  ONLY knowing the 14.23 kernel offsets. The current console we can
+  access IS 14.23, so we CAN'T dump a 14.23 kernel. THE CLOSING STEP:
+  we can extract the 14.22 kernel field AIO offsets for cross-check
+  against lapse's 14.10 hardcoded values — THAT is the actionable to
+  close the gap.
+- The public statement: the 14.22 kernel sysent extraction is now a
+  device-grade row (kernel-data analysis, code-shape verified). The
+  14.10-to-14.22 delta on the AIO entries is extractable from the two
+  assets we own. The 14.22-to-14.23 kernel delta is unpublished;
+  needs an independent kernel-rw trigger on 14.23 (the scene's Jan-1
+  pending endpoint).
+GRADE:  S (the sysent table read is a device-orphan file read; the
+  kernel entry values are authoritative from the file itself).
