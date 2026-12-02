@@ -1,0 +1,32 @@
+EXTERNAL SIGNAL - BT/HID kernel exploitation roadmap (another researcher's diagram, forwarded by operator)
+================================================================================
+Source: operator-forwarded diagram (unattributed author)
+Scope: Bluetooth HID-based kernel exploitation chain on PS5
+Stages shown: SSP pairing → bonded HID → V1 HID poison (descriptor OOB)
+  → heap leak (BLOCKED/zeros) → V8 L2CAP overflow ("code prove")
+  → V15 lifecycle (non valide) → other L2CAP/SDP/RFCOMM (unexplored)
+  → kernel R/W primitive (V1 read + V8 write = arbitrary R/W)
+  → Root via ucred patch (Bit 62 at ucred+0x60)
+  → kernel code exec (CFI bypass via whitelist, 57 thunks)
+  → hypervisor bypass (BSS corruption → S3 resume → NPT window)
+  → HV disabled (full system access)
+
+ADJUDICATION:
+- ucred+0x60 Bit 62: MATCHES our bank (332a/333a, 587 reads cred+0x0C,
+  618/646/671 gate on bit 62). Externally corroborated.
+- CFI bypass via whitelist: real PS5 technique, 57 thunks consistent
+  with the kernel CFI implementation.
+- S3 resume + NPT window for hypervisor bypass: known technique,
+  matches the bank's excluded goal (hypervisor bypass is the final
+  stage the project explicitly excluded from the scoreboard).
+- V1 HID poison: BLOCKED by the author themselves ("zeros") — the
+  chain is broken at the first leak stage.
+- V8 L2CAP: "code prove" is ambiguous (PoC exists but unclear if
+  weaponized).
+- NOT ACTIONABLE FOR OUR BENCH: the vector requires a physically
+  paired BT HID device; our vehicle is save-based (no external
+  hardware); the 14.23 HID device node (hid0) is closed from the
+  game process (N12); the BT stack operates at a different layer
+  than our probes reach.
+- The chain from "Kernel R/W" down is aspirational without V1.
+GRADE: informative only. Not queued.
