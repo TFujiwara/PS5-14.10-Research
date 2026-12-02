@@ -1,0 +1,24 @@
+=== PROBE N17: lapse stage-2 trace ===
+
+pid=239
+
+--- STEP 0: socketpair(AF_UNIX, SOCK_STREAM) ---
+  ok=true fd_a=22 fd_b=23
+--- STEP 1: evf_create('N17', flags=0xf00) ---
+  evf_create rv=0xffffffffffffffff (id=-1)
+  (14.10 law: alive, id>=0; 14.23 N3b run did NOT sweep 538 directly)
+
+--- STEP 2: socket(AF_INET6) ---
+  socket(AF_INET6, SOCK_RAW=2, 0) rv=0x18 fd=24
+--- STEP 3: getsockopt(sd, IPV6_RTHDR) ---
+  getsockopt sd=24 rv=0x0 len=4
+  rthdr buffer touched: 1/32 dwords (law: 0-touch without confusion)
+
+--- STEP 4: verdict ---
+  14.23 lapse stage-2 breakdown was: after 'Double-free AIO' print,
+  before '[+] Leak kernel addresses' print. The N17 isolated re-run
+  of the 4 kexploit stage-2 kernel calls tells which one gates.
+  Look at: (1) evf_create alive? (2) AF_INET6 raw socket alive?
+  (3) getsockopt(IPV6_RTHDR) touch shape?
+
+=== N17 complete ===

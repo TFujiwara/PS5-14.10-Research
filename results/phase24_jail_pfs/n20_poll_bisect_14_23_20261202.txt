@@ -1,0 +1,13 @@
+[N20] driver start
+[N20] pinned core=4 prio=256
+[N20] block_fd 22 unblock_fd 23
+[N20] sds ready: 64
+[N20] setup()
+[N20] setup done
+[N20 VERDICT] RACE PHASE REACHED (attempt 1, instrumented)
+sd_listen: 88
+sd_client: 89
+sd_conn: 90
+suspend 0x18f11: 0
+[N20] PRE-ALLOC
+[N20] PRE-POLL (sys 664 request_addr single id)

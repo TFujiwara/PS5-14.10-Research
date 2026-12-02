@@ -1,0 +1,35 @@
+=== PROBE N18: evf signature + flag-mask (14.23) ===
+
+--- A: evf_create(name, 0, flags) — lapse arg order, legal bits ---
+  flags=0x1     create fail rv=0x4205
+  flags=0x2     create ALIVE
+  flags=0x10    create ALIVE
+  flags=0x20    create ALIVE
+  flags=0x100   create ALIVE
+  flags=0x133   create fail rv=0xffffffffffffffff
+  flags=0x0     create ALIVE
+
+--- B: evf_create(name, 0, confusion flags) — arg3 validation ---
+  flags=0xf00    create ALIVE (arg3 NOT masked!) id=523
+  flags=0xff00   create ALIVE (arg3 NOT masked!) id=524
+  flags=0x1ff00  create ALIVE (arg3 NOT masked!) id=525
+  flags=0x13300  create ALIVE (arg3 NOT masked!) id=526
+
+--- D/C: evf_set(id, flags) on the first alive id ---
+  using id=518
+  set(id, 0x133)  rv=0x0 (expect 0)
+  set(id, 0xff00) rv=0x0
+  (rv=0 => lapse ENLARGE alive; rv=-1 => mask enforced, leak structurally dead)
+
+--- E: delete all created ids ---
+  delete(518) rv=0x0
+  delete(519) rv=0x0
+  delete(520) rv=0x0
+  delete(521) rv=0x0
+  delete(522) rv=0x0
+  delete(523) rv=0x0
+  delete(524) rv=0x0
+  delete(525) rv=0x0
+  delete(526) rv=0x0
+
+=== N18 complete ===

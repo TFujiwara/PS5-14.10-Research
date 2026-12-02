@@ -1,0 +1,11 @@
+[N19] driver start
+[N19] config: NUM_RACES bounded to 12; rest is lapse verbatim
+[N19] pinned core=4 prio=256
+[N19] block_fd 22 unblock_fd 23
+[N19] sockets ready: 64 + 48
+[N19] setup() (block AIO submissions + 0x200 groom batches)
+[N19] setup done: block AIO submitted, groom pool alive
+sd_listen: 136
+sd_client: 137
+sd_conn: 138
+suspend 0x18ec4: 0
