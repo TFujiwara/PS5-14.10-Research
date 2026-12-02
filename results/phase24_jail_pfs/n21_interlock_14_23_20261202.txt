@@ -1,0 +1,21 @@
+[N21] driver start
+[N21] pinned core=4 prio=256
+[N21] block_fd 22 unblock_fd 23
+[N21] sd_listen 24
+[N21] client 25 conn 26
+[N21] linger 2s set on client
+[N21] control submit ok, id=0x4205
+[N21] race submit ok, target id slot2=0x20206
+[N21] worker tid 0x18ef9
+[N21] worker ready; unblocking
+[N21] worker believed in-delete window now
+[N21] PRE-CTL-POLL
+[N21] POST-CTL-POLL rv=0x0 state=0x3
+[N21] PRE-RACE-POLL (sys 664 on the in-delete id, no freeze)
+[N21] POST-RACE-POLL rv=0x0 state=0x3
+[N21 VERDICT] WINDOW OPEN — poll returned during delete window (branch (a): lapse freeze was the wedge)
+[N21] worker delete complete
+[N21 VERDICT FINAL] (a): window live without freeze
+[N21] cleanup begins
+[N21] cleanup done
+[N21 COMPLETE]

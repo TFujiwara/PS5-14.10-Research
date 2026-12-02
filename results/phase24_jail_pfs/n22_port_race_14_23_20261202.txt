@@ -1,0 +1,99 @@
+[N22] driver: full chain, no-freeze race port
+lapse exploit
+
+running on ps5 14.23
+game @ HamidashiCreative
+
+pinning to core 4 with prio 256
+block_fd 22 unblocked_fd 23
+
+[+] Double-free AIO
+
+sd_listen: 136
+sd_client: 137
+sd_conn: 138
+[N22] worker unblocked tid 0x189f8, main entering window
+[N22] tcp state: 0x5
+[N22] main delete fired
+[N22] sce_errs: 0x80020003 0x0
+sd_client: 138
+sd_conn: 140
+[N22] worker unblocked tid 0x189f5, main entering window
+[N22] tcp state: 0x5
+[N22] main delete fired
+[N22] sce_errs: 0x80020003 0x0
+sd_client: 140
+sd_conn: 142
+[N22] worker unblocked tid 0x189f9, main entering window
+[N22] tcp state: 0x5
+[N22] main delete fired
+[N22] sce_errs: 0x80020003 0x0
+sd_client: 142
+sd_conn: 144
+[N22] worker unblocked tid 0x189fa, main entering window
+[N22] tcp state: 0x5
+[N22] main delete fired
+[N22] sce_errs: 0x80020003 0x0
+sd_client: 144
+sd_conn: 146
+[N22] worker unblocked tid 0x189fb, main entering window
+[N22] tcp state: 0x5
+[N22] main delete fired
+[N22] sce_errs: 0x80020003 0x0
+sd_client: 146
+sd_conn: 148
+[N22] worker unblocked tid 0x189fc, main entering window
+[N22] tcp state: 0x5
+[N22] main delete fired
+[N22] sce_errs: 0x80020003 0x0
+sd_client: 148
+sd_conn: 150
+[N22] worker unblocked tid 0x189fd, main entering window
+[N22] tcp state: 0x5
+[N22] main delete fired
+[N22] sce_errs: 0x80020003 0x0
+sd_client: 150
+sd_conn: 152
+[N22] worker unblocked tid 0x18a30, main entering window
+[N22] tcp state: 0x5
+[N22] main delete fired
+[N22] sce_errs: 0x80020003 0x0
+sd_client: 152
+sd_conn: 154
+[N22] worker unblocked tid 0x18a31, main entering window
+[N22] tcp state: 0x5
+[N22] main delete fired
+[N22] sce_errs: 0x80020003 0x0
+sd_client: 154
+sd_conn: 156
+[N22] worker unblocked tid 0x18a3a, main entering window
+[N22] tcp state: 0x5
+[N22] main delete fired
+[N22] sce_errs: 0x80020003 0x0
+sd_client: 156
+sd_conn: 158
+[N22] worker unblocked tid 0x18a38, main entering window
+[N22] tcp state: 0x5
+[N22] main delete fired
+[N22] sce_errs: 0x80020003 0x0
+sd_client: 158
+sd_conn: 160
+[N22] worker unblocked tid 0x18a28, main entering window
+[N22] tcp state: 0x5
+[N22] main delete fired
+[N22] sce_errs: 0x80020003 0x0
+[N22] post-loop alias check (make_aliased_rthdrs)
+/savedata0/misc.lua:15: failed to make aliased rthdrs: size 0x80
+stack traceback:
+	[C]: in function 'assert'
+	/savedata0/misc.lua:15: in function 'error'
+	/savedata0/misc.lua:19: in function 'errorf'
+	[string "-- CRASH_CLASS: RISKY..."]:777: in function <[string "-- CRASH_CLASS: RISKY..."]:745>
+	(tail call): ?
+	[string "-- CRASH_CLASS: RISKY..."]:2013: in function <[string "-- CRASH_CLASS: RISKY..."]:2007>
+	/savedata0/misc.lua:92: in function 'run_with_coroutine'
+	[string "-- CRASH_CLASS: RISKY..."]:2007: in function 'kexploit'
+	[string "-- CRASH_CLASS: RISKY..."]:2097: in main chunk
+
+cleaning up
+restoring to previous core/rtprio

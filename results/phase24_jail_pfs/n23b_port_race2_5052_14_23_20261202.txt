@@ -1,0 +1,46 @@
+[N23] driver: port v2, win-check restored
+lapse exploit
+
+running on ps5 14.23
+game @ HamidashiCreative
+
+pinning to core 4 with prio 256
+block_fd 22 unblocked_fd 23
+
+[+] Double-free AIO
+
+sd_listen: 162
+sd_client: 163
+sd_conn: 164
+[N23] worker inside delete window (chain marker fired)
+[N23] window spin poll it.1
+[N23] spin done iters=1 poll=0x80020003 tcp=0x5
+[N23] window never opened: poll ESRCH throughout (unlink-before-sleep shape candidate)
+sce_errs: 0xffffffff 0x0
+sd_client: 164
+sd_conn: 166
+[N23] worker inside delete window (chain marker fired)
+[N23] window spin poll it.1
+[N23] spin done iters=16 poll=0x80020003 tcp=0x5
+[N23] window never opened: poll ESRCH throughout (unlink-before-sleep shape candidate)
+sce_errs: 0xffffffff 0x0
+sd_client: 166
+sd_conn: 168
+[N23] worker inside delete window (chain marker fired)
+[N23] window spin poll it.1
+[N23] spin done iters=29 poll=0x10004 tcp=0x5
+[N23] WINDOW CAUGHT — main delete firing
+sce_errs: 0x80020003 0x0
+/savedata0/misc.lua:15: bad won
+stack traceback:
+	[C]: in function 'assert'
+	/savedata0/misc.lua:15: in function 'error'
+	[string "-- CRASH_CLASS: RISKY..."]:736: in function 'race_one'
+	[string "-- CRASH_CLASS: RISKY..."]:893: in function 'double_free_reqs2'
+	[string "-- CRASH_CLASS: RISKY..."]:2041: in function <[string "-- CRASH_CLASS: RISKY..."]:2035>
+	/savedata0/misc.lua:92: in function 'run_with_coroutine'
+	[string "-- CRASH_CLASS: RISKY..."]:2035: in function 'kexploit'
+	[string "-- CRASH_CLASS: RISKY..."]:2125: in main chunk
+
+cleaning up
+restoring to previous core/rtprio

@@ -1,0 +1,24 @@
+[N23] driver: port v2, win-check restored
+lapse exploit
+
+running on ps5 14.23
+game @ HamidashiCreative
+
+pinning to core 4 with prio 256
+block_fd 22 unblocked_fd 23
+
+[+] Double-free AIO
+
+sd_listen: 160
+/savedata0/misc.lua:15: bind() error: 48 Address already in use
+stack traceback:
+	[C]: in function 'assert'
+	/savedata0/misc.lua:15: in function 'error'
+	[string "-- CRASH_CLASS: RISKY..."]:845: in function 'double_free_reqs2'
+	[string "-- CRASH_CLASS: RISKY..."]:2041: in function <[string "-- CRASH_CLASS: RISKY..."]:2035>
+	/savedata0/misc.lua:92: in function 'run_with_coroutine'
+	[string "-- CRASH_CLASS: RISKY..."]:2035: in function 'kexploit'
+	[string "-- CRASH_CLASS: RISKY..."]:2125: in main chunk
+
+cleaning up
+restoring to previous core/rtprio
