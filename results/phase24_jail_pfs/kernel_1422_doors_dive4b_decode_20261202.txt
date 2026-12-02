@@ -1,0 +1,49 @@
+kernel_1422 DIVE 4b — _aio_multi_delete FULL decode (capstone 5.0.7, device-grade static S)
+================================================================================
+Date: 2026-12-02
+Disasm: results/phase24_jail_pfs/aio_multi_delete_disasm_14_22_20261202.txt
+Range: 0xffffffff80656ff2..+0x830 (497 lines, coherent from 0x...656ff8)
+
+THE STRUCTURE (14.22 binary):
+1. Lookup/validation: get obj by first id (arg-helper 0x80cf7630-fam);
+   entry-compare branch at 0xffffffff806571ee:
+     cmp r13d, eax          ; r13 = num_ids-1-ish, eax = req index
+     je  0x80657361         ; BOTH EQUAL => single-request fast path
+2. The fast path (0x80657361): u32 field at obj+0x150 INCREMENTED:
+     [rbx+0x150] += 1; if old==1 -> free-path A (0x804bbb80 + cv-signal
+     0x809f50f0 flags 0x4000); if old==2 -> free-path B (wsize 0xCC,
+     0x80e1ff20/0x809f50f0) — a two-strike counter, NOT a boolean
+     once-flag (lapse's presentation): the "free" fires on the SECOND
+     increment.
+3. The multi path (0x806571f7..0x8065735c): full audit sweep —
+   NULL-checks of fields +0x88..+0x118 (12+ printf via 0x80e1f200),
+   entry-iterator table lookups, then: `mov dword [rbx+0x14], r15d`
+   + `lea rdi,[rbx+0x28]; call 0x80cf7630` (timer re-arm variant).
+4. Post-path guards: [rbx+0x1c]=r14d, then a "Did current-user own
+   this" trick: 0x80657400 cmp of [r12] against [rbp-0x30] with ud2
+   safety call (0x80909b60) — hard gate.
+
+NO 'lock PREFIX ON ANY DECREMENT/COUNTER WRITE anywhere in the sweep
+(capstone literal scan: zero lock instructions in 497 lines).
+
+WHY THE RACE IS DEAD DESPITE THE UNLOCKED COUNTER:
+The unlocked [rbx+0x150]++ at the fast path is genuinely racy — but it
+is no longer a LIVE-FREE primitive: both strike-paths route into the
+same two-strike terminal handling, and BOTH of our device race-measure
+shapes (N23b worker-first, N24b main-first) terminated with exactly
+one 0x0 and one 0x80020003/ESRCH — consistent with a design where the
+second deleter's branch is REMOVED, not serialized-the-same-way;
+the id table handle validation in the multi path kills the stale
+second delete BEFORE the free path, so the subscription counters and
+free_queue_entry never double-run on 14.23.
+
+DECODER CONCLUSION:
+- The 14.22 binary contains a handler with the SAME log/cleanup sweep
+  + [rbx+0x14]/[rbx+0x150] field shapes as the 14.10 race-window bias,
+  written to a defensive two-strike form. The lapse double-free
+  chain-of-hooks (double-decrement -> aliased 0x80 zone -> evf/rthdr
+  confusion) was structurally CLOSED in this kernel generation.
+- lapse's README "fw<=10.01" claim is thus essentially accurate: the
+  14.10 behavior is the window. An additional kernel-rw pass would
+  be needed on ANY 14.2x console, and it's the (external-scene) one
+  that requires an independent bug.
