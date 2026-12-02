@@ -1,0 +1,51 @@
+kernel_1422 DOORS DIVE 1 — static reads from the 14.22 kernel ELF (S-grade; no device claims)
+================================================================================
+Date: 2026-12-02
+File: E:\Proyectos\WIP\PS5-1410\kernel_1422\kernel_1422.elf
+Scripts: tools/kernel_1422_doors_dive1.py, tools/kernel_1422_doors_dive2.py
+
+CORRECTION (self-issued):
+- The board note (issue #216, kernel_1422 post) claiming "entries 677+
+  dispatch outside RX => 677+ kills explained as RW-segment dispatch"
+  is RETRACTED as an extractor artifact. The tail region past entry 676
+  ALTERNATES by sample: odd samples point into RW at 0x18 stride, even
+  samples point into RX at 0x8 stride — a different array format past
+  the real table end, not syscall call pointers. The syscall entries
+  1..676 remain valid. The 14.10 "677+ kills" behavior row stands; the
+  structural explanation returns to OPEN.
+
+DOORS FOUND (14.22 file, all static):
+1. sys 635 (thr_set_ucontext): handler prologue is literally
+   `mov eax,0x4e; pop rbp; ret` — an UNCONDITIONAL stub returning 78.
+   Matches the 13.60 dossier law. Register rewrite of a suspended
+   thread is CLOSED at the file level. The real body sits right after
+   (+0x10) as a separate function, unreachable from the syscall.
+2. The credential-gate helper for the bit-62 family is now a NAMED
+   target: sys 646's first act is `call 0xffffffff80811680` (gate),
+   then test/jz reject. That helper is the door that 618/646/671
+   consult; its body is the next static read target (bit-62 shape).
+3. sys 637 (set_phys_fmem_limit) mapped structurally:
+   - arg2 (!) gate: `cmp qword [rsi+8], 0x11 / mov r14d,0x16; jl reject`
+     — a minimum-value gate sharper than the 14.10 reading
+   - self-compare: gs:curthread -> td_proc(+8) -> field 0x1bc vs arg1
+   - write target: `lea rdi,[rax+ eighth? +0x148]` then helper call —
+     the 14.10 "value lands at child+0x280" family.
+4. AIO handlers share a validator helper 0xffffffff80e34bd0 (10 calls
+   in delete+poll+submit): prologue reads gs:0 (TLS/curthread), page-
+   masks with 0xffffc000, range-checks against a global — this is the
+   userland-pointer validator, NOT the lock. The wedge question (poll
+   vs in-delete id, N21) remains a device question — no lock order
+   extracted statically at this zoom.
+5. sys 646/671 prologues resolve to real bodies with cred-gate helper
+   calls (0x80811680 family) + proc-field compares (671: [rcx+0x5d4]
+   vs 5). Gate structure is per-handler, not a magic door.
+6. Dev log + iSH docs in kernel_1422/: confirmed Unicorn-on-iSH
+   emulation only — no dump provenance evidence (matches prior grade).
+   The PDF overview was skimmed; no new offsets beyond what we hold.
+
+NEXT STATIC TARGETS (queued, no device needed):
+- 0xffffffff80811680 body: the exact bit-62 predicate
+- evf_wait cv/waiter path (0xffffffff80ddb460): the waiters TAILQ the
+  lapse ENLARGE+read chain depends on
+- poll handler body beyond +0x190: locate its lock acquire relative to
+  the entry-array walk (one more step toward the N21 (a)/(b) split)
