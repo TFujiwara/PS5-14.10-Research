@@ -1,0 +1,29 @@
+kernel_1422 DOORS DIVE 4 — _aio_multi_delete body partial decode (S; scope-limited)
+================================================================================
+Date: 2026-12-02
+Script: tools/kernel_1422_doors_dive4.py
+
+Resolved:
+- delete dispatch: sysent 662 thunk 0x8046daa8 -> wrapper 0x805b8680
+  (loads [rdi]/[rdi+8]/[rdi+0x10] into reg args, jmp +9) -> real body
+  0xffffffff80656ff2
+- body is log-heavy: 13 identical e8->0xffffffff80e1f200 calls, each
+  preceded by NULL-check of an object field at +0x88..+0x118 (strides
+  0x8/0x10) + lea rsi of a string constant: an argument-validation/
+  cleanup sweep. Every field get its own message path.
+- state writes seen: dword [rbx+0x14] = 0xffffffff; cmp [rax+0x58],0
+  gates; an entry-iterator at object+0x88 stride 0x10 (lea
+  r12,[rax*0x10 + rbx + 0x88]) driving the 13 log/cleanup calls.
+- two low-text calls near +0x2b8/+0x2d0 (targets ~0x8049b9f2 /
+  ~0x80cba7xx family) = probable free_queue_entry + a sub-rm helper.
+
+OPEN (honest scope):
+- The exact `ao_rem_ids` decrement branch is beyond the 0x300-byte
+  slice; hand-decode of the remaining ~0x300-0x600 bytes is the only
+  missing step to answer "was the no-wlock race path still present at
+  14.22, or did it close before 14.23". A real disassembler (REA /
+  Ghidra) on this ELF closes it in minutes; hand-hex is error-prone
+  at this density. Queued, not started.
+- Device-side verdict on 14.23 is already measured and posted: each
+  id deletable exactly once (N23b/N24b). The 14.22-static answer only
+  refines the WHEN of the hardening, not the WHETHER for this console.
