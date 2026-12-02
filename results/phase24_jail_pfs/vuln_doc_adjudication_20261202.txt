@@ -1,0 +1,79 @@
+Adjudication: Disassembly_Vuln_Analysis_14.22.md (third-party vuln claims doc)
+================================================================================
+Date: 2026-12-02
+Input: C:\Users\Cristian\Downloads\Disassembly_Vuln_Analysis_14.22.md
+Method: byte-verification of every quoted address against kernel_1422.elf
+(sha256 c2ee779...), capstone disassembly of claimed handlers, caller
+xref scans. Script-level checks inline in session log; addresses used
+verbatim from the doc.
+
+=== WHAT THE DOC GETS RIGHT (byte-verified) ===
+- All quoted prologues match real bytes: 0x8074e260, 0x80834500,
+  0x80540090, 0x807ad24f, 0x80e27e80, 0x80ee3bc0 all decode exactly as
+  quoted (verified: push rbp/rbx/..., lea rip strands, gs:[0] at
+  0x80834526, and r13 = lea rip-0x3bf74f -> 0xffffffff80474e00 exactly
+  as the doc asserts for VULN-011). The disassembly legwork is REAL.
+- The LOAD segment layout matches our phdr read.
+
+=== WHAT THE DOC GETS WRONG (refuted by our disassembly) ===
+1. VULN-001 (0x8074e61c 'jmp rdi' = "RCE directo"): FALSE. The doc's
+   own quoted bytes show cmp ebx,9 / ja error at 0x8074e605-0x8074e608
+   BEFORE the jump-table load + jmp at 0x8074e60e..e61c. It is a
+   standard bounds-checked switch dispatch. The doc's sentence "the
+   jump executes BEFORE that check" contradicts its own byte quote.
+2. VULN-004/005 ('0x80811a90 handlers receive user pointer at
+   [rdx+0x140]' -> kernel R/W): FALSE. Our disasm: 0x80811a90 is
+     movabs rcx, 0x480000000000003b; cmp [rdi+0x58], rcx; sete al; ret
+   and 0x80811ab0 the same with 0x...3f. They are AUTHID/credential
+   predicates over a kernel-internal object (rdx = kernel descriptor
+   whose +0x140 field carries the object pointer, +0x58 the identity
+   field) — same family as the 0x80811680 gate predicates (K1422C).
+   No userlandmed pointer deref, no copy loops.
+3. VULN-011 (a53mm 'static fptr compare' = ALTA vuln): FALSE, inverted
+   reading: the mismatch path calls a kill helper immediately
+   (0x80834593..0x8083459e: mov rdi,r14; mov rsi,r15; call 0x80658740;
+   jmp back) — the equality check is a CFI-style GUARD, the mitigation
+   itself, not the bug.
+4. VULN-002 (register_handler without probes): init-only registration;
+   not a userland primitive without a second arbitrary-post bug.
+5. VULN-003 (msg size 0x4c): structure unmapped by the doc itself; no
+   overflow demonstrated; 'sufficient for overflow in many structs'
+   is not an argument.
+6. VULN-009 (DCN only-4k-align): the doc itself leaves header-ownership
+   validation unverified (0x807ad530); DCN nodes are additionally not
+   openable from the game jail (N12/N13 device law set).
+
+=== REACHABILITY (device law layer, measured, doc omits entirely) ===
+- The doc's 'rastrear el path de syscall' TODO is the fatal omission:
+  every refuted-or-not surface it names (SBL msg dispatch, sbl ioctl,
+  PFS auth-code, DCN scan regions) lives behind SBL-side device nodes
+  or internal services. On the device: 8/22 /dev nodes open from the
+  jail (N12), gc group-0x81 closed (N13), 32M-command ioctl sweep
+  zero exploitable (14.10 bank, superseded only by those rows).
+- sbl impl 0x80540090 has exactly ONE direct caller (its wrapper
+  0x807ad24f), and the wrapper itself has ZERO direct e8 callers in
+  all 13.65MB of .text — cdevsw-pointer dispatch. No userland path
+  reachable from our vehicle exists for it.
+
+=== CORRECTION TO OUR A53MM1 (appended, per protocol) ===
+- A53MM1 said 'a53mm code absent from dump' based on 0 xrefs to the
+  410 assert strings. CORRECTION: byte-verified code EXISTS at the
+  doc's a53mm-labeled addresses (0x80834500+) and matches the doc's
+  quoted instruction sequence fully. What remains TRUE: the label
+  itself is unverifiable from our assets (no string xrefs), and no
+  a53mm-facing userland door exists on 14.23 (device rows). The
+  string->xref refutation was sound as stated ('no references to the
+  assert strings'); the broader 'subsystem absent' inference was
+  too strong — code may exist without referencing those strings
+  (logging routed via registry tables).
+
+=== DOC PROVENANCE FLAGS ===
+- Date line says 2025-12-02 (year off by one, minor).
+- 'objdump' claimed as method; no objdump on the operator machine —
+  analysis produced externally, unverified origin. Byte-level work
+  verifies, reasoning layer fails. Handle like the KernelKatio chain:
+  asset-adjacent truth, conclusion-grade noise.
+
+VERDICT: no exploitable kernel R/W surfaced by this doc on this
+console. The combo that would matter (real SBL bug + reachable door)
+is not present: bug readings refuted, doors measured closed.
