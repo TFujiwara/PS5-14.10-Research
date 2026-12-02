@@ -1,0 +1,48 @@
+a53mm claim adjudication — 'a53mm_input_ring = top userland-reachable vector, unlocked races, scales to kernel R/W'
+================================================================================
+Date: 2026-12-02
+Method: tools/a53mm_xref_adjudicate.py (string->xref, capstone contexts)
+Result: static S + device M synthesis.
+
+FINDING 1 (dump): the a53mm subsystem CODE IS ABSENT FROM THIS KERNEL DUMP.
+- 410 assert/assert-path strings ('a53mm_privilege_mode.c:937',
+  'a53mm_input_ring.c:69', etc.) present in .rodata; ZERO rip-relative
+  lea references to any of them across all of .text (13.65MB scanned,
+  all reg forms covered) and across the full RW segment (sanity: only
+  4 lea-shaped byte patterns in RW). The referencing code is WITHHELD
+  — consistent with the 2.36MB CC-hole map (K1422G): the a53mm body
+  is part of the region Sony excluded from this dump (0x80210090-
+  0x80450d8b family), or lives in a section never present in this
+  image. ANY claim about a53mm internals (locked/unlocked, races,
+  'clear' race conditions) is UNVERIFIABLE-FROM-ASSET on our side:
+  guesses, matching the KernelKatio doc chain provenance (Unicorn-on-
+  iPhone simulation, S-grade provenance already flagged).
+
+FINDING 2 (device): even IF the races existed, the userland door is
+measured CLOSED on this console and firmware pair:
+- N13 (14.23 device): /dev/gc group 0x81 ioctl group entirely CLOSED
+  (delta #8) — the only a53mm-facing device node the game jail opens.
+- N12 (14.23 device): 8/22 /dev nodes open; no sbl/pfs/node reaching
+  SBL-side paths.
+- 14.10 bench 32M-cmd ioctl sweep: zero exploitable commands; dce:
+  one inert 8-byte answer (0x80088209).
+- The GPU plumbing above a53mm is additionally hypervisor-shielded:
+  W^X enforced BELOW the kernel (sys 588 law), device mappings read=
+  process kill (376a/380a), GPU pool never returned/zeroed (348a).
+- 'escalable a kernel R/W directo': on this platform the historically
+  measured blocker is the hypervisor, not the kernel side alone —
+  a53mm page-table code would still have to fight the same wall.
+
+ADJUDICATION (per priority):
+- As a claim about the DUMP asset: FALSE — there is no a53mm code in
+  it; nothing to audit, nothing to exploit from this file.
+- As a claim about userland reachability ON THIS BENCH: FALSE — the
+  gc ioctl door is closed on 14.23 (measured), no other a53mm-facing
+  node is open from the game jail (measured).
+- As a hunting hint for the scene (outsiders WITH a kernel-rw or a
+  device-entry bug): maybe interesting — but it requires exactly the
+  capability we do not have, and its internals are not in any asset
+  we hold.
+- ACTION for us: none beyond what is already measured. Do not chase.
+  If a future console-era dump with the withheld zone appears, the
+  a53mm string->xref method IS the ready-made tool (script banked).
