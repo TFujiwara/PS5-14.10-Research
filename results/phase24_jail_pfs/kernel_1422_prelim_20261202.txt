@@ -1,0 +1,76 @@
+KERNEL_1422 RECEIVED - authenticity/preliminary analysis: 47.6MB ELF (FreeBSD x86_64, PS5 kernel layout), entry 0xffffffff8045a6c0, 3 loads (RX .text 13.3MB / R .data 14.2MB / RW 19.5MB memsz)
+================================================================================
+Date:    2026-12-02
+Source:  operator-provided file, E:\Proyectos\WIP\PS5-1410\kernel_1422\kernel_1422.elf
+Provenance: third party (KERNELKATIO dev log accompanying the file;
+         Rails: Unicorn-engine WebKit emulation side work, iOS/iSH
+         environment — the dev log documents SIMULATION work, not kernel
+         extraction; the file itself is the kernel image).
+
+ELF VALIDITY (structural):
+- Magic: \x7fELF OK; class 64-bit LE; e_machine = 62 (x86_64); 5 phdrs
+- entry = 0xffffffff8045a6c0 — canonical PS5 kernel VA range (matches
+  the KASLR base family the bank measured: 0xFFFFFFFF8xxx-9xxxxxxx on
+  the fault oracle)
+- Program headers (5):
+    ph0: PT_PHDR R (0 size)
+    ph1: PT_LOAD RX  off 0x10000   vaddr 0xffffffff80210000  filesz 0xce0000  (13.3MB .text)
+    ph2: PT_LOAD R   off 0xcf0000  vaddr 0xffffffff80ef0000  filesz 0xda5000  (14.2MB .data)
+    ph3: PT_LOAD RW  off 0x1a95000 vaddr 0xffffffff81c95000  filesz 0x12dcc28  memsz 0x23dd040 (bss up to 19.5MB)
+    ph4: PT_SCE_NET-ish type 2 RW small (0xa0)
+- No section headers (stripped) — normal for kernel dumps
+- Length = 0x2d71c28 exactly matches the last phdr offset+size — the
+  layout is self-consistent (file size fits the map).
+
+X86 CONTENT SANITY:
+- Body sample (0x1000-0x11000): 61463 zeros + 3952 x0xCC (int3 padding —
+  FreeBSD kernel alignment filler) + 16 x0x48 (REX.W) — code-shaped, not
+  packed, not corrupted.
+- 29 strings >12 chars in the first 4MB; sample: 'Montgomery
+  Multiplication for x86_64, CRYPTOGAMS by appro@openssl.org' — real
+  FreeBSD kernel crypto strings present (OpenSSL/CRYPTOGAMS blob is
+  FreeBSD 12+/13+/14 kernel source — matches an r2314xx-r23xx series
+  kernel body, consistent with a PS5 Prospero kernel era).
+- No ELF shstrtab (stripped section table) — normal kernel-dump artifact.
+
+CRITICAL VALIDATION MATCH vs our bank:
+- The bank's fault-oracle on 14.10 measured kernel_image from
+  0xFFFFFFFFD4000000-0xFFFFFFFFDA5FFFFF (102 MB) and the stub at
+  0xFFFFFFFFC0000000 (2 MB). The 14.22 dump's .text is 13.3MB and
+  .data+rw are 14.2+19.5MB — total ~47MB physical. The fault-oracle
+  measured ~102MB of the kernel VIRTUAL space (which includes the
+  bss-to-memsz-i.e. kernel-heap-pages beyond the file's 47MB file
+  bytes + the boot-time page tables in the unbacked memsz ~19MB of
+  ph3). The ~47-102MB delta is consistent with the bank's 102MB
+  reading being PAGE-TABLE WALK SURFACE (kernel virtual span) vs
+  this file being the kernel IMAGE BACKING (file bytes only). No
+  contradiction, a structural match.
+
+NOT-CHECKED (honest):
+- Authenticity cannot be proven from bytes alone (no Sony build token
+  to verify against; a 14.10 kernel image was never present in the
+  repo per the bank). The file's internal consistency and content-
+  shape plausibility pass, but real-vs-crafted remains unprovable
+  until a symbol string is cross-checked against a 14.22 device
+  read (impossible without kernel-rw — this IS the chicken-egg).
+- The accompanying dev-log is SIMULATION work (Unicorn engine
+  emulation on an iOS device) — good R&D evidence the producer is
+  actively working, but does not prove this specific .elf is from
+  the device.
+
+IMPLICATIONS IF AUTHENTIC:
+- The kernel offsets lapse needs to complete stage-2 ARE the flip:
+  aio_multi_delete/wait/poll/cancel = Sony sys 662/664/669/670 per the
+  bank's syscall table; lapse targets the KERNEL entries of those, and
+  the ph1 .text (pages 0xffffffff80210000-...) is exactly the section
+  the offsets live in.
+- Cross-checking lapse's hardcoded values against this .text tells us
+  in minutes whether 14.22 == 14.10 offsets for the kernel's AIO
+  entry points, AND whether the kernel table moves between 14.22 and
+  14.23 is a SKIP problem (can't be — we have 14.22 not 14.23).
+- NOTE: we have 14.22. Our console is 14.23. The gap in kernel offsets
+  between 14.22 and 14.23 is unknown (14.23 shipped as a security
+  update 12 days after 14.22). The lapse stage-2 kill on 14.23 is
+  consistent with the AIO kernel entry changing in 14.23.
+GRADE: M (structural authenticity pending) / H (cross-check against
+  lapse stage-2 offsets is the immediate next action).
