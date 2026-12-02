@@ -1,0 +1,43 @@
+kernel 14.22 DIVE 8 — aio_multi_cancel (666) FULL decode (S, static)
+================================================================================
+Date: 2026-12-02
+Disasm: aio_cancel_disasm_14_22_20261202.txt (289 insns, 0x805ba440..0x05babee)
+Companion read: continuation 0x805ba93e..0x805babee via second pass.
+STATE.md rewritten to 14.23 era in same session.
+
+=== HASH DE LA SUPERFICIE (todos los caminos userland auditados) ===
+1. count clamp idéntica al resto del family: [count-0x81] jae reject,
+   count < 2 -> [rbx+0x18] inline buf, count >= 2 -> stack alloc
+   de count*0x24 bytes (lea esi,[r15*4]; align16; sub rsp) + copyin de
+   ids vía 0x80460eb0. Sin clamps faltantes.
+2. iteración: cada id se descompone (0x805ba6d5: sar 0x10 y and 0xffff
+   = gen|slot de la ley 435a), cada slot si gen >= [obj+8] (gener
+   check, 0x805ba743) -> estado 0x80020003, clamped 0x80 (batch limit),
+   y el id range scan 0x805ba5d5 con 0x805bcf90 (parent check) y
+   luego dec-copyout via [r8+r14*4], eax = estado actual del slot.
+3. slot-wake path notable: ausência total de fdrop/soclose aqui —
+   solo free decrements: [rcx+4] -- (refcount de la entry) y
+   [entry+0xd]=1 destroyed flag, luego dec-copyout del estado del
+   slot (copyout 0x805ba9d5 si refcount bajó a 0). El "cancel" (666)
+   NO hace fdrop(file). Una pieza importante: en cancel SI hay
+   decremento a cuenta de ref count pero nunca a (rdx+0x10) ni
+   soclose — es la via "wake only", exactamente la diferencia entre
+   cancel (wake) y delete (free+fdrop) del 14.10 doc.
+4. listener-side list write (0x805bab83): if batch had a listen
+   buffer ([rbx+0x50] set), listener write = 0x802b5f90(reason) +
+   lea rsi [rip+...] + 0x80e34e80 (free helper) — post-loop cleanup
+   con montos de 0x80 de stack region antes del loop (shl rax,5 =
+   32 bytes por slot de estado copyout slots; lea rdi,[rcx+rax+0xd8]:
+   el "listener status" line). El stack scratch es todo local kstack.
+
+=== Comparación con el resto de la familia (resumen de la superficie) ===
+- 662 delete: two-strike, no double-free (K1422F)
+- 669 submit: clamp + copyin/copyout exactos + CFI ror3 (K1422G)
+- 664 poll: (aún no leído en 14.22; en 14.10 el wedge come del
+  lock-wait dentro — no device-auditado a nivel dump en esta sesion)
+- 666 cancel: clamp + gen|slot checks + wake-only (ESTE ROW)
+- 661/665/668: nosys wrappers (K1422I)
+- idr allocator obj pool: gen<<13 | slot law intacta (K1422H)
+
+NO writable kernel pointer reached userland through any audited AIO
+path; every copyout is exact-size; every input count is clamped.
