@@ -264,19 +264,30 @@ class ProbeHandler(http.server.BaseHTTPRequestHandler):
             suffix = path.split('/ps5/', 1)[1]
             path = '/' + suffix
 
-        # N25 (2026-12-03): the guide shell has no URL bar — serve the
-        # device-inventory battery as the guide's index (root + index.html)
-        if path in ('/', '/index.html', '/n25_device_inventory.html'):
-            n25 = ROOT / 'n25_device_inventory.html'
-            if n25.is_file():
-                body = n25.read_bytes()
-                self.send_response(200)
-                self.send_header('Content-Type', 'text/html; charset=utf-8')
-                self.send_header('Content-Length', str(len(body)))
-                self.send_header('Cache-Control', 'no-store')
-                self.end_headers()
-                self.wfile.write(body)
-                return
+        # N25 (2026-12-03): guide index previously served the battery;
+        # N26 (same session) replaced it — crosstalk/session probes
+        if path in ('/', '/index.html', '/n25_device_inventory.html',
+                    '/n26_bridge_fingerprint.html'):
+            n26 = ROOT / 'n26_bridge_fingerprint.html'
+            body = n26.read_bytes()
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(body)
+            return
+
+        # N26 (2026-12-03): crosstalk/session probes file
+        if path == '/n26_probe_asset.txt':
+            body = b'N26 asset body\n'
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/plain')
+            self.send_header('Content-Length', str(len(body)))
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(body)
+            return
 
         if path == '/beacon' or path.startswith('/beacon/'):
             qs = parse_qs(parsed.query)

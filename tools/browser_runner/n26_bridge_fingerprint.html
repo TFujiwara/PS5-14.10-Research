@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>N26 - beacon crosstalk + session fingerprint</title>
+</head>
+<body>
+N26: beacon crosstalk + session fingerprint<br>
+Starting...<br>
+<script>
+  "use strict";
+  var L = document.body;
+  var line = function(m){ L.innerHTML += '\n' + m; };
+  var SESSION = (Math.random()*0x100000000).toString(16).slice(2) + Date.now().toString(16);
+  window._n26session = SESSION;
+
+  function bc(tag, detail){
+    var d = detail === undefined ? '' : String(detail);
+    if (d.length) d = d.slice(0, 900);
+    var img = new Image();
+    img.src = '/beacon/N26-' + tag + '-' + encodeURIComponent(d) + '?t=' + Date.now();
+  }
+
+  // --- 1. session identity ---
+  bc('session', 'sid=' + SESSION);
+
+  // --- 2. crosstalk: 5 beacons in the same tick, different tags ---
+  // server log order + timestamps discriminate serialized vs concurrent
+  for (var i = 0; i < 5; i++){
+    (function(i){
+      bc('xt' + i, 'sid=' + SESSION + ' i=' + i + ' t=' + Date.now());
+    })(i);
+  }
+
+  // --- 3. cache behavior on both guide domains ---
+  var key = '/document/es/ps5/n26_probe_asset.txt';
+  var seq = [1, 2, 3];
+  var k = 0;
+  function cacheProbe(){
+    if (k >= seq.length){ bc('cache-done', 'sid=' + SESSION); fin(); return; }
+    var n = seq[k++];
+    var xhr = new XMLHttpRequest();
+    xhr.open('GET', key + '?n=' + n, true);   // same CDN-able key + fresh query
+    xhr.timeout = 5000;
+    xhr.onreadystatechange = function(){
+      if (xhr.readyState === 4){
+        bc('cache' + n, 'sid=' + SESSION + ' st=' + xhr.status + ' ms=' + Date.now());
+        setTimeout(cacheProbe, 250);
+      }
+    };
+    xhr.send(null);
+  }
+
+  // --- 4. fin ---
+  function fin(){
+    bc('complete', 'sid=' + SESSION);
+  }
+
+  setTimeout(cacheProbe, 500);
+</script>
+</body>
+</html>
