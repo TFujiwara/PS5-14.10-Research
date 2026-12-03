@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html><body style="background:#111;color:#0f0;font-family:monospace;white-space:pre-wrap;font-size:12px">
+<script>
+'use strict';
+// p865 — the S3/S8 IPC round-trip: SharedWorker lifecycle + CacheStorage
+// backing (the bench non-audit 5-surface census extension).
+//
+// S3: SharedWorker — the shim's shared-worker lifecycle: the worker's
+//     own message-back behavior (the port's message stack) and whether
+//     the worker's own ctx carries engine data.
+// S8: CacheStorage — open/put/get/match: the cache-response backing,
+//     the put/get byte-census with non-zero-fill verification (the
+//     freelist-residual analog but through the cache API).
+//
+// CRASH_CLASS: LOW (all read-only, no crash-armed shapes)
+var out = document.body;
+function say(m){ out.textContent += '\n' + m; }
+function bk(tag,d){ try{ new Image().src='/beacon/p865-'+tag+'-'+encodeURIComponent(d)+'&t='+Date.now(); }catch(e){} say('['+tag+'] '+d); }
+
+function main(){
+  bk('BOOT','S3/S8 IPC round-trip');
+
+  // ---------- S3: SharedWorker ----------
+  var s3ok = false;
+  try{
+    if (typeof SharedWorker === 'function'){
+      // shared worker script via a blob URL
+      var swCode = [
+        "self.onconnect = function(e){",
+        "  var port = e.ports[0];",
+        "  port.onmessage = function(e2){",
+        "    // echo back with a marker per message",
+        "    var m = e2.data;",
+        "    if (m && m.cmd === 'census'){",
+        "      // the worker's own state (the this-realm)",
+        "      var state = {rand: Math.random(),",
+        "                   cnt: (self.__cnt = (self.__cnt || 0) + 1)};",
+        "      port.postMessage({marker: m.marker, state: state});",
+        "    } else {",
+        "      port.postMessage({marker: m, echo: true});",
+        "    }",
+        "  };",
+        "  port.start();",
+        "};"
+      ].join('\n');
+      var swUrl = URL.createObjectURL(new Blob([swCode], {type: 'application/javascript'}));
+      var sw = new SharedWorker(swUrl, 'p865');
+      sw.port.onmessage = function(e){
+        var data = e.data;
+        if (data && data.state){
+          var s = data.state;
+          bk('S3b', 'sharedworker state: cnt=' + s.cnt + ' rand=' + s.rand.toFixed(3));
+          runS8();
+        }else{
+          bk('S3b', 'sharedworker echo: ' + JSON.stringify(data).slice(0,60));
+        }
+      };
+      sw.port.start();
+      sw.port.postMessage({cmd: 'census', marker: 'P865-S3'});
+      s3ok = true;
+    }
+  }catch(e){ bk('S3-ERR', String(e).slice(0,80)); }
+  if (!s3ok){
+    bk('S3', 'SharedWorker path failed or not supported — jumping to S8');
+    runS8();
+  }
+
+  // ---------- S8: CacheStorage ----------
+  function runS8(){
+    try{
+      if (typeof caches === 'undefined' || !caches){
+        bk('S8', 'caches unavailable — S8 closed');
+        bk('DONE','S3/S8 line complete (no channels)');
+        return;
+      }
+      caches.keys().then(function(keys){
+        // open or create a cache
+        var cname = 'p865-cache';
+        caches.open(cname).then(function(cache){
+          // S8 probe: build a Response with pattern bytes
+          var Ezek = new Uint8Array(512);
+          for (var i = 0; i < 512; i++) Ezek[i] = (0x30 + (i & 0xF)) & 0xFF;
+          var resp = new Response(Ezek.buffer, {headers: {'Content-Type': 'application/octet-stream'}});
+          // put into the cache under a URL-like key
+          cache.put('https://manuals.playstation.net/p865_key0',
+                    resp).then(function(){
+            // match it back
+            cache.match('https://manuals.playstation.net/p865_key0').then(function(r){
+              if (r){
+                r.arrayBuffer().then(function(ab){
+                  var u8 = new Uint8Array(ab);
+                  var nz = 0, mismatches = 0;
+                  for (var i = 0; i < u8.length; i++){
+                    if (u8[i] !== 0) {
+                      nz++;
+                      var expect = (0x30 + (i & 0xF)) & 0xFF;
+                      if (u8[i] !== expect) mismatches++;
+                    }
+                  }
+                  bk('S8b', 'cache-response bytes: len=' + u8.length + ' nz=' + nz +
+                     ' mismatches=' + mismatches +
+                     (mismatches > 0 ? ' ★ nonPattern!' : ''));
+                  // S8c: delete the cache entry, then re-put with a NEW
+                  // pattern under the SAME key — if the match-back carries
+                  // residual bytes past the new pattern's length...
+                  cache.delete('https://manuals.playstation.net/p865_key0').then(function(){
+                    var Ezek2 = new Uint8Array(256);  // SHORTER than the original
+                    for (var i2 = 0; i2 < 256; i2++) Ezek2[i2] = (0x50 + (i2 & 0xF)) & 0xFF;
+                    var resp2 = new Response(Ezek2.buffer, {headers: {'Content-Type': 'application/octet-stream'}});
+                    cache.put('https://manuals.playstation.net/p865_key0', resp2).then(function(){
+                      cache.match('https://manuals.playstation.net/p865_key0').then(function(r2){
+                        if (r2){
+                          r2.arrayBuffer().then(function(ab2){
+                            var u82 = new Uint8Array(ab2);
+                            var nz2 = 0, oldPattern = 0;
+                            for (var j = 0; j < u82.length; j++){
+                              if (u82[j] !== 0) {
+                                nz2++;
+                                var v = u82[j];
+                                // the OLD pattern was 0x30..0x3f; new is 0x50..0x5f
+                                if (v >= 0x30 && v <= 0x3f) oldPattern++;
+                              }
+                            }
+                            bk('S8c', 'freelist-residual: len=' + u82.length + ' nz=' + nz2 +
+                               ' oldPattern=' + oldPattern +
+                               (oldPattern > 0 ? ' ★ freed-heap residue in cache slot!' : ''));
+                            bk('DONE','S3/S8 IPC round-trip complete');
+                          });
+                        }else{
+                          bk('S8c', 'cache match after re-put: null');
+                          bk('DONE','S3/S8 circular');
+                        }
+                      });
+                    });
+                  });
+                });
+              }else{
+                bk('S8b', 'cache match: null');
+                bk('DONE','S8 incomplete');
+              }
+            });
+          });
+        });
+      });
+    }catch(e){ bk('S8-ERR', String(e).slice(0,80)); }
+  }
+}
+main();
+</script>
+</body>
+</html>
