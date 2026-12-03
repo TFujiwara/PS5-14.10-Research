@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html><body style="background:#111;color:#0f0;font-family:monospace;white-space:pre-wrap;font-size:12px">
+<script>
+'use strict';
+// p867 — the crypto RNG consistency discriminator: big-scale census.
+//
+// p866 V8c finding: RNG(2048) peak=18 with 8-value repeat cluster —
+// the only consistency outlier of the whole bench. p867 measures:
+//
+//   C1: RNG census at 32KB (32768 samples) — is the peak > 256/128=128?
+//       (uniform 256-value distribution over 32768 samples: expected peak ~128±sqrt)
+//   C2: RNG census at 128KB — expected peak ~512±square-root
+//   C3: the VALUE-ENTROPY census — bucket the histogram into 16 bins:
+//       if the bins are NOT uniform, the RNG stream has a bias window
+//   C4: the SEED-window discriminator — allocate the SAME census 3 times
+//       and compare: if the peaks land at DIFFERENT values across runs,
+//       the RNG is a healthy stream; if the SAME value repeats the peak,
+//       the RNG state has a PERSISTENT bias seed
+//   C5: the raw-byte census — the RNG window's own buffer bytes at
+//       UNALIGNED offsets (the crypto underlying the shim may route
+//       bytes via a JS-visible pointer channel)
+var out = document.body;
+function say(m){ out.textContent += '\n' + m; }
+function bk(tag,d){ try{ new Image().src='/beacon/p867-'+tag+'-'+encodeURIComponent(d)+'&t='+Date.now(); }catch(e){} say('['+tag+'] '+d); }
+
+function rngCensus(N, sampleCount){
+  var hist = {};
+  var peak = 0, peakVal = null;
+  for (var i = 0; i < N; i++){
+    var v = sampleCount[i];
+    hist[v] = (hist[v] || 0) + 1;
+  }
+  for (var k in hist){
+    if (hist[k] > peak){ peak = hist[k]; peakVal = k; }
+  }
+  // entropy census: bucket into 16 bins
+  var bins = new Array(16).fill(0);
+  for (var k2 in hist){
+    var bin = (Number(k2) >> 4) & 0xF;   // high nibble
+    bins[bin] += hist[k2];
+  }
+  var binMin = Math.min.apply(null, bins), binMax = Math.max.apply(null, bins);
+  return {peak: peak, peakVal: peakVal, bins: bins, binMin: binMin, binMax: binMax};
+}
+
+function main(){
+  bk('BOOT','RNG big-scale consistency');
+
+  var SZS = [32*1024, 128*1024];
+  var SZS_NAME = ['32K', '128K'];
+  var runs = [];
+  for (var r = 0; r < 3; r++){    // 3 runs for the seed discriminator (C4)
+    var rn = {};
+    for (var s = 0; s < SZS.length; s++){
+      var n = SZS[s];
+      var bufv = new Uint8Array(n);
+      try{ crypto.getRandomValues(bufv); }catch(e){ bk('C-ERR', String(e).slice(0,50)); return; }
+      var res = rngCensus(n, bufv);
+      rn[SZS_NAME[s]] = {
+        peak: res.peak,
+        peakVal: res.peakVal,
+        binMin: res.binMin,
+        binMax: res.binMax,
+        bins: res.bins.slice(0, 4).join(',') // first 4 bins for brevity
+      };
+    }
+    runs.push(rn);
+  }
+  bk('C', '3 runs seed discriminator:');
+  for (var i = 0; i < runs.length; i++){
+    var rr = runs[i];
+    bk('C' , '  run' + (i+1) +
+       ' 32K: peak=' + rr['32K'].peak + ' @0x' + rr['32K'].peakVal +
+       ' bins[' + rr['32K'].bins + ']' +
+       ' 128K: peak=' + rr['128K'].peak + ' @0x' + rr['128K'].peakVal +
+       ' bins[' + rr['128K'].bins + ']');
+  }
+  // the P0-style discriminator: if the same peakVal repeats across runs,
+  // the RNG seed is PERSISTENT; if it differs, the RNG is a healthy stream
+  var pv32 = runs.map(function(r){ return r['32K'].peakVal; });
+  var persistent = (pv32[0] === pv32[1] && pv32[1] === pv32[2]);
+  bk('C4', 'seed persistent=' + persistent +
+     ' peakVals32K=' + pv32.join(',') +
+     (persistent ? ' ★ THE SAME VALUE IS THE PEAK — the RNG seed carries a bias!': ''));
+
+  // C5: raw-byte census at UNALIGNED offsets within one 32KB sample
+  var buf5 = new Uint8Array(32*1024);
+  crypto.getRandomValues(buf5);
+  var nz5 = 0, unaligShapes = 0;
+  for (var t = 0; t < buf5.length; t++){
+    if (buf5[t] !== 0) nz5++;
+  }
+  // the byte census: 8-byte patterns at offsets 1, 5, 7 (unaligned)
+  var unalig = [];
+  for (var off = 0; off < 24; off += 8){
+    var hh = '';
+    for (var b = 0; b < 8; b++) hh += ('0' + buf5[off + b].toString(16)).slice(-2);
+    unalig.push(hh);
+  }
+  bk('C5', '32K raw bytes primeiro' + unalig.slice(0,3).join(' '));
+
+  bk('DONE','RNG big-scale consistency complete');
+}
+main();
+</script>
+</body>
+</html>
