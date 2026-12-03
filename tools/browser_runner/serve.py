@@ -273,10 +273,11 @@ class ProbeHandler(http.server.BaseHTTPRequestHandler):
         # 2026-12-03r: p840 hub - live state-stack walk
         # 2026-12-03s: p841 hub - state stack forge
         # 2026-12-03t: p850 hub - DataListButton UAF (CVE-2026-64783 probe)
+        # 2026-12-03u: p851 hub - metadata overflow retest (14.23)
         if path in ('/', '/index.html'):
             body = (b"<!DOCTYPE html><html><body style=color:#0f0>"
-                    b"p850 datalist UAF<br>"
-                    b"<iframe src='/p850_datalist_uaf.html' width='100%' height='900' style='border:1px solid #444'></iframe>"
+                    b"p851 metadata overflow retest<br>"
+                    b"<iframe src='/p851_metadata_overflow.html' width='100%' height='900' style='border:1px solid #444'></iframe>"
                     b"</body></html>")
             self.send_response(200)
             self.send_header('Content-Type', 'text/html; charset=utf-8')
@@ -285,6 +286,16 @@ class ProbeHandler(http.server.BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(body)
             return
+        if path == '/p851_metadata_overflow.html':
+            body = (ROOT / 'p851_metadata_overflow.html').read_bytes()
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(body)
+            return
+
         if path == '/p850_datalist_uaf.html':
             body = (ROOT / 'p850_datalist_uaf.html').read_bytes()
             self.send_response(200)
