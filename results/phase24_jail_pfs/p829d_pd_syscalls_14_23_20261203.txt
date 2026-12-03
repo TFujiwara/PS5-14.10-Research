@@ -1,0 +1,5 @@
+=== PROBE P829d: 519/520 pd * + 516/517 capsicum-state ===
+
+pid = 0
+
+--- A. sys 517 cap_getmode (self) ---
