@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html><body style="background:#111;color:#0f0;font-family:monospace;white-space:pre-wrap;font-size:12px">
+<script>
+'use strict';
+// p866 — the LAST non-audit surface left: the WebCodecs-adjacent video/audio
+// pipeline (the bench's unlisted audio/video decode paths) and the
+// WebKit-internal NSF/M bean of the shim.
+//
+// Targets that remain untested and non-audit:
+//   V1 — HTMLMediaElement (video/audio element) — the decode pipeline
+//        through the shim (the codec's own backing may route bytes)
+//   V2 — AudioContext / AudioBuffer (the WebAudio decode — the audio
+//        backend's own buffer allocation)
+//   V3 — the professional iab WebCrypto — crypto.subtle.digest with
+//        LARGE input (the hasher's own chunked context within the shim)
+//   V4 — the Notification API (if present, the notification's
+//        notification-object backing may route bytes)
+//   V5 — the WebSockets family (the socket shim, the socket's own
+//        buffer on a large frame — different from net sockets)
+//   V6 — the WebVR / immersive shim (the VrTracker family from N5)
+//   V7 — the CSS Paint API (p712 of the bank was VOID/HANG — a
+//        lightweight retest)
+//   V8 — the crypto.randomUUID / crypto.getRandomValues census
+//        (the seed RNG buffer's non-pattern leak)
+//
+// CRASH_CLASS: LOW-MOD (no crash-armed shapes, read-only + self-contained)
+var out = document.body;
+function say(m){ out.textContent += '\n' + m; }
+function bk(tag,d){ try{ new Image().src='/beacon/p866-'+tag+'-'+encodeURIComponent(d)+'&t='+Date.now(); }catch(e){} say('['+tag+'] '+d); }
+
+function main(){
+  bk('BOOT','last non-audit surfaces');
+
+  // V1: HTMLMediaElement
+  try{
+    var v = document.createElement('video');
+    var aud = document.createElement('audio');
+    bk('V1', 'video/audio elements constructible; canPlayType=' +
+       (typeof v.canPlayType === 'function'));
+
+    // video.canPlayType census
+    var codecs = {};
+    try{
+      var cl = ['video/mp4; codecs="avc1.42E01E"',
+                'video/webm; codecs="vp8"',
+                'video/webm; codecs="vp9"',
+                'audio/mpeg',
+                'audio/aac',
+                'audio/ogg; codecs="vorbis"'];
+      for (var i = 0; i < cl.length; i++){
+        var r = v.canPlayType(cl[i]);
+        codecs[cl[i].slice(0, 30)] = r;
+      }
+    }catch(e){}
+    bk('V1b', 'canPlayType census: ' + JSON.stringify(codecs).slice(0, 200));
+  }catch(e){ bk('V1-ERR', String(e).slice(0,60)); }
+
+  // V2: AudioContext / AudioBuffer
+  try{
+    var hasAC = typeof AudioContext !== 'undefined' || typeof webkitAudioContext !== 'undefined';
+    bk('V2', 'AudioContext present: ' + hasAC);
+    if (hasAC){
+      try{
+        var AC = typeof AudioContext !== 'undefined' ? AudioContext : webkitAudioContext;
+        var ac = new AC();
+        // AudioBuffer: silent buffer, pattern fill
+        var ab = ac.createBuffer(1, 1024, ac.sampleRate);
+        var chan = ab.getChannelData(0);
+        var nzAC = 0;
+        for (var j = 0; j < chan.length; j++){
+          chan[j] = 0.5;
+          if (chan[j] !== 0) nzAC++;
+        }
+        bk('V2b', 'audio buffer: fill=' + nzAC + '/' + chan.length +
+           ' sampleRate=' + ac.sampleRate);
+        // safe close
+        try{ ac.close(); }catch(e2){}
+      }catch(e){ bk('V2-ERR', String(e).slice(0,60)); }
+    }
+  }catch(e){ bk('V2-ERR', String(e).slice(0,60)); }
+
+  // V3: crypto.subtle.digest LARGE
+  try{
+    var cs = typeof crypto !== 'undefined' && crypto.subtle;
+    bk('V3', 'crypto.subtle present: ' + !!cs);
+    if (cs){
+      try{
+        var big = new Uint8Array(1024 * 1024);   // 1MB
+        for (var i = 0; i < big.length; i++) big[i] = i & 0xFF;
+        var t0 = Date.now();
+        crypto.subtle.digest('SHA-256', big).then(function(hash){
+          var h = new Uint8Array(hash);
+          var hh = '';
+          for (var j = 0; j < 8; j++) hh += ('0' + h[j].toString(16)).slice(-2);
+          var ms = Date.now() - t0;
+          bk('V3b', 'SHA-256 1MB: ms=' + ms + ' hash-first=' + hh);
+        }).catch(function(e){ bk('V3-ERR', String(e).slice(0,60)); });
+      }catch(e){ bk('V3-ERR', String(e).slice(0,60)); }
+    }
+  }catch(e){ bk('V3-ERR', String(e).slice(0,60)); }
+
+  // V4: Notification
+  try{
+    var nc = typeof Notification !== 'undefined';
+    bk('V4', 'Notification present: ' + nc);
+  }catch(e){ bk('V4-ERR', String(e).slice(0,60)); }
+
+  // V5: WebSocket
+  try{
+    var ws = typeof WebSocket !== 'undefined';
+    bk('V5', 'WebSocket present: ' + ws);
+    if (ws){
+      try{
+        // ws census: the shim's handshake (no real server needed —
+        // just construct and check the readyState timing)
+        var wsc = new WebSocket('ws://192.168.0.70:9030');
+        setTimeout(function(){
+          bk('V5b', 'ws readyState=' + wsc.readyState + ' (0=CONNECTING 1=OPEN 3=CLOSED)');
+          try{ wsc.close(); }catch(e2){}
+        }, 200);
+      }catch(e){ bk('V5-ERR', String(e).slice(0,60)); }
+    }
+  }catch(e){ bk('V5-ERR', String(e).slice(0,60)); }
+
+  // V6: WebVR / immersive
+  try{
+    var vr = typeof navigator.getVRDisplays !== 'undefined';
+    var xr = typeof navigator.xr !== 'undefined';
+    bk('V6', 'WebVR=' + vr + ' WebXR=' + xr);
+  }catch(e){ bk('V6-ERR', String(e).slice(0,60)); }
+
+  // V7: CSS Paint API (lightweight)
+  try{
+    var paint = typeof CSS !== 'undefined' && CSS.paintWorklet !== undefined;
+    bk('V7', 'CSS paintWorklet present: ' + paint);
+  }catch(e){ bk('V7-ERR', String(e).slice(0,60)); }
+
+  // V8: crypto.randomUUID + RNG census
+  try{
+    var rid = typeof crypto.randomUUID === 'function';
+    bk('V8', 'crypto.randomUUID present: ' + rid);
+    if (rid){
+      var uuids = [];
+      for (var u = 0; u < 4; u++) uuids.push(crypto.randomUUID());
+      bk('V8b', 'uuids: ' + uuids.slice(0,2).join(' | '));
+      var bufv = new Uint8Array(2048);
+      crypto.getRandomValues(bufv);
+      var nzV = 0, peak = 0, hist = {};
+      for (var i = 0; i < bufv.length; i++){
+        if (bufv[i] !== 0) nzV++;
+        hist[bufv[i]] = (hist[bufv[i]] || 0) + 1;
+      }
+      for (var k in hist){ if (hist[k] > peak) peak = hist[k]; }
+      bk('V8c', 'RNG(n=2048): nz=' + nzV + ' peak=' + peak + ' (sane if peak<16)');
+    }
+  }catch(e){ bk('V8-ERR', String(e).slice(0,60)); }
+
+  setTimeout(function(){ bk('DONE','non-audit leftover census dispatched'); }, 500);
+}
+main();
+</script>
+</body>
+</html>
