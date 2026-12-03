@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html><body style="background:#111;color:#0f0;font-family:monospace;white-space:pre-wrap;font-size:12px">
+<script>
+'use strict';
+// p871 — the CSS-OM window: inject a stylesheet and census the CSS backing.
+//
+// p870 X4 finding: styleSheets=0 — the shim loads no stylesheet from our
+// probe page. p871 injects one and measures:
+//
+//   Y1: document.createElement('style') + textContent + appendChild
+//       → document.styleSheets gains a sheet
+//   Y2: the sheet's cssRules census — insertRule with distinct selectors,
+//       then read the rules back — the CSS backing's own state
+//   Y3: the deleteRule + reinsert (the freelist-residual analog: delete
+//       rules, re-insert with NEW content under the SAME index — if the
+//       read-back carries residual bytes past the new content, the CSS
+//       backing has a freed-heap residue)
+//   Y4: the sheet.replaceSync (the CSS-OM Houdini API — a fast-path)
+//   Y5: the overrideSheet via adoptedStyleSheets (the Constructable
+//       StyleSheetObjects — a second Houdini path)
+var out = document.body;
+function say(m){ out.textContent += '\n' + m; }
+function bk(tag,d){ try{ new Image().src='/beacon/p871-'+tag+'-'+encodeURIComponent(d)+'&t='+Date.now(); }catch(e){} say('['+tag+'] '+d); }
+
+function main(){
+  bk('BOOT','CSS-OM window');
+
+  try{
+    // Y1: inject a stylesheet
+    var st = document.createElement('style');
+    st.textContent = '.testA { color: red; } .testB { color: blue; }';
+    document.head.appendChild(st);
+    var sheetCount = document.styleSheets.length;
+    bk('Y1', 'stylesheet injected: count=' + sheetCount);
+
+    if (sheetCount > 0){
+      var sheet = document.styleSheets[0];
+      var ruleCount = 0;
+      try{ ruleCount = sheet.cssRules.length; }catch(e){}
+      bk('Y2', 'cssRules: count=' + ruleCount +
+         (ruleCount > 0 ? ' first=' + sheet.cssRules[0].cssText.slice(0,40) : ''));
+
+      // Y3: insertRule with distinct selectors
+      try{
+        var inserted = [];
+        for (var i = 0; i < 16; i++){
+          var idx = sheet.insertRule('.p871r' + i + ' { background: rgb(' + i*16 + ',0,' + i + '); }', ruleCount + i);
+          inserted.push(idx);
+        }
+        // read back the last inserted rule — the CSS backing's state
+        var lastIdx = ruleCount + 15;
+        var lastRule = sheet.cssRules[lastIdx];
+        bk('Y3', 'insertRule census: last-index=' + lastIdx + ' rule=' +
+           (lastRule ? lastRule.cssText.slice(0, 50) : 'null') +
+           ' rules-total=' + sheet.cssRules.length);
+
+        // Y3b: delete + re-insert (the freelist-residual)
+        var delCount = 0;
+        for (var d = 0; d < 8; d++){
+          sheet.deleteRule(lastIdx - d);
+          delCount++;
+        }
+        // re-insert NEW content under the SAME index
+        var reinIdx = sheet.insertRule('.p871NEW { border: 4px solid black; }', lastIdx);
+        var backRule = sheet.cssRules[lastIdx];
+        bk('Y3b', 'freelist-residual: deleted=' + delCount + ' reinserted@=' + reinIdx +
+           ' rule=' + (backRule ? backRule.cssText.slice(0,50) : 'null') +
+           ' total=' + sheet.cssRules.length);
+        // if the rule text is the NEW rule (not the old), the CSS backing
+        // replaced cleanly (no residue). If it shows an old rule, the
+        // freed CSS slot carried it.
+
+        // Y4: replaceSync
+        try{
+          sheet.replaceSync('.p871repl { margin: 8px; }');
+          var rr = sheet.cssRules;
+          bk('Y4', 'replaceSync: rules=' + rr.length + ' first=' +
+             (rr.length ? rr[0].cssText.slice(0, 40) : 'empty'));
+          // replaceSync WIPES the sheet — the cssRules should be the one
+          // new rule. If rules > 1, the replaceSync didn't wipe.
+        }catch(e){ bk('Y4-ERR', String(e).slice(0,60)); }
+      }catch(e){ bk('Y3-ERR', String(e).slice(0,60)); }
+    } else {
+      bk('Y1', 'the shim rejected the stylesheet — CSS-OM closed');
+    }
+  }catch(e){ bk('Y1-ERR', String(e).slice(0,60)); }
+
+  // Y5: Constructable StyleSheetObjects (adoptedStyleSheets)
+  try{
+    var cssom = typeof CSSStyleSheet === 'function';
+    var adoptable = cssom && typeof document.adoptedStyleSheets !== 'undefined';
+    bk('Y5', 'CSSStyleSheet ctor=' + cssom + ' adoptedStyleSheets API=' + adoptable);
+    if (cssom && adoptable){
+      try{
+        var cs = new CSSStyleSheet();
+        cs.replaceSync('.p871adopted { color: green; }');
+        document.adoptedStyleSheets = [cs];
+        // census the adopted sheet
+        var adopted = document.adoptedStyleSheets;
+        var rCount = adopted.length ? adopted[0].cssRules.length : 'n/a';
+        bk('Y5b', 'adopted sheet: ' + adopted.length + ' sheets, rules=' + rCount +
+           (rCount > 0 ? ' first=' + adopted[0].cssRules[0].cssText.slice(0,40) : ''));
+      }catch(e){ bk('Y5-ERR', String(e).slice(0,60)); }
+    }
+  }catch(e){ bk('Y5-ERR', String(e).slice(0,60)); }
+
+  setTimeout(function(){ bk('DONE','CSS-OM window complete'); }, 400);
+}
+main();
+</script>
+</body>
+</html>
