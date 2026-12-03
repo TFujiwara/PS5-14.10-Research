@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html><body style="background:#111;color:#0f0;font-family:monospace;white-space:pre-wrap;font-size:12px">
+<script>
+'use strict';
+// p874 — the event-face census: addEventListener internals + DOM attributes.
+//
+// E1: window.addEventListener census — the event's own backing chain
+//     (register 20 distinct listeners, fire them, check the delivery)
+// E2: document.attribute internals — the DOM attribute store's own state
+//     (setAttribute/getAttribute census with distinct attribute names)
+// E3: the event dispatch internals (a custom Event with detail — the
+//     event's own backing through the handler)
+// E4: the DOM attribute on the custom node (the attribute store on a
+//     dynamically created node)
+// E5: the event listener count census (the window's internal listener
+//     registry — a task that can't be inspected directly, but the
+//     delivery timing is observable)
+var out = document.body;
+function say(m){ out.textContent += '\n' + m; }
+function bk(tag,d){ try{ new Image().src='/beacon/p874-'+tag+'-'+encodeURIComponent(d)+'&t='+Date.now(); }catch(e){} say('['+tag+'] '+d); }
+
+function main(){
+  bk('BOOT','event-face + DOM attributes');
+
+  // E1: addEventListener census
+  try{
+    var evCount = 0, evTimes = [];
+    var st0 = Date.now();
+    var handlers = [];
+    for (var i = 0; i < 20; i++){
+      var h = function(ev){
+        evCount++;
+        evTimes.push(Date.now() - st0);
+      };
+      handlers.push(h);
+      window.addEventListener('p874ev' + i, h, {once: true});
+    }
+    // dispatch each
+    for (var j = 0; j < 20; j++){
+      window.dispatchEvent(new Event('p874ev' + j));
+    }
+    setTimeout(function(){
+      bk('E1', 'addEventListener: 20 registered, fired=' + evCount + '/20 in ' +
+         (evTimes.length ? evTimes[evTimes.length-1].toFixed(0) + 'ms' : '-'));
+      runE2();
+    }, 300);
+  }catch(e){ bk('E1-ERR', String(e).slice(0,60)); }
+
+  function runE2(){
+    try{
+      // E2: DOM attribute census on a custom node
+      var node = document.createElement('div');
+      node.setAttribute('data-p874-0', 'value0');
+      node.setAttribute('data-p874-1', 'value1');
+      node.setAttribute('data-p874-2', 'a'.repeat(64));
+      node.setAttribute('data-p874-3', 'x'.repeat(4096));   // large attr
+      var attrs = node.attributes;
+      var attrLen = attrs.length;
+      var largeVal = node.getAttribute('data-p874-3');
+      bk('E2', 'attributes: count=' + attrLen +
+         ' large-attr-len=' + (largeVal ? largeVal.length : 'null'));
+      // E2b: remove attribute and re-set (the freelist residual)
+      node.removeAttribute('data-p874-2');
+      node.setAttribute('data-p874-2', 'b'.repeat(128));  // NEW content, different length
+      var reback = node.getAttribute('data-p874-2');
+      bk('E2b', 'attr-freelist: old=128-char now=' +
+         (reback ? reback.length + ':' + reback.slice(0, 8) : 'null') +
+         (reback && reback.indexOf('a') >= 0 ? ' ★ OLD BYTES PRESENT' : ''));
+      runE3(node);
+    }catch(e){ bk('E2-ERR', String(e).slice(0,60)); }
+  }
+
+  function runE3(node){
+    try{
+      // E3: custom Event with detail — the event's own backing
+      var detail = {marker: 'P874-E3', payload: new Uint8Array(128)};
+      for (var i = 0; i < 128; i++) detail.payload[i] = i & 0xFF;
+      var ce = new CustomEvent('p874-custom', {detail: detail});
+      var recvDetail = null;
+      node.addEventListener('p874-custom', function(ev){
+        recvDetail = ev.detail;
+      });
+      node.dispatchEvent(ce);
+      bk('E3', 'custom event: detail received=' + !!recvDetail +
+         (recvDetail && recvDetail.payload ?
+          ' payload-len=' + recvDetail.payload.length +
+          ' first-bytes=' + Array.prototype.slice.call(recvDetail.payload.slice(0, 4)) : ''));
+      runE4(node);
+    }catch(e){ bk('E3-ERR', String(e).slice(0,60)); }
+  }
+
+  function runE4(node){
+    try{
+      // E4: node attribute via the set attribute store
+      var attrC = node.attributes.length;
+      var n1 = document.createElement('template');
+      n1.setAttribute('data-t0', 'tv0');
+      var n1Addr = n1.attributes;
+      var n1Val = n1.getAttribute('data-t0');
+      var n1IsLive = !!n1.content;
+      bk('E4', 'template-node-attr: count=' + (n1Addr ? n1Addr.length : 'null') +
+         ' value=' + n1Val + ' content-inert=' + n1IsLive);
+      // E5: the listener count — indirect
+      var evFired = 0;
+      var listener = function(ev){ evFired++; };
+      node.addEventListener('p874e5', listener, {once: true});
+      node.dispatchEvent(new Event('p874e5'));
+      node.dispatchEvent(new Event('p874e5'));   // second dispatch: listener should be gone (once)
+      bk('E5', 'listener census: fired=' + evFired + '/2 (1 = the once listener fires once)');
+      bk('DONE','event-face + DOM attribute census complete');
+    }catch(e){ bk('E4-ERR', String(e).slice(0,60)); }
+  }
+}
+main();
+</script>
+</body>
+</html>
