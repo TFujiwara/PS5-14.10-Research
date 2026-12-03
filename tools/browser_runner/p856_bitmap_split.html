@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html><body style="background:#111;color:#0f0;font-family:monospace;white-space:pre-wrap;font-size:12px">
+<script>
+'use strict';
+// p856 — copy-vs-referenced split discriminator: the bitmap backing.
+//
+// p855 T2b finding: the pixel cross through createImageBitmap from the
+// ALIAS to STALE reads ASYMMETRIC and cross-canvas (alias sees the
+// PRIOR state of the other side). Question: is the bitmap backing a
+// POINTER into the heap (a kernel/JSC real pointer stored somewhere),
+// or is it a COPY-CACHED value (the state-stack didn't flush)?
+//
+// p856 measurement:
+//   B1: write an EXACT known 16-byte pattern on alias via fillRect
+//       (the pixel channel p817). Capture the bitmap.
+//   B2: read via STALE getImageData at the same offset. If bits match
+//       the write, the pixel channel is pure-write (no cache).
+//   B3: clear the SOURCE pixels (fill with 0) — the bitmap STILL exist.
+//   B4: re-read via STALE — if we get the cleared pattern, the stale
+//       sees the write (not the bitmap). If we see the ORIGINAL 16
+//       bytes, the stale reads THAT SOURCE at the moment of
+//       transferFromImageBitmap — the stale cached the OLD state.
+//   B5: fill the SOURCE with a NEW (different) pattern AFTER the
+//       transfer — reread via stale → does the stale see the NEW
+//       state? If yes, it's a real-time pointer. If no, it's cached.
+
+var out = document.body;
+function say(m){ out.textContent += '\n' + m; }
+function bk(tag,d){ try{ new Image().src='/beacon/p856-'+tag+'-'+encodeURIComponent(d)+'&t='+Date.now(); }catch(e){} say('['+tag+'] '+d); }
+
+function main(){
+  bk('BOOT', 'start');
+
+  var c = document.createElement('canvas');
+  c.width = 48; c.height = 1;
+  var stale = null;
+  var opts = {};
+  Object.defineProperty(opts, 'alpha', {get: function(){
+    stale = c.getContext('2d'); return true;
+  }});
+  c.getContext('bitmaprenderer', opts);
+  if (!stale){ bk('FAIL','no-stale'); return; }
+  var ctxs = [];
+  for (var i = 0; i < 300; i++){
+    var sc = document.createElement('canvas');
+    sc.width = 48; sc.height = 1;
+    var sx = sc.getContext('2d');
+    sx.lineWidth = 9999.99;
+    ctxs.push({canvas: sc, ctx: sx});
+  }
+  var lw1; try{ lw1 = stale.lineWidth; }catch(e){ lw1 = -1; }
+  if (Math.abs(lw1-9999.99)>=0.01){ bk('FAIL','no-reclaim'); return; }
+  for (var i2 = 0; i2 < ctxs.length; i2++) ctxs[i2].ctx.lineWidth = 1000 + i2;
+  var lw2; try{ lw2 = stale.lineWidth; }catch(e){ lw2 = -1; }
+  var idx = Math.round(lw2) - 1000;
+  if (!(idx >= 0 && idx < ctxs.length)){ bk('FAIL','no-alias'); return; }
+  var alias = ctxs[idx].ctx;
+  var aliasCanvas = ctxs[idx].canvas;
+  bk('S1-OK', 'aliasIdx=' + idx);
+
+  // B1: exact 16-byte pattern
+  try{ alias.fillStyle = '#102030'; alias.fillRect(0, 0, 48, 1); }catch(e){}
+  // read back via alias (verify the write landed)
+  var pAt0a = alias.getImageData(0,0,4,1);
+  var hA = '';
+  for (var qa = 0; qa < 8; qa++) hA += ('0' + pAt0a.data[qa].toString(16)).slice(-2);
+  bk('B1', 'alias-pixels after exact-fill: ' + hA);
+
+  // B2: create the bitmap
+  var p2 = createImageBitmap(aliasCanvas);
+  p2.then(function(bm){
+    // read via stale — check what stale sees at the time of read
+    try{
+      stale.drawImage(bm, 0, 0);
+      var pAt0s = stale.getImageData(0,0,4,1);
+      var hS = '';
+      for (var qs = 0; qs < 8; qs++) hS += ('0' + pAt0s.data[qs].toString(16)).slice(-2);
+      bk('B2', 'stale-sees (drawImage after bitmap creation): ' + hS);
+      // B3: clear the source
+      try{ alias.fillStyle = '#000000'; alias.fillRect(0, 0, 48, 1); }catch(e){}
+      // re-read via stale (same bitmap, no re-create)
+      try{
+        stale.drawImage(bm, 0, 0);
+        var pAt0s2 = stale.getImageData(0,0,4,1);
+        var hS2 = '';
+        for (var qs2 = 0; qs2 < 8; qs2++) hS2 += ('0' + pAt0s2.data[qs2].toString(16)).slice(-2);
+        bk('B4', 'stale-sees after source cleared (same bitmap re-drawn): ' + hS2);
+        // note: if hS2 still matches hA (the ORIGINAL pattern), the
+        // stale is reading a CACHED COPY INSIDE the bitmap.
+        // If hS2 matches BLACK (the cleared source), the stale is
+        // re-reading the LIVE source pixels through the UAF pair.
+      }catch(e){ bk('B4-ERR', String(e).slice(0,60)); }
+      // B5: rewrite a NEW pattern on the SOURCE
+      try{ alias.fillStyle = '#aabbcc'; alias.fillRect(0, 0, 48, 1); }catch(e){}
+      try{
+        stale.drawImage(bm, 0, 0);
+        var pAt0s3 = stale.getImageData(0,0,4,1);
+        var hS3 = '';
+        for (var qs3 = 0; qs3 < 8; qs3++) hS3 += ('0' + pAt0s3.data[qs3].toString(16)).slice(-2);
+        bk('B5', 'stale-sees after source rewritten to aabbcc (same bitmap again): ' + hS3);
+        // if hS3 = aabbcc, the stale sees the NEW state of the source
+        // (a live pointer through the UAF pair). If hS3 = the OLD
+        // pattern, the stale's VIEW is fixed at bitmap creation time.
+      }catch(e){ bk('B5-ERR', String(e).slice(0,60)); }
+    }catch(e){ bk('B2-ERR', String(e).slice(0,60)); }
+  }, function(e){ bk('B2-FAIL', String(e).slice(0,60)); });
+
+  bk('DONE','copy-vs-referenced split measurement dispatched');
+}
+main();
+</script>
+</body>
+</html>
