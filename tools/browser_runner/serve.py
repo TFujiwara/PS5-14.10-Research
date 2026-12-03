@@ -264,12 +264,21 @@ class ProbeHandler(http.server.BaseHTTPRequestHandler):
             suffix = path.split('/ps5/', 1)[1]
             path = '/' + suffix
 
-        # 2026-12-03g: p817 hub - pixel-buffer cross (raw byte candidate)
+        # 2026-12-03h: p818 hub - OOB pixel write/read attempt
         if path in ('/', '/index.html'):
             body = (b"<!DOCTYPE html><html><body style=color:#0f0>"
-                    b"p817 pixel buffer cross<br>"
-                    b"<iframe src='/p817_pixel_buffer.html' width='100%' height='900' style='border:1px solid #444'></iframe>"
+                    b"p818 OOB pixel<br>"
+                    b"<iframe src='/p818_oob_pixel.html' width='100%' height='900' style='border:1px solid #444'></iframe>"
                     b"</body></html>")
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        if path == '/p818_oob_pixel.html':
+            body = (ROOT / 'p818_oob_pixel.html').read_bytes()
             self.send_response(200)
             self.send_header('Content-Type', 'text/html; charset=utf-8')
             self.send_header('Content-Length', str(len(body)))
