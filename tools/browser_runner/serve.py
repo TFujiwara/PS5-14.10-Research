@@ -264,16 +264,11 @@ class ProbeHandler(http.server.BaseHTTPRequestHandler):
             suffix = path.split('/ps5/', 1)[1]
             path = '/' + suffix
 
-        # N25/N26/p810 (2026-12-03): guide shell routing. Root = N26
-        # (session+crosstalk) with an inline iframe to p810 (write
-        # attempt) so one guide reload runs both batteries.
-        # 2026-12-03c: p813 hub — arbitrary-R/W attempt chain (p812 served
-        # by exact route below; root = p813 because p812 needs a clean heap
-        # and the hub keeps them apart by reload).
+        # 2026-12-03d: p814 hub — fillStyle bit-channel map (only hub; p813/p812 by exact route below)
         if path in ('/', '/index.html'):
             body = (b"<!DOCTYPE html><html><body style=color:#0f0>"
-                    b"p813 arbitrary RW - Canvas UAF field map<br>"
-                    b"<iframe src='/p813_arbitrary_rw.html' width='100%' height='900' style='border:1px solid #444'></iframe>"
+                    b"p814 bit channel<br>"
+                    b"<iframe src='/p814_bit_channel.html' width='100%' height='900' style='border:1px solid #444'></iframe>"
                     b"</body></html>")
             self.send_response(200)
             self.send_header('Content-Type', 'text/html; charset=utf-8')
@@ -282,7 +277,15 @@ class ProbeHandler(http.server.BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(body)
             return
-        # explicit routes for hub-linked pages (SVG-safe: exact filenames)
+        if path == '/p814_bit_channel.html':
+            body = (ROOT / 'p814_bit_channel.html').read_bytes()
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(body)
+            return
         if path == '/p813_arbitrary_rw.html':
             body = (ROOT / 'p813_arbitrary_rw.html').read_bytes()
             self.send_response(200)
