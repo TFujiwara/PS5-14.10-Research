@@ -264,12 +264,21 @@ class ProbeHandler(http.server.BaseHTTPRequestHandler):
             suffix = path.split('/ps5/', 1)[1]
             path = '/' + suffix
 
-        # 2026-12-03h: p818 hub - OOB pixel write/read attempt
+                # 2026-12-03i: p819 hub — cross-forward OOB (taller alias canvas)
         if path in ('/', '/index.html'):
             body = (b"<!DOCTYPE html><html><body style=color:#0f0>"
-                    b"p818 OOB pixel<br>"
-                    b"<iframe src='/p818_oob_pixel.html' width='100%' height='900' style='border:1px solid #444'></iframe>"
+                    b"p819 cross OOB<br>"
+                    b"<iframe src='/p819_cross_oob.html' width='100%' height='900' style='border:1px solid #444'></iframe>"
                     b"</body></html>")
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        if path == '/p819_cross_oob.html':
+            body = (ROOT / 'p819_cross_oob.html').read_bytes()
             self.send_response(200)
             self.send_header('Content-Type', 'text/html; charset=utf-8')
             self.send_header('Content-Length', str(len(body)))
