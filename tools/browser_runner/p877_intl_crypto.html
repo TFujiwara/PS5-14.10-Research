@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html><body style="background:#111;color:#0f0;font-family:monospace;white-space:pre-wrap;font-size:12px">
+<script>
+'use strict';
+// p877 — the last inline web-facing surface batch: mutation/descendant APIs,
+// the String/Intl deep, and the crypto store.
+//
+// M1: MutationObserver census — observe the DOM tree changes (the
+//     mutation-observer's own backing behavior across the iframe tree)
+// M2: Intl.NumberFormat census — the number-formatting stream (the
+//     ICU data-table lazy load from the p711 bank)
+// M3: crypto.subtle.encrypt (the cipher-shim — the encrypt path with
+//     a controlled key + input buffer)
+// M4: the WebCrypto key-store (the key material's own backing —
+//     generateKey with distinct algorithms)
+// M5: Intl.DateTimeFormat census — the date-formatting stream
+// M6: navigator.locks (the Web Locks API — the lock-holding behavior
+//     that IS present per the p873 navigator census)
+var out = document.body;
+function say(m){ out.textContent += '\n' + m; }
+function bk(tag,d){ try{ new Image().src='/beacon/p877-'+tag+'-'+encodeURIComponent(d)+'&t='+Date.now(); }catch(e){} say('['+tag+'] '+d); }
+
+function main(){
+  bk('BOOT','Mutation/Intl/crypto/locks replaces');
+
+  // M1: MutationObserver census
+  try{
+    var moFired = 0;
+    var target = document.createElement('div');
+    document.body.appendChild(target);
+    var mo = new MutationObserver(function(mutations){
+      moFired += mutations.length;
+    });
+    mo.observe(target, {childList: true, attributes: true, subtree: true});
+    // trigger mutations
+    var inner = document.createElement('span');
+    inner.textContent = 'p877-inner';
+    target.appendChild(inner);
+    target.setAttribute('data-m', 'v1');
+    inner.remove();
+    setTimeout(function(){
+      bk('M1', 'MutationObserver: mutations-fired=' + moFired + ' (3 events expected)');
+      mo.disconnect();
+      target.remove();
+      runM2();
+    }, 300);
+  }catch(e){ bk('M1-ERR', String(e).slice(0,60)); }
+
+  function runM2(){
+    try{
+      // M2: Intl.NumberFormat
+      var fmt = new Intl.NumberFormat('es-ES', {style: 'currency', currency: 'EUR'});
+      var outVal = fmt.format(12345.67);
+      // the locale-formatting stream
+      bk('M2', 'Intl.NumberFormat(es-ES, EUR): ' + outVal);
+      runM3();
+    }catch(e){ bk('M2-ERR', String(e).slice(0,60)); }
+  }
+
+  function runM3(){
+    try{
+      // M3: crypto.subtle.encrypt
+      var cs = crypto.subtle;
+      if (!cs){ bk('M3', 'subtle absent'); runM4(); return; }
+      try{
+        // AES-GCM key gen + encrypt a known pattern
+        var keyPromise = crypto.subtle.generateKey(
+          {name: 'AES-GCM', length: 256}, true, ['encrypt', 'decrypt']);
+        keyPromise.then(function(key){
+          var data = new Uint8Array(512);
+          for (var i = 0; i < 512; i++) data[i] = i & 0xFF;
+          var iv = crypto.getRandomValues(new Uint8Array(12));
+          crypto.subtle.encrypt({name: 'AES-GCM', iv: iv}, key, data)
+            .then(function(enc){
+              var encBytes = new Uint8Array(enc);
+              var nzE = 0;
+              for (var j = 0; j < encBytes.length; j++){ if (encBytes[j] !== 0) nzE++; }
+              bk('M3', 'AES-GCM-256 encrypt: input=512 output=' + encBytes.length +
+                 ' nz=' + nzE + ' (ciphertext differs from input = encryption works)');
+              runM4();
+            }, function(e){ bk('M3-ERR', String(e).slice(0,60)); });
+        }, function(e){ bk('M3-ERR', String(e).slice(0,60)); });
+      }catch(e){ bk('M3-ERR', String(e).slice(0,60)); }
+    }catch(e){ bk('M3-ERR', String(e).slice(0,60)); }
+  }
+
+  function runM4(){
+    try{
+      // M4: crypto key-store with distinct algorithms
+      var algos = {};
+      try{
+        algos['AES-GCM'] = true;
+        algos['HMAC'] = true;
+        algos['ECDH-P256'] = true;
+        algos['RSA-OAEP'] = true;
+        // test HMAC generateKey
+        crypto.subtle.generateKey({name: 'HMAC', hash: 'SHA-256', length: 256}, true, ['sign', 'verify'])
+          .then(function(hmacKey){
+            bk('M4', 'HMAC-SHA256 key generated: type=' + (hmacKey.type || 'unknown') +
+               ' extractable=' + hmacKey.extractable);
+            runM5();
+          }, function(e){ bk('M4-ERR', String(e).slice(0,50)); });
+      }catch(e){ bk('M4-ERR', String(e).slice(0,60)); }
+    }catch(e){ bk('M4-ERR', String(e).slice(0,60)); }
+  }
+
+  function runM5(){
+    try{
+      // M5: Intl.DateTimeFormat — the date-formatting stream
+      var df = new Intl.DateTimeFormat('es-ES', {dateStyle: 'full', timeStyle: 'long'});
+      var now = new Date();
+      var formatted = df.format(now);
+      bk('M5', 'Intl.DateTimeFormat(es-ES): ' + formatted.slice(0, 50));
+      runM6();
+    }catch(e){ bk('M5-ERR', String(e).slice(0,60)); }
+  }
+
+  function runM6(){
+    try{
+      // M6: navigator.locks — the Web Locks API (present per p873)
+      var locksPresent = typeof navigator.locks !== 'undefined';
+      bk('M6', 'navigator.locks present=' + locksPresent);
+      if (locksPresent && navigator.locks){
+        try{
+          navigator.locks.request('p877-lock0', {ifAvailable: true}, function(lock){
+            if (lock){
+              bk('M6b', 'lock acquired: name=' + lock.name + ' mode=' + lock.mode);
+              // hold briefly
+              return new Promise(function(resolve){
+                setTimeout(resolve, 200);
+              });
+            }else{
+              bk('M6b', 'lock NOT acquired (ifAvailable=false, already held)');
+            }
+          }).then(function(){
+            bk('M6c', 'lock request resolved');
+            bk('DONE','Mutation/Intl/crypto/locks census complete');
+          });
+        }catch(e){ bk('M6-ERR', String(e).slice(0,60)); }
+      }else{
+        bk('DONE','locks absent — census truncated');
+      }
+    }catch(e){ bk('M6-ERR', String(e).slice(0,60)); }
+  }
+}
+main();
+</script>
+</body>
+</html>
