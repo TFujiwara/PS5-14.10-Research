@@ -264,12 +264,21 @@ class ProbeHandler(http.server.BaseHTTPRequestHandler):
             suffix = path.split('/ps5/', 1)[1]
             path = '/' + suffix
 
-        # 2026-12-03f: p816 hub — pointer forge via dash vector + split-brain
+        # 2026-12-03g: p817 hub - pixel-buffer cross (raw byte candidate)
         if path in ('/', '/index.html'):
             body = (b"<!DOCTYPE html><html><body style=color:#0f0>"
-                    b"p816 pointer forge<br>"
-                    b"<iframe src='/p816_pointer_forge.html' width='100%' height='900' style='border:1px solid #444'></iframe>"
+                    b"p817 pixel buffer cross<br>"
+                    b"<iframe src='/p817_pixel_buffer.html' width='100%' height='900' style='border:1px solid #444'></iframe>"
                     b"</body></html>")
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        if path == '/p817_pixel_buffer.html':
+            body = (ROOT / 'p817_pixel_buffer.html').read_bytes()
             self.send_response(200)
             self.send_header('Content-Type', 'text/html; charset=utf-8')
             self.send_header('Content-Length', str(len(body)))
