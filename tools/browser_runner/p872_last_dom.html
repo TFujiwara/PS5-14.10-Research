@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html><body style="background:#111;color:#0f0;font-family:monospace;white-space:pre-wrap;font-size:12px">
+<script>
+'use strict';
+// p872 — the last pure-DOM surfaces: template internals + RAF queue +
+// selector engine.
+//
+// Z1: document.createElement('template') — the template's inert content
+//     backing (the content field's own state — the inert DOM tree)
+// Z2: window.requestAnimationFrame internals — the RAF queue's own
+//     state and timing (the callback queue behavior)
+// Z3: document.querySelector internals — the selector-engine's own
+//     backing (the match-census with distinct selectors)
+var out = document.body;
+function say(m){ out.textContent += '\n' + m; }
+function bk(tag,d){ try{ new Image().src='/beacon/p872-'+tag+'-'+encodeURIComponent(d)+'&t='+Date.now(); }catch(e){} say('['+tag+'] '+d); }
+
+function main(){
+  bk('BOOT','last pure-DOM territories');
+
+  // Z1: template internals
+  try{
+    var tp = document.createElement('template');
+    tp.innerHTML = '<div class="inner_a"><span>inert</span></div>';
+    // the template's content is an inert DOM tree (documentFragment)
+    var content = tp.content;
+    var childCount = content.childElementCount;
+    var firstChild = content.firstElementChild;
+    var innerSpan = firstChild ? firstChild.firstElementChild : null;
+    bk('Z1', 'template: content-children=' + childCount +
+       ' first=' + (firstChild ? firstChild.className : 'null') +
+       ' inert-span=' + (innerSpan ? innerSpan.textContent : 'null'));
+    // can the inert DOM be adopted into the live document?
+    if (innerSpan){
+      try{ document.body.appendChild(innerSpan); }catch(e){}
+      var isLive = !!innerSpan.parentNode;
+      bk('Z1b', 'template-adopt: ' + (isLive ? 'the inert node is now LIVE' : 'not adopted'));
+    }
+  }catch(e){ bk('Z1-ERR', String(e).slice(0,60)); }
+
+  // Z2: RAF queue internals
+  try{
+    var transfers = 0, times = [];
+    var t0 = Date.now();
+    function rafCb(ts){
+      times.push(ts - t0);
+      transfers++;
+      if (transfers < 8) window.requestAnimationFrame(rafCb);
+    }
+    window.requestAnimationFrame(rafCb);
+    setTimeout(function(){
+      var ticker = 'RAF: cb-fired=' + transfers + '/8 first-delta=' +
+               (times.length ? times[0].toFixed(1) + 'ms' : '-') +
+               ' last-delta=' + (times.length ? times[times.length-1].toFixed(1) + 'ms' : '-');
+      bk('Z2', ticker);
+      // Z3: selector-engine census
+      try{
+        var selTimes = [];
+        var selectors = ['.inner_a', 'span', 'div span', '.nonexistent',
+                         ':not(div)', '[data-x]', '*'];
+        for (var s = 0; s < selectors.length; s++){
+          var st = Date.now();
+          var r = document.querySelector(selectors[s]);
+          selTimes.push({sel: selectors[s], ms: Date.now() - st,
+                         found: !!r});
+        }
+        var selTicker = selectors.length + ' selectors: total-ms=' +
+                        selTimes.reduce(function(a,b){ return a + b.ms; }, 0) +
+                        ' found=' + selTimes.filter(function(x){return x.found;}).length;
+        bk('Z3', selTicker);
+        bk('DONE','last pure-DOM territories complete');
+      }catch(e){ bk('Z3-ERR', String(e).slice(0,60)); }
+    }, 400);
+  }catch(e){ bk('Z2-ERR', String(e).slice(0,60)); }
+}
+main();
+</script>
+</body>
+</html>
