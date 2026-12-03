@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html><body style="background:#111;color:#0f0;font-family:monospace;white-space:pre-wrap;font-size:12px">
+<script>
+'use strict';
+// p853 - control test: are back-to-back IDENTICAL array clears
+// timing-symmetric WITHOUT the OOB? The p852 19ms delta hypothesis
+// gets its discriminator here:
+//
+//   Control A: 2 x 1M array clears (1M metadata, no OOB)
+//   Control B: the SAME two 38M clear with NO functions compiled
+//              in between (isolating array-vs-compile timing)
+//   Control C: the p852 shape but with 2M runs (iffyll y)
+//
+// The law: if every control shows 0ms→0ms symmetrical, then p852's
+// 0ms→19ms is OOB-specific. If controls are asymmetric, OOB is the
+// wrong conclusion.
+var out = document.body;
+function say(m){ out.textContent += '\n' + m; }
+function bk(tag,d){ try{ new Image().src='/beacon/p853-'+tag+'-'+encodeURIComponent(d)+'&t='+Date.now(); }catch(e){} say('['+tag+'] '+d); }
+
+function clearArray(n){
+  var a = new Array(n);
+  for (var i = 0; i < a.length; i++) a[i] = 0;
+  return a;
+}
+
+function evalClearColor(n){
+  var t = Date.now();
+  var arr = clearArray(n);
+  var dt = Date.now() - t;
+  return dt;
+}
+
+function main(){
+  bk('BOOT','control sweeps');
+
+  // Control A: 2x 1M — baseline
+  var t11 = evalClearColor(1024*1024);
+  var t12 = evalClearColor(1024*1024);
+  bk('A', '1M→' + t11 + 'ms ; 2nd 1M→' + t12 + 'ms');
+
+  // Control B: 2x 4M — still no OOB scale
+  var t21 = evalClearColor(4*1024*1024);
+  var t22 = evalClearColor(4*1024*1024);
+  bk('B', '4M→' + t21 + 'ms ; 2nd 4M→' + t22 + 'ms');
+
+  // Control C: 2x 8M — bigger but no compile
+  var t31 = evalClearColor(8*1024*1024);
+  var t32 = evalClearColor(8*1024*1024);
+  bk('C', '8M→' + t31 + 'ms ; 2nd 8M→' + t32 + 'ms');
+
+  // Control D: compile-1M-compile-1M (the p852 warmup *without* 38M)
+  var w = new Function('a', 'a();'.repeat(1e6));
+  var d1 = evalClearColor(1024*1024);
+  var w2 = new Function('a', 'a();'.repeat(1e6));
+  var d2 = evalClearColor(1024*1024);
+  bk('D', 'warmup 1M+1M-compile; 1M clears: ' + d1 + 'ms ; 2nd ' + d2 + 'ms');
+
+  // Control E: the 14.23 p851-law — the 38M without OOB compile still
+  // lives. Repeat the p852 shape but with 1M (no OOB) and isolate the
+  // very 1M clear (the EXACT one that hit 19ms in p852).
+  var w3 = new Function('a', 'a();'.repeat(1e6));
+  var d3 = evalClearColor(1024*1024);
+  var w4 = new Function('a', 'a();'.repeat(1e6));
+  var d4 = evalClearColor(1024*1024);
+  var w5 = new Function('a', 'a();'.repeat(1e6));
+  var d5 = evalClearColor(1024*1024);
+  bk('E', '3-run 1M-compile-1M-cycle clears: ' + d3 + 'ms ' + d4 + 'ms ' + d5 + 'ms');
+
+  bk('DONE','controls complete');
+}
+main();
+</script>
+</body>
+</html>
