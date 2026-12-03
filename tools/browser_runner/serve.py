@@ -268,10 +268,11 @@ class ProbeHandler(http.server.BaseHTTPRequestHandler):
         # 2026-12-03j: p820 hub - OOB bounds mapping
         # 2026-12-03k: p821 hub - backing map + far OOB
         # 2026-12-03l: p821b hub - far-read via second tall canvas
+        # 2026-12-03m: p822 hub - alias-resize far-read
         if path in ('/', '/index.html'):
             body = (b"<!DOCTYPE html><html><body style=color:#0f0>"
-                    b"p821b far read<br>"
-                    b"<iframe src='/p821b_far_read.html' width='100%' height='900' style='border:1px solid #444'></iframe>"
+                    b"p822 resize far read<br>"
+                    b"<iframe src='/p822_resize_far_read.html' width='100%' height='900' style='border:1px solid #444'></iframe>"
                     b"</body></html>")
             self.send_response(200)
             self.send_header('Content-Type', 'text/html; charset=utf-8')
@@ -280,6 +281,16 @@ class ProbeHandler(http.server.BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(body)
             return
+        if path == '/p822_resize_far_read.html':
+            body = (ROOT / 'p822_resize_far_read.html').read_bytes()
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(body)
+            return
+
         if path == '/p821b_far_read.html':
             body = (ROOT / 'p821b_far_read.html').read_bytes()
             self.send_response(200)
