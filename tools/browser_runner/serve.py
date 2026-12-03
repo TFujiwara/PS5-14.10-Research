@@ -264,12 +264,35 @@ class ProbeHandler(http.server.BaseHTTPRequestHandler):
             suffix = path.split('/ps5/', 1)[1]
             path = '/' + suffix
 
-        # N25 (2026-12-03): guide index previously served the battery;
-        # N26 (same session) replaced it — crosstalk/session probes
-        if path in ('/', '/index.html', '/n25_device_inventory.html',
-                    '/n26_bridge_fingerprint.html'):
-            n26 = ROOT / 'n26_bridge_fingerprint.html'
-            body = n26.read_bytes()
+        # N25/N26/p810 (2026-12-03): guide shell routing. Root = N26
+        # (session+crosstalk) with an inline iframe to p810 (write
+        # attempt) so one guide reload runs both batteries.
+        if path in ('/', '/index.html'):
+            body = b"""<!DOCTYPE html><html><body style='background:#111;color:#0f0;font-family:monospace'>
+N26 running (see server log for beacons)<br>
+<iframe src='/p810.html?k=512&rt=3&pw=120' width='100%' height='600' style='background:#111;border:1px solid #444;color:#0f0'></iframe>
+<iframe src='/n25_device_inventory.html' width='100%' height='300' style='background:#111;border:1px solid #444;color:#0f0'></iframe>
+</body></html>"""
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        if path == '/p810.html':
+            p810 = ROOT / 'p810_write_attempt.html'
+            body = p810.read_bytes()
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        if path == '/n25_device_inventory.html':
+            n25 = ROOT / 'n25_device_inventory.html'
+            body = n25.read_bytes()
             self.send_response(200)
             self.send_header('Content-Type', 'text/html; charset=utf-8')
             self.send_header('Content-Length', str(len(body)))
