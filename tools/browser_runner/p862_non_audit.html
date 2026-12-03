@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html><body style="background:#111;color:#0f0;font-family:monospace;white-space:pre-wrap;font-size:12px">
+<script>
+'use strict';
+// p862 — the non-audit WebKit surfaces of the 14.23 branch:
+// the "Catching" fresh-fork territory but from VineAPI side.
+//
+// Targets (the bench non-audit, never device-tested):
+//   V1 — TextEncoderStream / TextDecoderStream (TransformStream family)
+//        — the p601-era CVE-2026-43705 TransformStream path: the bench
+//          confirmed it alive but never RACE-tested it on 14.23
+//   V2 — WebCodecs family (the video/image codecs API) — never listed
+//        at the bench; a codec rejection path with unbounded buffer?
+//   V3 — the Fetch API with a streaming body + AbortSignal (the
+//        request-body race on an abort — the fetch abort path's
+//        free-and-resubmit on a shared body buffer)
+//   V4 — PerformanceObserver with a buffered queue + GC callback
+//        (the PerfObserver's buffer adjustment on GC — the record
+//        store may carry engine pointers if its backing isn't zeroed)
+//   V5 — the CryptoKey with a Large RandomBytes (the RNG path's
+//        buffer may leak adjacent heap via the returned key bytes)
+//
+// All shapes are read-only or self-contained: no server-side, no
+// crash-armed patterns. The goal: measure any of the 5 channels for a
+// JS-visible raw pointer.
+var out = document.body;
+function say(m){ out.textContent += '\n' + m; }
+function bk(tag,d){ try{ new Image().src='/beacon/p862-'+tag+'-'+encodeURIComponent(d)+'&t='+Date.now(); }catch(e){} say('['+tag+'] '+d); }
+
+function main(){
+  bk('BOOT','non-audit WebKit surfaces');
+
+  // V1: TransformStream family
+  try{
+    var ts = typeof TransformStream !== 'undefined';
+    var tes = typeof TextEncoderStream !== 'undefined';
+    var tds = typeof TextDecoderStream !== 'undefined';
+    bk('V1', 'TransformStream=' + ts + ' TextEncoderStream=' + tes +
+              ' TextDecoderStream=' + tds);
+    if (tes){
+      try{
+        var enc = new TextEncoderStream();
+        var wr = enc.writable.getWriter();
+        var rd = enc.readable.getReader();
+        var allChunks = [];
+        Promise.resolve().then(function(){
+          wr.write('P862-TEST-AAAABBBBCCCC');
+          return wr.close();
+        }).then(function(){
+          var i = 0;
+          function rdLoop(){
+            rd.read().then(function(v){
+              if (v.value){
+                var u8 = new Uint8Array(v.value);
+                var hits = 0, kz = 0;
+                for (var t = 0; t < u8.length; t++){
+                  if (u8[t] !== 0) hits++;
+                  if (u8[t] === 0x10 || u8[t] === 0xED){ kz++; }
+                }
+                if (allChunks.length < 4)
+                  allChunks.push('len=' + u8.length + ' nz=' + hits + ' kz=' + kz +
+                                 ' first=' + Array.prototype.slice.call(u8.slice(0,8)));
+                if (i < 6 && !v.done){ i++; rdLoop(); return; }
+              }
+              bk('V1b', 'encoded chunks: ' + allChunks.join(' | '));
+            });
+          }
+          rdLoop();
+        });
+      }catch(e){ bk('V1-ERR', String(e).slice(0,60)); }
+    }
+  }catch(e){ bk('V1-ERR', String(e).slice(0,60)); }
+
+  // V2: WebCodecs
+  try{
+    var wc = typeof VideoEncoder !== 'undefined';
+    var wc2 = typeof ImageDecoder !== 'undefined';
+    bk('V2', 'VideoEncoder=' + wc + ' ImageDecoder=' + wc2);
+    if (wc2){
+      try{
+        var idc = new ImageDecoder({
+          data: new ArrayBuffer(64),
+          type: 'image/png',
+        });
+      }catch(e){ bk('V2b-ERR', String(e).slice(0,60)); }
+    }
+  }catch(e){ bk('V2-ERR', String(e).slice(0,60)); }
+
+  // V3: fetch abort
+  try{
+    var fetchOK = typeof fetch === 'function';
+    bk('V3', 'fetch=' + fetchOK);
+    if (fetchOK){
+      try{
+        var ctl = new AbortController();
+        fetch('/beacon?m=P862-V3-abort&t='+Date.now()
+              , {signal: ctl.signal})
+          .then(function(r){
+            r.text().then(function(t){ bk('V3b', 'fetch ok len=' + t.length + ' abort-not-fired'); });
+          }, function(e){ bk('V3b', 'fetch abort err=' + String(e).slice(0,60)); });
+        ctl.abort();  // race: abort AFTER dispatch
+      }catch(e){ bk('V3-ERR', String(e).slice(0,60)); }
+    }
+  }catch(e){ bk('V3-ERR', String(e).slice(0,60)); }
+
+  // V4: PerformanceObserver
+  try{
+    var po = typeof PerformanceObserver !== 'undefined';
+    bk('V4', 'PerformanceObserver=' + po);
+    if (po){
+      try{
+        var poInst = new PerformanceObserver(function(list){
+          var entries = list.getEntries();
+          var sizes = [];
+          for (var i = 0; i < Math.min(4, entries.length); i++){
+            sizes.push('name=' + entries[i].name + ' type=' + entries[i].entryType);
+          }
+          bk('V4b', 'perf entries: ' + sizes.join(' | '));
+        });
+        poInst.observe({entryTypes: ['navigation', 'paint', 'resource']});
+      }catch(e){ bk('V4b-ERR', String(e).slice(0,60)); }
+    }
+  }catch(e){ bk('V4-ERR', String(e).slice(0,60)); }
+
+  // V5: Crypto RNG
+  try{
+    var cv = typeof crypto !== 'undefined';
+    bk('V5', 'crypto=' + cv);
+    if (cv){
+      try{
+        var bufv = new Uint8Array(1024);
+        crypto.getRandomValues(bufv);
+        var nzV = 0, dup = {};
+        for (var i = 0; i < bufv.length; i++){
+          if (bufv[i] !== 0) nzV++;
+          dup[bufv[i]] = (dup[bufv[i]] || 0) + 1;
+        }
+        var peak = 0;
+        for (var k in dup){ if (dup[k] > peak) peak = dup[k]; }
+        bk('V5b', 'RNG(n=1024): nz=' + nzV + ' peak=' + peak + ' first=' +
+           Array.prototype.slice.call(bufv.slice(0, 8)));
+      }catch(e){ bk('V5-ERR', String(e).slice(0,60)); }
+    }
+  }catch(e){ bk('V5-ERR', String(e).slice(0,60)); }
+
+  bk('DONE','non-audit surfaces census dispatched');
+}
+main();
+</script>
+</body>
+</html>
