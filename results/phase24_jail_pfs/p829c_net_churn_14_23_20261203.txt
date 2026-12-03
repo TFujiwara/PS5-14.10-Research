@@ -1,0 +1,9 @@
+=== PROBE P829c: net-race interleave (churn record census) ===
+
+pid = 0
+baseline fd = 27
+baseline record[0..0x40]: 0x0 0x0 0x0 0x0 0x1b0000022f 0x100001 0x0 0x0 0x100000000
+
+rounds=64 distinct-records=1 kernel-shape=0
+
+=== P829c complete (record census; race in p829d) ===
