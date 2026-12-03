@@ -1,0 +1,7 @@
+=== PROBE p829d2: pd/capsicum with uint64-encoded ptrs ===
+
+pid = 0
+
+--- A. sys 520 pdgetpid (via an open fd) ---
+  open failed; trying a known-open fd (stdin=0)
+  probe fd = 0
