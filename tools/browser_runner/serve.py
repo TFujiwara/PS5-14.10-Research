@@ -267,12 +267,13 @@ class ProbeHandler(http.server.BaseHTTPRequestHandler):
         # N25/N26/p810 (2026-12-03): guide shell routing. Root = N26
         # (session+crosstalk) with an inline iframe to p810 (write
         # attempt) so one guide reload runs both batteries.
-        # 2026-12-03b: p811/p812 hub — p812 ALONE (needs clean WebProcess;
-        # p682's giant sprays trash the heap for the p812 hit-detect).
+        # 2026-12-03c: p813 hub — arbitrary-R/W attempt chain (p812 served
+        # by exact route below; root = p813 because p812 needs a clean heap
+        # and the hub keeps them apart by reload).
         if path in ('/', '/index.html'):
             body = (b"<!DOCTYPE html><html><body style=color:#0f0>"
-                    b"p812 bidirectional RW - SOLO run (clean heap)<br>"
-                    b"<iframe src='/p812_bidirectional_rw.html' width='100%' height='900' style='border:1px solid #444'></iframe>"
+                    b"p813 arbitrary RW - Canvas UAF field map<br>"
+                    b"<iframe src='/p813_arbitrary_rw.html' width='100%' height='900' style='border:1px solid #444'></iframe>"
                     b"</body></html>")
             self.send_response(200)
             self.send_header('Content-Type', 'text/html; charset=utf-8')
@@ -282,6 +283,15 @@ class ProbeHandler(http.server.BaseHTTPRequestHandler):
             self.wfile.write(body)
             return
         # explicit routes for hub-linked pages (SVG-safe: exact filenames)
+        if path == '/p813_arbitrary_rw.html':
+            body = (ROOT / 'p813_arbitrary_rw.html').read_bytes()
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(body)
+            return
         if path == '/p812_bidirectional_rw.html':
             body = (ROOT / 'p812_bidirectional_rw.html').read_bytes()
             self.send_response(200)
