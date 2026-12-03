@@ -1,0 +1,17 @@
+=== PROBE P828: dynlib load_prx reachability + 592 race prep ===
+
+pid = 559
+
+--- A. sys 593 get_info(handle=2) ---
+  ok=true rv=0xffffffffffffffff
+
+--- B. sys 594 load_prx reachability ---
+  [1] /system/ex/module/libsceSsl.sprx.ext : ok=true rv=0xffffffffffffffff
+  [2] /system/common/lib/libSceSysmodule.sprx : ok=true rv=0xffffffffffffffff
+  [3] /app0/sce_module/libSceNgsInternal.sprx : ok=true rv=0xffffffffffffffff
+
+--- C. sys 592 get_list ---
+  rv=0xffffffffffffffff count=256
+  first handles: 0x0 0x2001 0x2 0x11 0x13 0x14 0x22 0x31
+
+=== P828 complete ===
