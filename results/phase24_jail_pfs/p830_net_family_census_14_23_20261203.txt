@@ -1,0 +1,15 @@
+=== PROBE P830: netcontrol(99)/netgetiflist(125)/netabort(101) shapes ===
+
+pid = 0
+
+--- A. sys 99 netcontrol (zeroed args) ---
+  netcontrol(0,buf,out,0xA0): ok=true rv=0xffffffffffffffff nonzero=1
+  out[0..0xA0]: 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0xafafafafafafb000
+
+--- B. sys 125 netgetiflist ---
+  netgetiflist(buf,4,cnt): ok=true rv=0x4 count-out=0
+
+--- C. sys 101 netabort (self-pid, sig=0) ---
+  netabort(self,0): ok=true rv=0xffffffffffffffff
+
+=== P830 complete ===
