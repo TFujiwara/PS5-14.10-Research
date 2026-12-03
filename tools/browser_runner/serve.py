@@ -271,10 +271,11 @@ class ProbeHandler(http.server.BaseHTTPRequestHandler):
         # 2026-12-03m: p822 hub - alias-resize far-read
         # 2026-12-03n: p823 hub - heap farm far-read
         # 2026-12-03r: p840 hub - live state-stack walk
+        # 2026-12-03s: p841 hub - state stack forge
         if path in ('/', '/index.html'):
             body = (b"<!DOCTYPE html><html><body style=color:#0f0>"
-                    b"p840 live state walk<br>"
-                    b"<iframe src='/p840_live_state_walk.html' width='100%' height='900' style='border:1px solid #444'></iframe>"
+                    b"p841 state stack forge<br>"
+                    b"<iframe src='/p841_state_stack_forge.html' width='100%' height='900' style='border:1px solid #444'></iframe>"
                     b"</body></html>")
             self.send_response(200)
             self.send_header('Content-Type', 'text/html; charset=utf-8')
@@ -283,6 +284,16 @@ class ProbeHandler(http.server.BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(body)
             return
+        if path == '/p841_state_stack_forge.html':
+            body = (ROOT / 'p841_state_stack_forge.html').read_bytes()
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(body)
+            return
+
         if path == '/p840_live_state_walk.html':
             body = (ROOT / 'p840_live_state_walk.html').read_bytes()
             self.send_response(200)
