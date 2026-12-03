@@ -264,6 +264,20 @@ class ProbeHandler(http.server.BaseHTTPRequestHandler):
             suffix = path.split('/ps5/', 1)[1]
             path = '/' + suffix
 
+        # N25 (2026-12-03): the guide shell has no URL bar — serve the
+        # device-inventory battery as the guide's index (root + index.html)
+        if path in ('/', '/index.html', '/n25_device_inventory.html'):
+            n25 = ROOT / 'n25_device_inventory.html'
+            if n25.is_file():
+                body = n25.read_bytes()
+                self.send_response(200)
+                self.send_header('Content-Type', 'text/html; charset=utf-8')
+                self.send_header('Content-Length', str(len(body)))
+                self.send_header('Cache-Control', 'no-store')
+                self.end_headers()
+                self.wfile.write(body)
+                return
+
         if path == '/beacon' or path.startswith('/beacon/'):
             qs = parse_qs(parsed.query)
             msg = qs.get('m', [''])[0] or qs.get('d', [''])[0]

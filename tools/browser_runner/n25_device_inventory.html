@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>N25 - WebProcess device/jail inventory battery</title>
+  <style>
+    body { background:#111; color:#0f0; font-family:monospace; padding:16px; font-size:13px; white-space:pre-wrap; }
+  </style>
+</head>
+<body>
+N25: WebProcess jail/device inventory battery (same axes as loader N12, browser-side)<br>
+Starting...<br>
+<script>
+  "use strict";
+  var L = document.body;
+  var line = function(m){ L.innerHTML += '\n' + m; };
+
+  function bc(tag, detail){
+    var d = detail === undefined ? '' : String(detail);
+    if (d.length) d = d.slice(0, 900);
+    var img = new Image();
+    img.src = '/beacon/N25-' + tag + '-' + encodeURIComponent(d) + '?t=' + Date.now();
+    line('[bc] ' + tag + '\t' + d.slice(0, 140));
+  }
+
+  bc('start', 'UA=' + navigator.userAgent);
+
+  // --- A. process identity axes ---
+  try { bc('ua-plat', navigator.platform + ' | vendor=' + navigator.vendor + ' | langs=' + navigator.languages.join(',')); } catch(e){ bc('ua-plat','err:'+e); }
+  try { bc('screen', screen.width + 'x' + screen.height + ' depth=' + screen.colorDepth); } catch(e){ bc('screen','err:'+e); }
+
+  // --- B. file:// and app0 fetch reachability (same-orientation tests the
+  //        loader did with open(); XHR/fetch substitutes the jail here) ---
+  var FILES = [
+    '/app0/eboot.bin',            // the game binary (game-jail-canonical, browser?)
+    '/dev/zero',
+    '/dev/anchor03',
+    '/dev/iccc2',                 // SBL-facing candidates per vuln doc
+    '/dev/sbl',
+    '/dev/sbl_srv',
+    '/dev/iccdb',
+    '/app0/sce_sys/param.sfo',
+    '/savedata/0/param.sfo',
+    '/system/common/lib/libkernel.sprx',
+    '/system/common/lib/libSceSysmodule.sprx',
+    '/proc/self/status',
+    '/proc/' + (location.href.length) + '/cmdline',  // dummy pid
+    '/etc/passwd'
+  ];
+  var idx = 0;
+  function probeFile(){
+    if (idx >= FILES.length){ afterFiles(); return; }
+    var f = FILES[idx++];
+    var t0 = Date.now();
+    var xhr = new XMLHttpRequest();
+    xhr.open('GET', f, true);
+    xhr.timeout = 6000;
+    xhr.onreadystatechange = function(){
+      if (xhr.readyState === 4){
+        var st = xhr.status;
+        var ln = (xhr.responseText || '').length;
+        bc('xhr', f + ' -> st=' + st + ' len=' + ln + ' ms=' + (Date.now()-t0));
+        setTimeout(probeFile, 120);
+      }
+    };
+    try { xhr.send(null); } catch(e){ bc('xhr-exc', f + ' -> ' + e); setTimeout(probeFile, 120); }
+  }
+
+  // --- C. fetch() side on a few key paths (CORS/browser-layer differences) ---
+  function afterFiles(){
+    var FETCH = ['/app0/eboot.bin', '/dev/anchor03', '/dev/sbl_srv', '/system/common/lib/libkernel.sprx'];
+    var i2 = 0;
+    function pf2(){
+      if (i2 >= FETCH.length){ afterFetch(); return; }
+      var f = FETCH[i2++];
+      var ctl = new AbortController();
+      var t0 = Date.now();
+      fetch(f, {signal: ctl.signal}).then(function(r){
+        bc('fetch', f + ' -> st=' + r.status + ' ok=' + r.ok);
+        return r.text();
+      }).then(function(t){
+        bc('fetch-body', f + ' len=' + t.length + ' ms=' + (Date.now()-t0));
+        i2 < FETCH.length && pf2();
+      }).catch(function(e){
+        bc('fetch-err', f + ' -> ' + e);
+        pf2();
+      });
+    }
+    pf2();
+  }
+
+  // --- D. service/worker/frame differences: iframe to guide-manual origin ---
+  function afterFetch(){
+    try {
+      var f = document.createElement('iframe');
+      f.src = '/system_ex/manuals/ps5/index.html';
+      f.style.display = 'none';
+      f.onload = function(){ bc('iframe-guide', 'loaded'); };
+      f.onerror = function(){ bc('iframe-guide', 'failed'); };
+      document.body.appendChild(f);
+      setTimeout(function(){ try{ f.remove(); }catch(e){} }, 4000);
+    } catch(e){ bc('iframe-guide', 'err:' + e); }
+    fin();
+  }
+
+  function fin(){
+    bc('complete', 'battery done');
+    line('\nN25 complete - all results beacons');
+  }
+
+  setTimeout(probeFile, 400);
+</script>
+</body>
+</html>
