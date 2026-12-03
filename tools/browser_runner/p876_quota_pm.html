@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html><body style="background:#111;color:#0f0;font-family:monospace;white-space:pre-wrap;font-size:12px">
+<script>
+'use strict';
+// p876 — DOM storage quota + postMessage cross-iframe + window.focus.
+//
+// Q1: localStorage quota overflow — the write-fail shape (the exact quota
+//     boundary: fill localStorage until setItem throws, record the shape)
+// Q2: sessionStorage census (the separate storage shim)
+// Q3: window.focus internals — the focus transitions (the shim's
+//     focus-allocation behavior across the window tree)
+// Q4: document.title internals (the title-shim's own state)
+// Q5: document.cookie census (the cookie-shim with the read/write token)
+// Q6: window.performance.navigation internals (the perf-nav's own state)
+// Q7: postMessage cross-iframe (the parent-window IPC — the shim's
+//     cross-origin channel)
+var out = document.body;
+function say(m){ out.textContent += '\n' + m; }
+function bk(tag,d){ try{ new Image().src='/beacon/p876-'+tag+'-'+encodeURIComponent(d)+'&t='+Date.now(); }catch(e){} say('['+tag+'] '+d); }
+
+function main(){
+  bk('BOOT','storage quota + postMessage IPC');
+
+  // Q1: localStorage quota overflow
+  try{
+    var filled = 0;
+    var chunkSize = 1024;  // 1KB chunks
+    var quotaErr = null;
+    try{
+      while (true){
+        var key = 'p876q' + filled;
+        var val = 'x'.repeat(chunkSize);
+        window.localStorage.setItem(key, val);
+        filled += chunkSize;
+      }
+    }catch(e){ quotaErr = String(e).slice(0, 60); }
+    // Census: exactly how many bytes fit?
+    var quotaKB = Math.floor(filled / 1024);
+    bk('Q1', 'localStorage quota: filled=' + filled + ' bytes (' + quotaKB +
+       ' KB) then threw: ' + (quotaErr || 'no-error'));
+
+    // cleanup (so the next probe can run)
+    try{
+      for (var i = 0; i < filled / chunkSize; i++){
+        window.localStorage.removeItem('p876q' + (i * chunkSize));
+      }
+    }catch(e){}
+  }catch(e){ bk('Q1-ERR', String(e).slice(0,60)); }
+
+  // Q2: sessionStorage census
+  try{
+    var ss = window.sessionStorage;
+    var ssOK = !!ss;
+    var ssItems = 0;
+    if (ssOK){
+      try{ ss.setItem('p876s0', 'x'.repeat(1024)); ssItems = ss.length; }catch(e){}
+    }
+    bk('Q2', 'sessionStorage: present=' + ssOK + ' items=' + ssItems);
+  }catch(e){ bk('Q2-ERR', String(e).slice(0,60)); }
+
+  // Q3: window.focus internals
+  try{
+    var hadFocus = document.hasFocus();
+    var focusFn = typeof window.focus === 'function';
+    var blurFn = typeof window.blur === 'function';
+    bk('Q3', 'focus: hasFocus=' + hadFocus + ' focus-fn=' + focusFn +
+       ' blur-fn=' + blurFn);
+  }catch(e){ bk('Q3-ERR', String(e).slice(0,60)); }
+
+  // Q4: document.title
+  try{
+    var tBefore = document.title;
+    var oldTitle = document.title;
+    document.title = 'P876-test-title';
+    var tAfter = document.title;
+    bk('Q4', 'title: before=' + JSON.stringify(oldTitle).slice(0, 30) +
+       ' after-set=' + JSON.stringify(tAfter).slice(0, 30));
+  }catch(e){ bk('Q4-ERR', String(e).slice(0,60)); }
+
+  // Q5: document.cookie census
+  try{
+    var cWrite = false, cRead = null;
+    try{
+      document.cookie = 'p876test=cookieval; path=/';
+      cWrite = true;
+      cRead = document.cookie;
+    }catch(e){}
+    bk('Q5', 'cookie: write=' + cWrite + ' read=' + JSON.stringify(cRead).slice(0,40));
+  }catch(e){ bk('Q5-ERR', String(e).slice(0,60)); }
+
+  // Q6: performance.navigation
+  try{
+    var nav = performance.navigation;
+    var navOK = !!nav;
+    var navData = navOK ? {type: nav.type, redirectCount: nav.redirectCount} : null;
+    bk('Q6', 'perf.navigation: ' + (navOK ? JSON.stringify(navData) : 'absent'));
+  }catch(e){ bk('Q6-ERR', String(e).slice(0,60)); }
+
+  // Q7: postMessage cross-iframe — try to reach the parent
+  try{
+    var pmReceived = false;
+    var pmHandler = function(e){
+      if (e.data && e.data.marker === 'P876-parent-echo'){
+        pmReceived = true;
+        window.removeEventListener('message', pmHandler);
+        bk('Q7b', 'parent-echo received: origin=' + e.origin);
+      }
+    };
+    window.addEventListener('message', pmHandler);
+    // try to message the parent window
+    try{
+      window.parent.postMessage({marker: 'P876-child-hello'}, '*');
+      // the parent should echo back
+    }catch(e){ bk('Q7-ERR', String(e).slice(0,60)); }
+    setTimeout(function(){
+      if (!pmReceived){
+        bk('Q7', 'cross-iframe postMessage: no parent echo received in 350ms');
+        bk('DONE','storage quota / postMessage IPC complete');
+      }
+      // if the echo arrived, Q7b already beacons and the DONE fires there
+    }, 350);
+  }catch(e){ bk('Q7-ERR', String(e).slice(0,60)); }
+}
+main();
+</script>
+</body>
+</html>
