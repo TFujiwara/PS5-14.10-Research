@@ -3,7 +3,7 @@ import socket, pathlib, struct
 
 HOST = '192.168.0.49'
 PORT = 9026
-PROBE = r'E:\Proyectos\WIP\PS5-1410\PS5-14.10-Research\probes\phase24_jail_pfs\p828_dynlib_race.lua'
+PROBE = r'E:\Proyectos\WIP\PS5-1410\PS5-14.10-Research\probes\phase24_jail_pfs\p829_net_race.lua'
 
 src = pathlib.Path(PROBE).read_bytes()
 print(f'sending N1 ({len(src)} bytes) to {HOST}:{PORT}')
@@ -26,7 +26,7 @@ except socket.timeout:
 s.close()
 
 txt = buf.decode('utf-8', errors='replace')
-out = pathlib.Path(r'E:\Proyectos\WIP\PS5-1410\PS5-14.10-Research\results\phase24_jail_pfs\p828_dynlib_race_14_23_20261203.txt')
+out = pathlib.Path(r'E:\Proyectos\WIP\PS5-1410\PS5-14.10-Research\results\phase24_jail_pfs\p829_net_race_14_23_20261203.txt')
 out.write_text(txt, encoding='utf-8')
 print(f'received {len(buf)} bytes -> {out}')
 print('=' * 60)
