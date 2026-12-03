@@ -1,0 +1,23 @@
+=== PROBE P832: 657 blockpool_batch op census ===
+
+pid = 0
+
+--- A. blockpool_open(653) with several shapes ---
+  open(0x10000): rv=0xffffffffffffffff
+  open(0x10000): rv=0xffffffffffffffff
+  open(0x10000): rv=0xffffffffffffffff
+  open(0x10000): rv=0xffffffffffffffff
+  handle = -1
+
+--- B. 657 with zero-count and dummy records ---
+  op=0: ok=true rv=0xffffffffffffffff status_out=0xffffffff
+  op=1: ok=true rv=0xffffffffffffffff status_out=0xffffffff
+  op=2: ok=true rv=0xffffffffffffffff status_out=0xffffffff
+  op=3: ok=true rv=0xffffffffffffffff status_out=0xffffffff
+  op=4: ok=true rv=0xffffffffffffffff status_out=0xffffffff
+  op=5: ok=true rv=0xffffffffffffffff status_out=0xffffffff
+  op=6: ok=true rv=0xffffffffffffffff status_out=0xffffffff
+  op=7: ok=true rv=0xffffffffffffffff status_out=0xffffffff
+  op=8: ok=true rv=0xffffffffffffffff status_out=0xffffffff
+
+=== P832 complete ===
