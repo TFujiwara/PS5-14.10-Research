@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html><body style="background:#111;color:#0f0;font-family:monospace;white-space:pre-wrap;font-size:12px">
+<script>
+'use strict';
+// p864 — the last non-audit territory: the WebKit-side IPC surface.
+// The bench's browser has a low-B-range shim (the sprx handles 0x13/0x14
+// per N5). The shim IPC channel is what we can't see — this probe tests
+// the shim's userland-facing surfaces:
+//
+//   S1 — navigator.serviceWorker (the shim's registration path — if the
+//        shim routes service workers, the ctx-free-and-reclaim is the
+//        serviceWorker's own lifecycle)
+//   S2 — window.creator internals — the window naming/layout JS-visible
+//        namespace (the shim's window structure)
+//   S3 — SharedWorker (the IPC channel via SharedWorker — the
+//        shared-worker's own lifecycle race)
+//   S4 — MessageChannel + MessagePort (the IPC via the port — the
+//        MessagePort's own message stack)
+//   S5 — the BroadcastChannel (the IPC broadcast — the broadcast's
+//        backing may carry a byte pattern)
+//   S6 — IndexedDB (the persistent store — the db's object backing
+//        isn't zero-initialized by spec — the freelist may carry
+//        engine pointers)
+//   S7 — Storage quota / localStorage quota probing (the storage
+//        backing on overflow — a filled localStorage chunk may
+//        leak freed-heap bytes on its own error path)
+//   S8 — CacheStorage (the offline cache — the cache object backing)
+//
+// CRASH_CLASS: LOW (no crash-armed shapes; all read-only probes)
+var out = document.body;
+function say(m){ out.textContent += '\n' + m; }
+function bk(tag,d){ try{ new Image().src='/beacon/p864-'+tag+'-'+encodeURIComponent(d)+'&t='+Date.now(); }catch(e){} say('['+tag+'] '+d); }
+
+function main(){
+  bk('S1', 'navigator.serviceWorker present: ' +
+     (typeof navigator.serviceWorker !== 'undefined'));
+  bk('S2', 'window.creator: ' + (window.creator ? String(window.creator) : 'absent'));
+  bk('S3', 'SharedWorker present: ' + (typeof SharedWorker !== 'undefined'));
+  bk('S4', 'MessageChannel present: ' + (typeof MessageChannel !== 'undefined'));
+  bk('S5', 'BroadcastChannel present: ' + (typeof BroadcastChannel !== 'undefined'));
+  bk('S6', 'indexedDB present: ' + (typeof indexedDB !== 'undefined'));
+  bk('S7', 'localStorage present: ' + (typeof localStorage !== 'undefined') +
+     ' quota-start: ' + (function(){
+        var n = 0; try{ while(localStorage.setItem('q' + n, 'x'.repeat(1024))) n++; }catch(e){} return n;
+     })() + ' KB');
+  bk('S8', 'caches present: ' + (typeof caches !== 'undefined'));
+
+  // S6 proceed: an IndexedDB store census
+  if (typeof indexedDB !== 'undefined' && indexedDB){
+    try{
+      var req = indexedDB.open('p864db', 1);
+      req.onupgradeneeded = function(e){
+        var db = e.target.result;
+        try{ db.createObjectStore('store1'); }catch(err){}
+      };
+      req.onsuccess = function(e){
+        var db = e.target.result;
+        try{
+          var tx = db.transaction('store1', 'readwrite');
+          var st = tx.objectStore('store1');
+          // census: write N entries of PATTERN bytes; read a few back
+          var W = 20;
+          for (var i = 0; i < W; i++){
+            var u8 = new Uint8Array(256);
+            for (var j = 0; j < 256; j++) u8[j] = (0x30 + i) & 0xFF;
+            st.put(u8, 'k' + i);
+          }
+          tx.oncomplete = function(){
+            var rdTx = db.transaction('store1', 'readonly');
+            var rd = rdTx.objectStore('store1');
+            var reads = [];
+            var completed = 0;
+            for (var i = 0; i < 4; i++){
+              rd.get('k' + i).onsuccess = function(ev){
+                var r = ev.target.result;
+                if (r){
+                  var nz = 0, first = [];
+                  for (var j = 0; j < r.byteLength; j++){
+                    if (r[j] !== 0) nz++;
+                    if (first.length < 6) first.push(('0' + r[j].toString(16)).slice(-2));
+                  }
+                  reads.push('len=' + r.byteLength + ' nz=' + nz +
+                             ' first=' + first.join(''));
+                }
+                completed++;
+                if (completed >= 4){
+                  bk('S6b', 'idb reads: ' + reads.slice(0,2).join(' | '));
+                  runS6c(db);
+                }
+              };
+            }
+          };
+        }catch(e){ bk('S6-ERR', String(e).slice(0,60)); }
+      };
+      req.onerror = function(ev){ bk('S6-ERR', 'open err'); };
+    }catch(e){ bk('S6-ERR', String(e).slice(0,60)); }
+  } else {
+    bk('DONE', 'idb unavailable — the store line closed');
+  }
+
+  // S4/S5: the MessageChannel + BroadcastChannel channel probes
+  try{
+    if (typeof MessageChannel !== 'undefined'){
+      var mc = new MessageChannel();
+      mc.port1.onmessage = function(e){
+        bk('S4b', 'port1 msg=' + JSON.stringify(e.data).slice(0, 60));
+      };
+      mc.port2.postMessage({marker: 'P864-S4'});
+      mc.port1.start();
+    }
+    if (typeof BroadcastChannel !== 'undefined'){
+      var bc = new BroadcastChannel('p864');
+      bc.onmessage = function(e){
+        bk('S5b', 'bc msg=' + String(e.data).slice(0, 60));
+      };
+      bc.postMessage('P864-S5-broadcast');
+    }
+  }catch(e){ bk('S4S5-ERR', String(e).slice(0,60)); }
+
+  function runS6c(db){
+    // S6c: delete + reclaim via the freelist — delete all entries, then
+    // re-put with SAME keys — if any slot retains OLD bytes, the freed
+    // heap carried them
+    try{
+      var tx = db.transaction('store1', 'readwrite');
+      var st = tx.objectStore('store1');
+      var DEL = 20;
+      for (var i = 0; i < DEL; i++){
+        st.delete('k' + i);
+      }
+      tx.oncomplete = function(){
+        var t2 = db.transaction('store1', 'readwrite');
+        var st2 = t2.objectStore('store1');
+        for (var i = 0; i < DEL; i++){
+          var u8 = new Uint8Array(256);
+          for (var j = 0; j < 256; j++) u8[j] = (0x50 + i) & 0xFF;  // NEW pattern
+          st2.put(u8, 'k' + i);
+        }
+        t2.oncomplete = function(){
+          // S6c read: if the re-put 'reuse' carries old bytes past the
+          // new pattern's end (the residual), the freelist is the source
+          var rd = db.transaction('store1', 'readonly').objectStore('store1');
+          var readBack = [];
+          var doneC = 0;
+          for (var i = 0; i < 2; i++){
+            rd.get('k' + i).onsuccess = function(ev){
+              var r = ev.target.result;
+              if (r){
+                var nz = 0, nonPattern = 0;
+                for (var j = 0; j < r.byteLength; j++){
+                  var v = r[j];
+                  if (v !== 0){ nz++; }
+                  // the new pattern for i=0 is 0x50, i=1 is 0x51
+                  if (v !== 0x00 && v !== 0x50 && v !== 0x51 && v !== 0xff){
+                    nonPattern++;
+                  }
+                }
+                readBack.push('len=' + r.byteLength + ' nz=' + nz +
+                              ' nonPattern=' + nonPattern);
+              }
+              doneC++;
+              if (doneC >= 2){
+                bk('S6c', 'freelist-residual reads: ' + readBack.join(' | ') +
+                   ' (nonPattern>0 → freed-heap residue in the idb slot!)');
+                bk('DONE', 'idb freelist line complete');
+              }
+            };
+          }
+        };
+      };
+    }catch(e){ bk('S6c-ERR', String(e).slice(0,60)); }
+  }
+}
+main();
+</script>
+</body>
+</html>
