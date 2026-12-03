@@ -1,0 +1,140 @@
+0xffffffff80658740: push rbp
+0xffffffff80658741: mov rbp, rsp
+0xffffffff80658744: push r15
+0xffffffff80658746: push r14
+0xffffffff80658748: push rbx
+0xffffffff80658749: push rax
+0xffffffff8065874a: mov rbx, rsi
+0xffffffff8065874d: mov r14, rdi
+0xffffffff80658750: call 0xffffffff80d2f990   ; -> 0xffffffff80d2f990
+0xffffffff80658755: test eax, eax
+0xffffffff80658757: je 0xffffffff80658762   ; -> 0xffffffff80658762
+0xffffffff80658759: cmp byte ptr [rip + 0x163ba2f], 0
+0xffffffff80658760: jne 0xffffffff8065877c   ; -> 0xffffffff8065877c
+0xffffffff80658762: call 0xffffffff80d2f990   ; -> 0xffffffff80d2f990
+0xffffffff80658767: test eax, eax
+0xffffffff80658769: je 0xffffffff80658787   ; -> 0xffffffff80658787
+0xffffffff8065876b: mov ecx, 1
+0xffffffff80658770: xor eax, eax
+0xffffffff80658772: lock cmpxchg dword ptr [rip + 0x30e2c2a], ecx
+0xffffffff8065877a: je 0xffffffff80658787   ; -> 0xffffffff80658787
+0xffffffff8065877c: add rsp, 8
+0xffffffff80658780: pop rbx
+0xffffffff80658781: pop r14
+0xffffffff80658783: pop r15
+0xffffffff80658785: pop rbp
+0xffffffff80658786: ret 
+0xffffffff80658787: mov r15, qword ptr [rbp + 8]
+0xffffffff8065878b: call 0xffffffff80a01050   ; -> 0xffffffff80a01050
+0xffffffff80658790: lea rdi, [rip - 0x10]
+0xffffffff80658797: mov rsi, r14
+0xffffffff8065879a: mov rdx, r15
+0xffffffff8065879d: mov rcx, rbx
+0xffffffff806587a0: call 0xffffffff80a017c0   ; -> 0xffffffff80a017c0
+0xffffffff806587a5: lea rsi, [rip + 0xeefa79]
+0xffffffff806587ac: mov edi, 4
+0xffffffff806587b1: mov rdx, r14
+0xffffffff806587b4: mov rcx, r15
+0xffffffff806587b7: mov r8, rbx
+0xffffffff806587ba: xor eax, eax
+0xffffffff806587bc: call 0xffffffff80ec8050   ; -> 0xffffffff80ec8050
+0xffffffff806587c1: ud2 
+0xffffffff806587c3: nop 
+0xffffffff806587c4: nop 
+0xffffffff806587c5: nop 
+0xffffffff806587c6: nop 
+0xffffffff806587c7: nop 
+0xffffffff806587c8: nop 
+0xffffffff806587c9: nop 
+0xffffffff806587ca: nop 
+0xffffffff806587cb: nop 
+0xffffffff806587cc: nop 
+0xffffffff806587cd: nop 
+0xffffffff806587ce: nop 
+0xffffffff806587cf: nop 
+0xffffffff806587d0: push rbp
+0xffffffff806587d1: mov rbp, rsp
+0xffffffff806587d4: mov rax, qword ptr [rdi + 0x58]
+0xffffffff806587d8: mov edx, esi
+0xffffffff806587da: add rdx, qword ptr [rax + 0x10]
+0xffffffff806587de: cmp qword ptr [rax + 8], 0
+0xffffffff806587e3: je 0xffffffff806587e9   ; -> 0xffffffff806587e9
+0xffffffff806587e5: mov eax, dword ptr [rdx]
+0xffffffff806587e7: pop rbp
+0xffffffff806587e8: ret 
+0xffffffff806587e9: in eax, dx
+0xffffffff806587ea: pop rbp
+0xffffffff806587eb: ret 
+0xffffffff806587ec: nop 
+0xffffffff806587ed: nop 
+0xffffffff806587ee: nop 
+0xffffffff806587ef: nop 
+0xffffffff806587f0: push rbp
+0xffffffff806587f1: mov rbp, rsp
+0xffffffff806587f4: mov rax, qword ptr [rdi + 0x58]
+0xffffffff806587f8: mov ecx, esi
+0xffffffff806587fa: add rcx, qword ptr [rax + 0x10]
+0xffffffff806587fe: cmp qword ptr [rax + 8], 0
+0xffffffff80658803: je 0xffffffff80658809   ; -> 0xffffffff80658809
+0xffffffff80658805: mov dword ptr [rcx], edx
+0xffffffff80658807: pop rbp
+0xffffffff80658808: ret 
+0xffffffff80658809: mov eax, edx
+0xffffffff8065880b: mov edx, ecx
+0xffffffff8065880d: out dx, eax
+0xffffffff8065880e: pop rbp
+0xffffffff8065880f: ret 
+0xffffffff80658810: push rbp
+0xffffffff80658811: mov rbp, rsp
+0xffffffff80658814: mov rax, qword ptr [rdi + 0x98]
+0xffffffff8065881b: mov rcx, qword ptr [rdi + 0x58]
+0xffffffff8065881f: movzx edx, word ptr [rax + 0x1a]
+0xffffffff80658823: add rdx, qword ptr [rcx + 0x10]
+0xffffffff80658827: cmp qword ptr [rcx + 8], 0
+0xffffffff8065882c: mov eax, dword ptr [rax + 0x38]
+0xffffffff8065882f: je 0xffffffff80658835   ; -> 0xffffffff80658835
+0xffffffff80658831: mov dword ptr [rdx], eax
+0xffffffff80658833: jmp 0xffffffff80658836   ; -> 0xffffffff80658836
+0xffffffff80658835: out dx, eax
+0xffffffff80658836: mov rax, qword ptr [rdi + 0x58]
+0xffffffff8065883a: mov edx, 0x1c58
+0xffffffff8065883f: add rdx, qword ptr [rax + 0x10]
+0xffffffff80658843: cmp qword ptr [rax + 8], 0
+0xffffffff80658848: je 0xffffffff80658852   ; -> 0xffffffff80658852
+0xffffffff8065884a: mov dword ptr [rdx], 0x2030001
+0xffffffff80658850: jmp 0xffffffff80658858   ; -> 0xffffffff80658858
+0xffffffff80658852: mov eax, 0x2030001
+0xffffffff80658857: out dx, eax
+0xffffffff80658858: mov rax, qword ptr [rdi + 0x98]
+0xffffffff8065885f: mov rcx, qword ptr [rdi + 0x58]
+0xffffffff80658863: movzx edx, word ptr [rax + 0x1e]
+0xffffffff80658867: add rdx, qword ptr [rcx + 0x10]
+0xffffffff8065886b: cmp qword ptr [rcx + 8], 0
+0xffffffff80658870: mov eax, dword ptr [rax + 0x38]
+0xffffffff80658873: je 0xffffffff80658879   ; -> 0xffffffff80658879
+0xffffffff80658875: mov dword ptr [rdx], eax
+0xffffffff80658877: jmp 0xffffffff8065887a   ; -> 0xffffffff8065887a
+0xffffffff80658879: out dx, eax
+0xffffffff8065887a: mov rax, qword ptr [rdi + 0x98]
+0xffffffff80658881: mov rcx, qword ptr [rdi + 0x58]
+0xffffffff80658885: movzx edx, word ptr [rax + 0x18]
+0xffffffff80658889: add rdx, qword ptr [rcx + 0x10]
+0xffffffff8065888d: cmp qword ptr [rcx + 8], 0
+0xffffffff80658892: mov eax, dword ptr [rax + 0x38]
+0xffffffff80658895: je 0xffffffff8065889b   ; -> 0xffffffff8065889b
+0xffffffff80658897: mov dword ptr [rdx], eax
+0xffffffff80658899: pop rbp
+0xffffffff8065889a: ret 
+0xffffffff8065889b: out dx, eax
+0xffffffff8065889c: pop rbp
+0xffffffff8065889d: ret 
+0xffffffff8065889e: nop 
+0xffffffff8065889f: nop 
+0xffffffff806588a0: push rbp
+0xffffffff806588a1: mov rbp, rsp
+0xffffffff806588a4: mov rcx, qword ptr [rdi + 0x98]
+0xffffffff806588ab: mov rax, qword ptr [rdi + 0x58]
+0xffffffff806588af: movzx edx, word ptr [rcx + 0x18]
+0xffffffff806588b3: add rdx, qword ptr [rax + 0x10]
+0xffffffff806588b7: cmp qword ptr [rax + 8], 0
+0xffffffff806588bc: je 0xffffffff806588c6   ; -> 0xffffffff806588c6

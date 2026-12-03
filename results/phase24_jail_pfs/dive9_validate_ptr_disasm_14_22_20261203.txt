@@ -1,0 +1,268 @@
+0xffffffff80475510: jmp 0xffffffff80811840   ; -> 0xffffffff80811840
+0xffffffff80475515: int3 
+0xffffffff80475516: int3 
+0xffffffff80475517: int3 
+0xffffffff80475518: jmp 0xffffffff80811710   ; -> 0xffffffff80811710
+0xffffffff8047551d: int3 
+0xffffffff8047551e: int3 
+0xffffffff8047551f: int3 
+0xffffffff80475520: jmp 0xffffffff805c3440   ; -> 0xffffffff805c3440
+0xffffffff80475525: int3 
+0xffffffff80475526: int3 
+0xffffffff80475527: int3 
+0xffffffff80475528: jmp 0xffffffff805c34e0   ; -> 0xffffffff805c34e0
+0xffffffff8047552d: int3 
+0xffffffff8047552e: int3 
+0xffffffff8047552f: int3 
+0xffffffff80475530: jmp 0xffffffff80811820   ; -> 0xffffffff80811820
+0xffffffff80475535: int3 
+0xffffffff80475536: int3 
+0xffffffff80475537: int3 
+0xffffffff80475538: jmp 0xffffffff809d9440   ; -> 0xffffffff809d9440
+0xffffffff8047553d: int3 
+0xffffffff8047553e: int3 
+0xffffffff8047553f: int3 
+0xffffffff80475540: jmp 0xffffffff80b84ee0   ; -> 0xffffffff80b84ee0
+0xffffffff80475545: int3 
+0xffffffff80475546: int3 
+0xffffffff80475547: int3 
+0xffffffff80475548: jmp 0xffffffff80b85040   ; -> 0xffffffff80b85040
+0xffffffff8047554d: int3 
+0xffffffff8047554e: int3 
+0xffffffff8047554f: int3 
+0xffffffff80475550: jmp 0xffffffff8048d3a0   ; -> 0xffffffff8048d3a0
+0xffffffff80475555: int3 
+0xffffffff80475556: int3 
+0xffffffff80475557: int3 
+0xffffffff80475558: jmp 0xffffffff80b776c0   ; -> 0xffffffff80b776c0
+0xffffffff8047555d: int3 
+0xffffffff8047555e: int3 
+0xffffffff8047555f: int3 
+0xffffffff80475560: jmp 0xffffffff80e1cf60   ; -> 0xffffffff80e1cf60
+0xffffffff80475565: int3 
+0xffffffff80475566: int3 
+0xffffffff80475567: int3 
+0xffffffff80475568: nop 
+0xffffffff80475569: nop 
+0xffffffff8047556a: nop 
+0xffffffff8047556b: nop 
+0xffffffff8047556c: nop 
+0xffffffff8047556d: nop 
+0xffffffff8047556e: nop 
+0xffffffff8047556f: nop 
+0xffffffff80475570: jmp 0xffffffff80301720   ; -> 0xffffffff80301720
+0xffffffff80475575: int3 
+0xffffffff80475576: int3 
+0xffffffff80475577: int3 
+0xffffffff80475578: jmp 0xffffffff80307910   ; -> 0xffffffff80307910
+0xffffffff8047557d: int3 
+0xffffffff8047557e: int3 
+0xffffffff8047557f: int3 
+0xffffffff80475580: jmp 0xffffffff80cb5a10   ; -> 0xffffffff80cb5a10
+0xffffffff80475585: int3 
+0xffffffff80475586: int3 
+0xffffffff80475587: int3 
+0xffffffff80475588: nop 
+0xffffffff80475589: nop 
+0xffffffff8047558a: nop 
+0xffffffff8047558b: nop 
+0xffffffff8047558c: nop 
+0xffffffff8047558d: nop 
+0xffffffff8047558e: nop 
+0xffffffff8047558f: nop 
+0xffffffff80475590: jmp 0xffffffff80891c40   ; -> 0xffffffff80891c40
+0xffffffff80475595: int3 
+0xffffffff80475596: int3 
+0xffffffff80475597: int3 
+0xffffffff80475598: nop 
+0xffffffff80475599: nop 
+0xffffffff8047559a: nop 
+0xffffffff8047559b: nop 
+0xffffffff8047559c: nop 
+0xffffffff8047559d: nop 
+0xffffffff8047559e: nop 
+0xffffffff8047559f: nop 
+0xffffffff804755a0: jmp 0xffffffff8030d880   ; -> 0xffffffff8030d880
+0xffffffff804755a5: int3 
+0xffffffff804755a6: int3 
+0xffffffff804755a7: int3 
+0xffffffff804755a8: jmp 0xffffffff8030d8a0   ; -> 0xffffffff8030d8a0
+0xffffffff804755ad: int3 
+0xffffffff804755ae: int3 
+0xffffffff804755af: int3 
+0xffffffff804755b0: jmp 0xffffffff8030d8c0   ; -> 0xffffffff8030d8c0
+0xffffffff804755b5: int3 
+0xffffffff804755b6: int3 
+0xffffffff804755b7: int3 
+0xffffffff804755b8: jmp 0xffffffff8030d8e0   ; -> 0xffffffff8030d8e0
+0xffffffff804755bd: int3 
+0xffffffff804755be: int3 
+0xffffffff804755bf: int3 
+0xffffffff804755c0: jmp 0xffffffff80cb5c60   ; -> 0xffffffff80cb5c60
+0xffffffff804755c5: int3 
+0xffffffff804755c6: int3 
+0xffffffff804755c7: int3 
+0xffffffff804755c8: jmp 0xffffffff80cb5c70   ; -> 0xffffffff80cb5c70
+0xffffffff804755cd: int3 
+0xffffffff804755ce: int3 
+0xffffffff804755cf: int3 
+0xffffffff804755d0: jmp 0xffffffff80cb5c80   ; -> 0xffffffff80cb5c80
+0xffffffff804755d5: int3 
+0xffffffff804755d6: int3 
+0xffffffff804755d7: int3 
+0xffffffff804755d8: jmp 0xffffffff80cb5c90   ; -> 0xffffffff80cb5c90
+0xffffffff804755dd: int3 
+0xffffffff804755de: int3 
+0xffffffff804755df: int3 
+0xffffffff804755e0: jmp 0xffffffff80ceed60   ; -> 0xffffffff80ceed60
+0xffffffff804755e5: int3 
+0xffffffff804755e6: int3 
+0xffffffff804755e7: int3 
+0xffffffff804755e8: jmp 0xffffffff80e225a0   ; -> 0xffffffff80e225a0
+0xffffffff804755ed: int3 
+0xffffffff804755ee: int3 
+0xffffffff804755ef: int3 
+0xffffffff804755f0: jmp 0xffffffff80492c10   ; -> 0xffffffff80492c10
+0xffffffff804755f5: int3 
+0xffffffff804755f6: int3 
+0xffffffff804755f7: int3 
+0xffffffff804755f8: jmp 0xffffffff8080ada0   ; -> 0xffffffff8080ada0
+0xffffffff804755fd: int3 
+0xffffffff804755fe: int3 
+0xffffffff804755ff: int3 
+0xffffffff80475600: jmp 0xffffffff8051a4c0   ; -> 0xffffffff8051a4c0
+0xffffffff80475605: int3 
+0xffffffff80475606: int3 
+0xffffffff80475607: int3 
+0xffffffff80475608: jmp 0xffffffff80527fe0   ; -> 0xffffffff80527fe0
+0xffffffff8047560d: int3 
+0xffffffff8047560e: int3 
+0xffffffff8047560f: int3 
+0xffffffff80475610: jmp 0xffffffff80678630   ; -> 0xffffffff80678630
+0xffffffff80475615: int3 
+0xffffffff80475616: int3 
+0xffffffff80475617: int3 
+0xffffffff80475618: jmp 0xffffffff806d2010   ; -> 0xffffffff806d2010
+0xffffffff8047561d: int3 
+0xffffffff8047561e: int3 
+0xffffffff8047561f: int3 
+0xffffffff80475620: jmp 0xffffffff806dfed0   ; -> 0xffffffff806dfed0
+0xffffffff80475625: int3 
+0xffffffff80475626: int3 
+0xffffffff80475627: int3 
+0xffffffff80475628: jmp 0xffffffff8086f1a0   ; -> 0xffffffff8086f1a0
+0xffffffff8047562d: int3 
+0xffffffff8047562e: int3 
+0xffffffff8047562f: int3 
+0xffffffff80475630: jmp 0xffffffff80242800   ; -> 0xffffffff80242800
+0xffffffff80475635: int3 
+0xffffffff80475636: int3 
+0xffffffff80475637: int3 
+0xffffffff80475638: jmp 0xffffffff80242cf0   ; -> 0xffffffff80242cf0
+0xffffffff8047563d: int3 
+0xffffffff8047563e: int3 
+0xffffffff8047563f: int3 
+0xffffffff80475640: jmp 0xffffffff80243340   ; -> 0xffffffff80243340
+0xffffffff80475645: int3 
+0xffffffff80475646: int3 
+0xffffffff80475647: int3 
+0xffffffff80475648: jmp 0xffffffff8024e260   ; -> 0xffffffff8024e260
+0xffffffff8047564d: int3 
+0xffffffff8047564e: int3 
+0xffffffff8047564f: int3 
+0xffffffff80475650: jmp 0xffffffff802518d0   ; -> 0xffffffff802518d0
+0xffffffff80475655: int3 
+0xffffffff80475656: int3 
+0xffffffff80475657: int3 
+0xffffffff80475658: jmp 0xffffffff80251ad0   ; -> 0xffffffff80251ad0
+0xffffffff8047565d: int3 
+0xffffffff8047565e: int3 
+0xffffffff8047565f: int3 
+0xffffffff80475660: jmp 0xffffffff808c76b0   ; -> 0xffffffff808c76b0
+0xffffffff80475665: int3 
+0xffffffff80475666: int3 
+0xffffffff80475667: int3 
+0xffffffff80475668: jmp 0xffffffff808d6d00   ; -> 0xffffffff808d6d00
+0xffffffff8047566d: int3 
+0xffffffff8047566e: int3 
+0xffffffff8047566f: int3 
+0xffffffff80475670: jmp 0xffffffff809f9360   ; -> 0xffffffff809f9360
+0xffffffff80475675: int3 
+0xffffffff80475676: int3 
+0xffffffff80475677: int3 
+0xffffffff80475678: jmp 0xffffffff80a530f0   ; -> 0xffffffff80a530f0
+0xffffffff8047567d: int3 
+0xffffffff8047567e: int3 
+0xffffffff8047567f: int3 
+0xffffffff80475680: jmp 0xffffffff80b65c90   ; -> 0xffffffff80b65c90
+0xffffffff80475685: int3 
+0xffffffff80475686: int3 
+0xffffffff80475687: int3 
+0xffffffff80475688: jmp 0xffffffff80b785c0   ; -> 0xffffffff80b785c0
+0xffffffff8047568d: int3 
+0xffffffff8047568e: int3 
+0xffffffff8047568f: int3 
+0xffffffff80475690: jmp 0xffffffff80c62270   ; -> 0xffffffff80c62270
+0xffffffff80475695: int3 
+0xffffffff80475696: int3 
+0xffffffff80475697: int3 
+0xffffffff80475698: jmp 0xffffffff80ccd710   ; -> 0xffffffff80ccd710
+0xffffffff8047569d: int3 
+0xffffffff8047569e: int3 
+0xffffffff8047569f: int3 
+0xffffffff804756a0: jmp 0xffffffff80d01790   ; -> 0xffffffff80d01790
+0xffffffff804756a5: int3 
+0xffffffff804756a6: int3 
+0xffffffff804756a7: int3 
+0xffffffff804756a8: jmp 0xffffffff80d37e50   ; -> 0xffffffff80d37e50
+0xffffffff804756ad: int3 
+0xffffffff804756ae: int3 
+0xffffffff804756af: int3 
+0xffffffff804756b0: jmp 0xffffffff80d73fc0   ; -> 0xffffffff80d73fc0
+0xffffffff804756b5: int3 
+0xffffffff804756b6: int3 
+0xffffffff804756b7: int3 
+0xffffffff804756b8: jmp 0xffffffff80dc0af0   ; -> 0xffffffff80dc0af0
+0xffffffff804756bd: int3 
+0xffffffff804756be: int3 
+0xffffffff804756bf: int3 
+0xffffffff804756c0: jmp 0xffffffff80dca2f0   ; -> 0xffffffff80dca2f0
+0xffffffff804756c5: int3 
+0xffffffff804756c6: int3 
+0xffffffff804756c7: int3 
+0xffffffff804756c8: jmp 0xffffffff80de0480   ; -> 0xffffffff80de0480
+0xffffffff804756cd: int3 
+0xffffffff804756ce: int3 
+0xffffffff804756cf: int3 
+0xffffffff804756d0: jmp 0xffffffff8094eae0   ; -> 0xffffffff8094eae0
+0xffffffff804756d5: int3 
+0xffffffff804756d6: int3 
+0xffffffff804756d7: int3 
+0xffffffff804756d8: jmp 0xffffffff809b3740   ; -> 0xffffffff809b3740
+0xffffffff804756dd: int3 
+0xffffffff804756de: int3 
+0xffffffff804756df: int3 
+0xffffffff804756e0: jmp 0xffffffff804b7e10   ; -> 0xffffffff804b7e10
+0xffffffff804756e5: int3 
+0xffffffff804756e6: int3 
+0xffffffff804756e7: int3 
+0xffffffff804756e8: jmp 0xffffffff80730360   ; -> 0xffffffff80730360
+0xffffffff804756ed: int3 
+0xffffffff804756ee: int3 
+0xffffffff804756ef: int3 
+0xffffffff804756f0: jmp 0xffffffff807ac4e0   ; -> 0xffffffff807ac4e0
+0xffffffff804756f5: int3 
+0xffffffff804756f6: int3 
+0xffffffff804756f7: int3 
+0xffffffff804756f8: jmp 0xffffffff80250280   ; -> 0xffffffff80250280
+0xffffffff804756fd: int3 
+0xffffffff804756fe: int3 
+0xffffffff804756ff: int3 
+0xffffffff80475700: jmp 0xffffffff802f2e70   ; -> 0xffffffff802f2e70
+0xffffffff80475705: int3 
+0xffffffff80475706: int3 
+0xffffffff80475707: int3 
+0xffffffff80475708: jmp 0xffffffff803e9430   ; -> 0xffffffff803e9430
+0xffffffff8047570d: int3 
+0xffffffff8047570e: int3 
+0xffffffff8047570f: int3 

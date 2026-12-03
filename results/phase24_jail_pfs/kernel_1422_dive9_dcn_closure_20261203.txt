@@ -1,0 +1,41 @@
+kernel 14.22 DIVE 9 — DCN ownership-validation closure (S, static)
+================================================================================
+Date: 2026-12-03
+Scripts: tools/dive9_dcn_ownership.py
+Disasm files: results/phase24_jail_pfs/dive9_*.txt (4 files)
+
+VERDICT A (the DCN "no ownership check" question):
+- '0x80475510 validate_ptr' (doc's PFS pointer validation): REFUTED as
+  pointer validation — it is ANOTHER authid predicate (cmp [rdi+0x58],
+  service-ID const; service IDs 0x10/0x15/0x1f/0x20001/0x20002/...).
+  Same shape as all other SBL gates (K1422C/D, VULNDOC1).
+- '0x9c0610 register_internal': NOT a pointer checker — it is the SBL
+  mailbox SERVICE DISPATCHER (bit-test service-ID selection 0/1/2 ->
+  handlers 0x809c0640/0x8063f190/0x8063eec0, else 0xFFFFFFDB error).
+  No copyin/copyout, no userland pointer deref in this path: the DCN
+  stack msg ptrs (ptr_1/ptr_2) are STORED into kernel .data tables
+  (0x84071e68[type*16+0x48/0x50]) WITHOUT passing through any
+  userland-facing ownership validation — BUT they are only ever
+  CONSUMED by SBL mailbox internals, which are unreachable from
+  userland on this console (N12/N13: no SBL device nodes openable).
+
+VERDICT B (the whole DCN vector, terminal):
+- The uchar ptrs are kernel-managed; the SBL consumer is the check.
+- Userland can NEVER reach: no /dev node (N12/N13), no syscall number
+  (error: 'syscall table not found' in the external doc was WRONG —
+  sysent IS in the dump at 0xd10da8 with 690 entries, K1422A), no
+  message-table entry (verified: entries all 0x8074exxx dispatcher
+  range, no DCN).
+- Verdict: DCN vector — CLOSED for this bench. Zero userland door.
+  The external doc's chain (WebKit UAF -> fake vtable -> ROP on
+  kernel text gadgets -> DCN call) additionally fails at FOUR
+  measured walls: heap NX (no RIP control), kernel .text XO (gadgets
+  not executable from ROP in userland), sysent actually present (the
+  doc's 'no syscall table' is false), and SBL mailbox gate layer.
+
+CONTRIBUTION (the delta the bank did not have): the authid predicate
+FAMILY structure is now decoded at large: every SBL-facing path checks
+a SERVICE-ID at obj+0x58 from a wrapper table at 0x80475xxx; the PS5
+SBL message/UI surface is a service-ID filter, not a pointer filter.
+The external docs' mistake (reading guards as bugs) is now a CATALOG
+documented with exact addresses for the board.
