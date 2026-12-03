@@ -1,12 +1,9 @@
-"""Send N1 (pfsmnt/sandbox enumeration) to the Lua loader on 192.168.0.49:9026.
-
-Protocol (loader): 8-byte LE length prefix + raw Lua source.
-"""
-import socket, pathlib, struct, sys
+"""Send N2 (syscall baseline) to the Lua loader on 192.168.0.49:9026."""
+import socket, pathlib, struct
 
 HOST = '192.168.0.49'
 PORT = 9026
-PROBE = r'E:\Proyectos\WIP\PS5-1410\PS5-14.10-Research\probes\phase24_jail_pfs\n1_pfsmnt_enum.lua'
+PROBE = r'E:\Proyectos\WIP\PS5-1410\PS5-14.10-Research\probes\phase24_jail_pfs\p825_572_stale_leak.lua'
 
 src = pathlib.Path(PROBE).read_bytes()
 print(f'sending N1 ({len(src)} bytes) to {HOST}:{PORT}')
@@ -17,7 +14,7 @@ print('sent; reading...')
 
 # collect until timeout or clean close
 buf = b''
-s.settimeout(30)
+s.settimeout(180)
 try:
     while True:
         chunk = s.recv(65536)
@@ -29,7 +26,7 @@ except socket.timeout:
 s.close()
 
 txt = buf.decode('utf-8', errors='replace')
-out = pathlib.Path(r'E:\Proyectos\WIP\PS5-1410\PS5-14.10-Research\results\phase24_jail_pfs\n1_pfsmnt_enum_14_23_20261201.txt')
+out = pathlib.Path(r'E:\Proyectos\WIP\PS5-1410\PS5-14.10-Research\results\phase24_jail_pfs\p825_572_stale_leak_14_23_20261203.txt')
 out.write_text(txt, encoding='utf-8')
 print(f'received {len(buf)} bytes -> {out}')
 print('=' * 60)

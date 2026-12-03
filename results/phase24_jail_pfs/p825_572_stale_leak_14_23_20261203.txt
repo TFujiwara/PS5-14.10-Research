@@ -1,0 +1,39 @@
+=== PROBE P825: #572 gap-branch stale-stack leak ===
+
+pid = 371
+
+--- Step A: enumerate process VM map via 674 (banked 55f layout) ---
+674 ok=true regions=315
+regions parsed: 41
+  region 1: 0x1f024000 - 0x1f4b8000
+  region 2: 0x1f624000 - 0x1f63c000
+  region 3: 0x1f824000 - 0x1f968000
+  region 4: 0x1f968000 - 0x1f9a4000
+  region 5: 0xf0000000 - 0xf0004000
+  region 6: 0xf48a8000 - 0xf49bc000
+  region 7: 0xf49bc000 - 0xf49c0000
+  region 8: 0xf49c0000 - 0xf49c8000
+
+--- Step B: 572 on gap/unmapped targets (both layouts) ---
+
+target[1] = 0x1f023000
+  layout1 (outbuf,cmd,size): ok=true rv=0x0 nonzero_qwords=0
+  layout2 (addr,outbuf,size): ok=true rv=0xffffffffffffffff nonzero_qwords=0
+
+target[2] = 0x1f4b8100
+  layout1 (outbuf,cmd,size): ok=true rv=0x0 nonzero_qwords=0
+  layout2 (addr,outbuf,size): ok=true rv=0xffffffffffffffff nonzero_qwords=0
+
+target[3] = 0x1f4b9000
+  layout1 (outbuf,cmd,size): ok=true rv=0x0 nonzero_qwords=0
+  layout2 (addr,outbuf,size): ok=true rv=0xffffffffffffffff nonzero_qwords=0
+
+target[4] = 0x100000000000
+  layout1 (outbuf,cmd,size): ok=true rv=0x0 nonzero_qwords=0
+  layout2 (addr,outbuf,size): ok=true rv=0xffffffffffffffff nonzero_qwords=0
+
+target[5] = 0x300000000000
+  layout1 (outbuf,cmd,size): ok=true rv=0x0 nonzero_qwords=0
+  layout2 (addr,outbuf,size): ok=true rv=0xffffffffffffffff nonzero_qwords=0
+
+=== P825 complete ===
