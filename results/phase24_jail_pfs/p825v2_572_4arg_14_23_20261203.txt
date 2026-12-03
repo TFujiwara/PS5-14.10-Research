@@ -1,0 +1,27 @@
+=== PROBE P825v2: #572 4-arg stale-stack leak ===
+
+pid = 371
+
+target: far-above (0x7f000000000)
+  cmd=0 ok=true rv=0xffffffffffffffff nonzero=0 
+  cmd=1 ok=true rv=0xffffffffffffffff nonzero=0 
+
+target: far-above (0x10000000000)
+  cmd=0 ok=true rv=0xffffffffffffffff nonzero=0 
+  cmd=1 ok=true rv=0xffffffffffffffff nonzero=0 
+
+target: far-above (0x8000000000)
+  cmd=0 ok=true rv=0xffffffffffffffff nonzero=0 
+  cmd=1 ok=true rv=0xffffffffffffffff nonzero=0 
+
+target: kernel-VA zone (0xffffff8000000000)
+  cmd=0 ok=true rv=0xffffffffffffffff nonzero=0 
+  cmd=1 ok=true rv=0xffffffffffffffff nonzero=0 
+
+target: in-region control (0x1f024000)
+  cmd=0 ok=true rv=0x0 nonzero=5 
+    dump: 0x1f024000 0x1f4b8000 0x0 0x5 0x6174756365786400 0x656c62 0x0 0x0 0x0 0x0
+  cmd=1 ok=true rv=0x0 nonzero=5 
+    dump: 0x1f024000 0x1f4b8000 0x0 0x5 0x6174756365786400 0x656c62 0x0 0x0 0x0 0x0
+
+=== P825v2 complete ===
