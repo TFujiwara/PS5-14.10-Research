@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html><body style="background:#111;color:#0f0;font-family:monospace;white-space:pre-wrap;font-size:12px">
+<script>
+'use strict';
+// p873 — navigator API internals + window.postMessage IPC channel.
+//
+// N1: navigator census (deep: the API inventory nobody tested on 14.23)
+// N2: window.postMessage internals — the IPC channel's own behavior
+//     (message-back census, structured-clone test, the message
+//     delivery timing)
+// N3: navigator.permissions (if present — the permission store)
+// N4: navigator.mediaDevices (if present — the audio/video capture)
+// N5: navigator.clipboard (if present — the clipboard shim)
+// N6: navigator.serviceWorker (confirmed ABSENT per p864)
+// N7: navigator.connection (if present — the network-info shim)
+// N8: navigator.wakeLock (if present)
+// N9: navigator.storage (if present — the storage-manager shim)
+var out = document.body;
+function say(m){ out.textContent += '\n' + m; }
+function bk(tag,d){ try{ new Image().src='/beacon/p873-'+tag+'-'+encodeURIComponent(d)+'&t='+Date.now(); }catch(e){} say('['+tag+'] '+d); }
+
+function main(){
+  bk('BOOT','navigator internals + postMessage IPC');
+
+  // N1: navigator deep census
+  try{
+    var navParts = [];
+    navParts.push('UA=' + navigator.userAgent.slice(0, 40));
+    navParts.push('platform=' + navigator.platform);
+    navParts.push('language=' + navigator.language);
+    navParts.push('languages=' + (navigator.languages || []).join(','));
+    navParts.push('hardwareConcurrency=' + navigator.hardwareConcurrency);
+    navParts.push('deviceMemory=' + navigator.deviceMemory);
+    navParts.push('maxTBSize=' + navigator.maxTouchPoints);
+    navParts.push('cookieEnabled=' + navigator.cookieEnabled);
+    navParts.push('doNotTrack=' + navigator.doNotTrack);
+    navParts.push('onLine=' + navigator.onLine);
+    navParts.push('webdriver=' + navigator.webdriver);
+    navParts.push('pdfViewer=' + navigator.pdfViewerEnabled);
+    navParts.push('userActivation=' + !!navigator.userActivation);
+    navParts.push('globalPrivacyControl=' +
+      (typeof navigator.globalPrivacyControl !== 'undefined' ? navigator.globalPrivacyControl : 'absent'));
+    bk('N1', navParts.join(' | '));
+  }catch(e){ bk('N1-ERR', String(e).slice(0,60)); }
+
+  // N3-N9: the navigator API inventory
+  try{
+    var inventory = {};
+    inventory.permissions = typeof navigator.permissions !== 'undefined';
+    inventory.mediaDevices = typeof navigator.mediaDevices !== 'undefined';
+    inventory.clipboard = typeof navigator.clipboard !== 'undefined';
+    inventory.serviceWorker = typeof navigator.serviceWorker !== 'undefined';
+    inventory.connection = typeof navigator.connection !== 'undefined';
+    inventory.wakeLock = typeof navigator.wakeLock !== 'undefined';
+    inventory.storage = typeof navigator.storage !== 'undefined';
+    inventory.bluetooth = typeof navigator.bluetooth !== 'undefined';
+    inventory.usb = typeof navigator.usb !== 'undefined';
+    inventory.gamepads = typeof navigator.getGamepads !== 'undefined';
+    inventory.credentials = typeof navigator.credentials !== 'undefined';
+    inventory.locks = typeof navigator.locks !== 'undefined';
+    inventory.presentation = typeof navigator.presentation !== 'undefined';
+    inventory.scheduling = typeof navigator.scheduling !== 'undefined';
+    inventory.virtualKeyboard = typeof navigator.virtualKeyboard !== 'undefined';
+    bk('N2', 'navigator API inventory: ' +
+       Object.keys(inventory).filter(function(k){ return inventory[k]; }).join(',') +
+       ' | ABSENT: ' +
+       Object.keys(inventory).filter(function(k){ return !inventory[k]; }).join(','));
+  }catch(e){ bk('N2-ERR', String(e).slice(0,60)); }
+
+  // window.postMessage IPC channel
+  try{
+    var pmTimes = [];
+    var recvCount = 0;
+    var st0 = Date.now();
+    var handler = function(e){
+      var data = e.data;
+      recvCount++;
+      pmTimes.push({tick: Date.now() - st0, type: typeof data,
+                    content: (typeof data === 'object' && data ?
+                              JSON.stringify(data).slice(0, 40) :
+                              String(data).slice(0, 40))});
+      if (recvCount >= 8){
+        window.removeEventListener('message', handler);
+        bk('N10', 'postMessage: recv=8/8 first=' +
+           pmTimes[0].tick + 'ms last=' + pmTimes[7].tick + 'ms ' +
+           'types=' + pmTimes.map(function(x){return x.type;}).join(','));
+      }
+    };
+    window.addEventListener('message', handler);
+    // send 8 messages — a mix of types
+    window.postMessage('P873-str-0', '*');
+    window.postMessage({marker: 'P873-obj-1', n: 42}, '*');
+    window.postMessage(12345, '*');
+    window.postMessage([1,2,3,4], '*');
+    window.postMessage(true, '*');
+    window.postMessage(null, '*');
+    window.postMessage(new ArrayBuffer(64), '*');
+    window.postMessage({nested: {a: 1, b: [2,3]}, marker: 'P873-obj-7'}, '*');
+  }catch(e){ bk('N10-ERR', String(e).slice(0,60)); }
+
+  setTimeout(function(){ bk('DONE','navigator / postMessage census complete'); }, 400);
+}
+main();
+</script>
+</body>
+</html>
