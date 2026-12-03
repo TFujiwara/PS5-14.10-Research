@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html><body style="background:#111;color:#0f0;font-family:monospace;white-space:pre-wrap;font-size:12px">
+<script>
+'use strict';
+// p875 — Top-level window/descendant DOM APIs: window.top, window.self,
+// window.parent, window.frames, window.opener, window.name — the ones the
+// shim-facing browser exposes and that we never inspected directly.
+//
+// Also: window.open internals, the dialogs (alert/confirm/prompt) token,
+// and the window.visualViewport API (the viewport's own state).
+//
+// + window.screen bounding and the window.history.pushState/replaceState
+//   (the history-shim's state push internals, untested on bench).
+var out = document.body;
+function say(m){ out.textContent += '\n' + m; }
+function bk(tag,d){ try{ new Image().src='/beacon/p875-'+tag+'-'+encodeURIComponent(d)+'&t='+Date.now(); }catch(e){} say('['+tag+'] '+d); }
+
+function main(){
+  bk('BOOT','window internals census');
+
+  // W1: the window tree
+  try{
+    var wt = [];
+    wt.push('top===' + (window.top === window ? 'self' : 'different'));
+    wt.push('self===window: ' + (window.self === window));
+    wt.push('parent===' + (window.parent === window ? 'self' : 'different'));
+    wt.push('frames===' + (window.frames === window ? 'same-ref' : (window.frames ? typeof window.frames : 'absent')));
+    wt.push('opener: ' + (window.opener !== undefined && window.opener !== null ? 'present' : 'null'));
+    wt.push('name: ' + JSON.stringify(window.name).slice(0, 20));
+    wt.push('closed: ' + window.closed);
+    bk('W1', wt.join(' | '));
+  }catch(e){ bk('W1-ERR', String(e).slice(0,60)); }
+
+  // W2: dialogs token + window.open
+  try{
+    var dlg = typeof window.alert === 'function' ?
+             typeof window.confirm === 'function' :
+             typeof window.prompt === 'function';
+    var openFn = typeof window.open === 'function';
+    bk('W2', 'alert/confirm/prompt=' + dlg + ' window.open=' + openFn);
+  }catch(e){ bk('W2-ERR', String(e).slice(0,60)); }
+
+  // W3: visualViewport
+  try{
+    var vv = window.visualViewport;
+    var vvv = vv ? {width: vv.width, height: vv.height, scale: vv.scale} : null;
+    bk('W3', 'visualViewport: ' + (vvv ? JSON.stringify(vvv) : 'absent'));
+  }catch(e){ bk('W3-ERR', String(e).slice(0,60)); }
+
+  // W4: screen
+  try{
+    var s = window.screen;
+    bk('W4', 'screen: ' + s.width + 'x' + s.height + ' colorDepth=' + s.colorDepth +
+       ' availWidth=' + s.availWidth + ' pixelDepth=' + s.pixelDepth +
+       ' orientation=' + (s.orientation ? s.orientation.type : 'absent'));
+  }catch(e){ bk('W4-ERR', String(e).slice(0,60)); }
+
+  // W5: history pushState/replaceState
+  try{
+    var hist = window.history;
+    var stateBefore = hist.state;
+    try{
+      hist.pushState({p875: 'pushed'}, '', '#p875');
+      var stateAfter = hist.state;
+      var lenAfter = hist.length;
+      bk('W5', 'pushState: state-before=' + JSON.stringify(stateBefore).slice(0, 20) +
+         ' after=' + JSON.stringify(stateAfter).slice(0, 30) +
+         ' length=' + lenAfter);
+      // replaceState
+      hist.replaceState({p875: 'replaced'}, '', '#p875b');
+      bk('W5b', 'replaceState: state=' + JSON.stringify(hist.state).slice(0, 30));
+      // roll back
+      hist.go(-1);
+      setTimeout(function(){
+        bk('W5c', 'history.go(-1): state=' + JSON.stringify(hist.state).slice(0, 20) +
+           ' length=' + hist.length);
+        runW6();
+      }, 200);
+    }catch(e){ bk('W5-ERR', String(e).slice(0,60)); }
+  }catch(e){ bk('W5-ERR', String(e).slice(0,60)); }
+
+  function runW6(){
+    try{
+      // W6: window.prompt (the dialog shim's return token)
+      var pr = window.prompt ? typeof window.prompt : 'absent';
+      // W7: window.confirm (the confirm-shim token — no real user)
+      var cf = window.confirm ? typeof window.confirm : 'absent';
+      // W8: window.scroll / scrollTo / scrollBy (the scroll-shim's state)
+      var sc = typeof window.scroll === 'function' &&
+               typeof window.scrollTo === 'function';
+      bk('W6', 'prompt=' + pr + ' confirm=' + cf + ' scroll-API=' + sc);
+      // W7: focus/blur (the focus shim)
+      var foc = typeof window.focus === 'function' && typeof window.blur === 'function';
+      bk('W7', 'focus/blur=' + foc);
+      // W8: window.matchMedia (the media-query shim)
+      var mm = typeof window.matchMedia === 'function';
+      if (mm){
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        var mqState = mq ? {matches: mq.matches} : null;
+        bk('W8', 'matchMedia: ' + (mqState ? 'matches=' + mqState.matches : 'absent'));
+      }
+      bk('DONE','window-internals census complete');
+    }catch(e){ bk('W6-ERR', String(e).slice(0,60)); }
+  }
+}
+main();
+</script>
+</body>
+</html>
