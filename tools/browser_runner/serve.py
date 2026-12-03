@@ -270,10 +270,11 @@ class ProbeHandler(http.server.BaseHTTPRequestHandler):
         # 2026-12-03l: p821b hub - far-read via second tall canvas
         # 2026-12-03m: p822 hub - alias-resize far-read
         # 2026-12-03n: p823 hub - heap farm far-read
+        # 2026-12-03r: p840 hub - live state-stack walk
         if path in ('/', '/index.html'):
             body = (b"<!DOCTYPE html><html><body style=color:#0f0>"
-                    b"p823 heap farm<br>"
-                    b"<iframe src='/p823_heap_farm.html' width='100%' height='900' style='border:1px solid #444'></iframe>"
+                    b"p840 live state walk<br>"
+                    b"<iframe src='/p840_live_state_walk.html' width='100%' height='900' style='border:1px solid #444'></iframe>"
                     b"</body></html>")
             self.send_response(200)
             self.send_header('Content-Type', 'text/html; charset=utf-8')
@@ -282,6 +283,16 @@ class ProbeHandler(http.server.BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(body)
             return
+        if path == '/p840_live_state_walk.html':
+            body = (ROOT / 'p840_live_state_walk.html').read_bytes()
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(body)
+            return
+
         if path == '/p823_heap_farm.html':
             body = (ROOT / 'p823_heap_farm.html').read_bytes()
             self.send_response(200)

