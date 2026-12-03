@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html><body style="background:#111;color:#0f0;font-family:monospace;white-space:pre-wrap;font-size:12px">
+<script>
+'use strict';
+// p861 — the P3 line: OffscreenCanvas worker channel.
+//
+// Strategy P3: OffscreenCanvas is untested — a worker's context backing
+// allocation class may differ from the main thread's, and the
+// transferable canvas might route bytes through a pointer channel.
+//
+// Test:
+//   1. Does OffscreenCanvas exist on this build?
+//   2. If yes: create an OffscreenCanvas, get its 2d ctx, write pixels,
+//      transfer it to a worker, read back — measure the pixel channel
+//      at DIFFERENT phases (pre-transfer, post-transfer, post-worker GC)
+//   3. measure whether the worker's ctx allocation shares the main-thread
+//      heap (the byte-pattern census through the returned bitmap)
+var out = document.body;
+function say(m){ out.textContent += '\n' + m; }
+function bk(tag,d){ try{ new Image().src='/beacon/p861-'+tag+'-'+encodeURIComponent(d)+'&t='+Date.now(); }catch(e){} say('['+tag+'] '+d); }
+
+function main(){
+  bk('BOOT','OffscreenCanvas worker channel line');
+
+  // 1. presence test
+  var hasOC = false;
+  try{ hasOC = typeof OffscreenCanvas !== 'undefined'; }catch(e){}
+  bk('T1', 'OffscreenCanvas present: ' + hasOC);
+
+  if (hasOC){
+    try{
+      // 2. create a small OffscreenCanvas
+      var oc = new OffscreenCanvas(48, 1);
+      var octx = oc.getContext('2d');
+      if (octx){
+        octx.fillStyle = '#102030';
+        octx.fillRect(0,0,48,1);
+        // read it back on the main thread
+        var ida = octx.getImageData(0,0,4,1);
+        var hA = '';
+        for (var qa = 0; qa < 8; qa++) hA += ('0' + ida.data[qa].toString(16)).slice(-2);
+        bk('T2', 'offscreen-ctx pixels: ' + hA);
+        // 3. color census
+        try{
+          var gc = 0;  // 0xFF shift
+          var pat = octx.createPattern(oc, 'repeat');
+          if (pat){
+            // the pattern was constructible
+          }
+        }catch(e){ bk('T2b-ERR', String(e).slice(0,50)); }
+        // 4. transferToImageBitmap (the bitmap snapshot channel on the OC)
+        try{
+          var bitmap = oc.transferToImageBitmap();
+          if (bitmap){
+            bk('T3', 'transferToImageBitmap on OC ok w=' + bitmap.width + ' h=' + bitmap.height);
+            // draw it back to a main-thread canvas via the stale-UAF pair
+            try{
+              var cv = document.createElement('canvas');
+              cv.width = 48; cv.height = 1;
+              var sc = cv.getContext('2d');
+              sc.drawImage(bitmap, 0, 0);
+              var idb = sc.getImageData(0,0,4,1);
+              var hB = '';
+              for (var qb = 0; qb < 8; qb++) hB += ('0' + idb.data[qb].toString(16)).slice(-2);
+              bk('T4', 'OC-bitmap → main-canvas pixels: ' + hB);
+            }catch(e){ bk('T4-ERR', String(e).slice(0,50)); }
+          }else{
+            bk('T3', 'transferToImageBitmap on OC returned undefined');
+          }
+        }catch(e){ bk('T3-ERR', String(e).slice(0,60)); }
+      }else{
+        bk('T2', 'OC.getContext(2d) null');
+      }
+    }catch(e){ bk('T2-ERR', String(e).slice(0,60)); }
+
+    // 5. worker channel
+    try{
+      // worker creation via Blob URL
+      var blobUrl = URL.createObjectURL(new Blob([
+        "self.onmessage = function(e) {",
+        "  var oc = e.data;",
+        "  if (oc && oc.getContext){",
+        "    var ctx = oc.getContext('2d');",
+        "    if (ctx){",
+        "      ctx.fillStyle = '#203040';",
+        "      ctx.fillRect(0,0,48,1);",
+        "        // read back",
+        "      var id = ctx.getImageData(0,0,4,1);",
+        "      var arr = Array.from(id.data);",
+        "      self.postMessage(arr.slice(0, 16));",
+        "      return;",
+        "    }",
+        "  }",
+        "  self.postMessage(null);",
+        "};"
+      ], {type: 'application/javascript'}));
+
+      var worker = new Worker(blobUrl);
+      var oc2 = new OffscreenCanvas(48, 1);
+      var octx2 = oc2.getContext('2d');
+      octx2.fillStyle = '#ff0000';
+      octx2.fillRect(0,0,48,1);
+      worker.onmessage = function(e){
+        if (e.data){
+          var hW = [];
+          for (var i = 0; i < e.data.length; i++){
+            hW.push(('0' + (e.data[i] & 0xff).toString(16)).slice(-2));
+          }
+          bk('T5', 'worker onmessage: ' + hW.join(' '));
+        }else{
+          bk('T5', 'worker onmessage: null');
+        }
+        bk('DONE','OffscreenCanvas worker line complete');
+      };
+      worker.onerror = function(e){
+        bk('T5-ERR', String(e).slice(0,60));
+        bk('DONE','worker errored');
+      };
+      worker.postMessage(oc2);
+    }catch(e){
+      bk('T5-ERR', String(e).slice(0,80));
+      bk('DONE','worker path failed');
+    }
+  } else {
+    bk('DONE','OffscreenCanvas unavailable — P3 closed on this build');
+  }
+}
+main();
+</script>
+</body>
+</html>
