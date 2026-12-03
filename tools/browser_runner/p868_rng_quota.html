@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html><body style="background:#111;color:#0f0;font-family:monospace;white-space:pre-wrap;font-size:12px">
+<script>
+'use strict';
+// p868 — the crypto RNG quota binary search + the seed discriminator at
+// the max-fitting scale.
+//
+// p867 finding: RNG(32768) rejects with QuotaExceededError; RNG(2048) fits.
+// p868 binary searches the quota ceiling:
+//
+//   Q1: try 4096 / 8192 / 16384 — the exact quota
+//   Q2: at the max-fitting size, run the 3-run seed discriminator
+//       (C4 of the p867 plan) — the seed persistent question closes at
+//       any scale we can reach
+//   Q3: the value-entropy census at the max scale
+//   Q4: the raw-byte census at unaligned offsets
+var out = document.body;
+function say(m){ out.textContent += '\n' + m; }
+function bk(tag,d){ try{ new Image().src='/beacon/p868-'+tag+'-'+encodeURIComponent(d)+'&t='+Date.now(); }catch(e){} say('['+tag+'] '+d); }
+
+function rngCensus(buf){
+  var hist = {};
+  var peak = 0, peakVal = null;
+  for (var i = 0; i < buf.length; i++){
+    var v = buf[i];
+    hist[v] = (hist[v] || 0) + 1;
+  }
+  for (var k in hist){
+    if (hist[k] > peak){ peak = hist[k]; peakVal = k; }
+  }
+  var bins = new Array(16).fill(0);
+  for (var k2 in hist){
+    bins[(Number(k2) >> 4) & 0xF] += hist[k2];
+  }
+  return {peak: peak, peakVal: peakVal, bins: bins};
+}
+
+function main(){
+  bk('BOOT','RNG quota binary search');
+
+  // Q1: the quota
+  var SIZES = [4096, 8192, 16384];
+  var maxFit = null;
+  for (var s = 0; s < SIZES.length; s++){
+    var n = SIZES[s];
+    var buf = new Uint8Array(n);
+    try{
+      crypto.getRandomValues(buf);
+      maxFit = n;
+      bk('Q1', 'RNG(' + n + ') fits');
+    }catch(e){
+      bk('Q1', 'RNG(' + n + ') rejects: ' + String(e).slice(0,40));
+      break;
+    }
+  }
+  bk('Q1r', 'max fitting size = ' + maxFit);
+
+  // Q2: 3-run seed discriminator at maxFit
+  if (maxFit){
+    var runs = [];
+    for (var r = 0; r < 3; r++){
+      var buf2 = new Uint8Array(maxFit);
+      crypto.getRandomValues(buf2);
+      var res = rngCensus(buf2);
+      runs.push({peak: res.peak, peakVal: res.peakVal});
+    }
+    var pv = runs.map(function(x){ return x.peakVal; });
+    var persistent = (pv[0] === pv[1] && pv[1] === pv[2]);
+    bk('Q2', '3 runs @' + maxFit + ': peakVals=' + pv.join(',') +
+       ' persistent=' + persistent +
+       (persistent ? ' ★ PERSISTENT SEED BIAS' : ''));
+
+    // Q3: entropy census (last run's census)
+    var lastRes = rngCensus(new Uint8Array(maxFit) && (function(){ crypto.getRandomValues(buf2 = new Uint8Array(maxFit)); return buf2; })());
+    var bmin = Math.min.apply(null, lastRes.bins);
+    var bmax = Math.max.apply(null, lastRes.bins);
+    bk('Q3', 'entropy census: binMin=' + bmin + ' binMax=' + bmax +
+       ' (healthy if binMax < binMin*10)');
+
+    // Q4: raw-byte census at unaligned offsets
+    var buf5 = new Uint8Array(maxFit);
+    crypto.getRandomValues(buf5);
+    var hh = [];
+    for (var off = 0; off < 24; off += 8){
+      var h5 = '';
+      for (var b = 0; b < 8; b++) h5 += ('0' + buf5[off+b].toString(16)).slice(-2);
+      hh.push(h5);
+    }
+    bk('Q4', 'raw-bytes @0/8/16: ' + hh.join(' '));
+  }
+
+  bk('DONE','RNG quota + seed discriminator complete');
+}
+main();
+</script>
+</body>
+</html>
