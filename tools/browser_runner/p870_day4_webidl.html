@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html><body style="background:#111;color:#0f0;font-family:monospace;white-space:pre-wrap;font-size:12px">
+<script>
+'use strict';
+// p870 — Day 4: the fresh-fork WebKit bug hunt on NON-AUDIT surfaces.
+// The bench's remaining untested territory: the WebKit IPC layer's
+// future-facing "some web" shims that the audit didn't list.
+//
+// Targets (day 4 fresh territory):
+//   X1 — the window.history API (the shim's history stack — the
+//        history's own internal state may carry engine pointers)
+//   X2 — window.location internals (the location's own state)
+//   X3 — document.head/c.head internals (the shim's DOM APIs — the
+//        document-tree backing may carry the engine's own pointers)
+//   X4 — the CSS-OM interfaces (CSSStyleSheet, CSSRule — the CSS
+//        backing may carry the engine pointers, untested at bench)
+//   X5 — window.performance internals (the perf's own state; the
+//        timing-caching allocator at the shim level)
+//   X6 — document.body internals (the body's own state)
+//   X7 — the WebIDL binding internals (the shim's WebIDL pressure —
+//        per the p640 FontFace-reclaim law)
+//   X8 — the window.onload internals (the shim's onload behavior —
+//        the onload queue's own backing)
+var out = document.body;
+function say(m){ out.textContent += '\n' + m; }
+function bk(tag,d){ try{ new Image().src='/beacon/p870-'+tag+'-'+encodeURIComponent(d)+'&t='+Date.now(); }catch(e){} say('['+tag+'] '+d); }
+
+function main(){
+  bk('BOOT','Day 4 fresh-fork hunt (window/history/location/document)');
+
+  // X1: window.history
+  try{
+    var h = window.history;
+    var hl = h.length;
+    bk('X1', 'history: length=' + hl + ' state=' +
+       (h.state !== undefined ? JSON.stringify(h.state).slice(0,40) : 'absent'));
+  }catch(e){ bk('X1-ERR', String(e).slice(0,60)); }
+
+  // X2: window.location internals
+  try{
+    var loc = window.location;
+    bk('X2', 'location: origin=' + loc.origin + ' href-len=' + loc.href.length +
+       ' port=' + loc.port + ' ancestorOrigins=' +
+       (loc.ancestorOrigins ? loc.ancestorOrigins.length : 'absent'));
+  }catch(e){ bk('X2-ERR', String(e).slice(0,60)); }
+
+  // X3: document.head + document.documentElement internals
+  try{
+    var dh = document.head;
+    var dde = document.documentElement;
+    bk('X3', 'head: childCount=' + (dh ? dh.childElementCount : 'null') +
+       ' html: children=' + dde.childElementCount +
+       ' attributes=' + dde.attributes.length);
+  }catch(e){ bk('X3-ERR', String(e).slice(0,60)); }
+
+  // X4: CSS-OM census
+  try{
+    var sheets = document.styleSheets;
+    var sheethCount = sheets ? sheets.length : 'absent';
+    var cssRuleC = 0;
+    try{ if (sheets && sheets.length) cssRuleC = sheets[0].cssRules.length; }catch(e){}
+    bk('X4', 'styleSheets=' + sheethCount + ' first-sheet cssRules=' + cssRuleC);
+  }catch(e){ bk('X4-ERR', String(e).slice(0,60)); }
+
+  // X5: performance internals
+  try{
+    var perf = window.performance;
+    var timings = perf.timing !== undefined && perf.timing !== null;
+    var mem = typeof perf.memory !== 'undefined';
+    bk('X5', 'timing=' + timings + ' memory-api=' + mem +
+       ' entries=' + perf.getEntries().length);
+  }catch(e){ bk('X5-ERR', String(e).slice(0,60)); }
+
+  // X6: document.body internals
+  try{
+    var bdy = document.body;
+    bk('X6', 'body: childCount=' + bdy.childElementCount +
+       ' scrollHeight=' + bdy.scrollHeight + ' offsetWidth=' + bdy.offsetWidth);
+  }catch(e){ bk('X6-ERR', String(e).slice(0,60)); }
+
+  // X7: WebIDL pressure census (the p640-era FontFace shape)
+  try{
+    var idl = typeof window.FontFace === 'function' &&
+              typeof window.FontFaceSet === 'function';
+    var infl = typeof window.DataTransfer !== 'undefined';
+    bk('X7', 'FontFace/FontFaceSet=' + idl + ' DataTransfer=' + infl);
+  }catch(e){ bk('X7-ERR', String(e).slice(0,60)); }
+
+  // X8: window.onload internals
+  try{
+    var ol = typeof window.onload === 'function' ? 'function' :
+             (window.onload === null ? 'null' : typeof window.onload);
+    var que = document.readyState;
+    bk('X8', 'onload=' + ol + ' readyState=' + que);
+  }catch(e){ bk('X8-ERR', String(e).slice(0,60)); }
+
+  setTimeout(function(){ bk('DONE','day-4 fresh-fork hunt dispatched'); }, 400);
+}
+main();
+</script>
+</body>
+</html>
