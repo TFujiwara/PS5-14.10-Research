@@ -1,0 +1,21 @@
+=== PROBE p893b: /mnt with-USB (290a law) ===
+
+[p893b] control lanes (290a shape: open first):
+  open /          -> fd=25
+    getdirentries(272) rv=132 nread=0 first=''
+  open /app0      -> fd=25
+    getdirentries(272) rv=232 nread=0 first=''
+  open /dev       -> fd=25
+    getdirentries(272) rv=1376 nread=0 first=''
+
+[p893b] Theory N discriminator (USB expected LIVE):
+  open /mnt         -> fd=-1
+  open /mnt/usb0    -> fd=-1
+  open /mnt/usb0/   -> fd=-1
+
+[p893b] openat(468) lane (AT_FDCWD=-100 -> uint64 wrap):
+  openat AT_FDCWD /mnt     -> fd=-1
+  openat AT_FDCWD /mnt/usb0 -> fd=-1
+  openat root-fd mnt   -> fd=-1
+
+=== p893b COMPLETE ===
