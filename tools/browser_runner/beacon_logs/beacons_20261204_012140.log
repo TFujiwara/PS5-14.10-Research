@@ -1,0 +1,6 @@
+[2026-12-04 01:21:44.029] BEACON 192.168.0.49: p889-S1-WebRTC%20census%20boot&t=1796343703857
+[2026-12-04 01:21:44.039] BEACON 192.168.0.49: p889-S1R-%7B%22RTCPeerConnection%22%3A%22undefined%22%2C%22RTCDataChannel%22%3A%22undefined%22%2C%22MediaStream%22%3A%22undefined%22%2C%22getUserMedia%22%3A%22undefined%22%2C%22webkitRTCPeerConnection%22%3A%22undefined%22%2C%22RTCPeerConnectionIceEvent%22%3A%22undefined%22%2C%22RTCSessionDescription%22%3A%22undefined%22%2C%22RTCIceCandidate%22%3A%22undefined%22%7D&t=1796343703858
+[2026-12-04 01:21:44.048] BEACON 192.168.0.49: p889i-S1-WebRTC%20census%20boot&t=1796343703858
+[2026-12-04 01:21:44.057] BEACON 192.168.0.49: p889-CLOSED-WebRTC%20bindings%20absent%20on%2014.23%20%E2%80%94%20CVE-113901%20unreachable&t=1796343703858
+[2026-12-04 01:21:44.089] BEACON 192.168.0.49: p889i-S1R-%7B%22RTCPeerConnection%22%3A%22undefined%22%2C%22RTCDataChannel%22%3A%22undefined%22%2C%22MediaStream%22%3A%22undefined%22%2C%22getUserMedia%22%3A%22undefined%22%2C%22webkitRTCPeerConnection%22%3A%22undefined%22%2C%22RTCPeerConnectionIceEvent%22%3A%22undefined%22%2C%22RTCSessionDescription%22%3A%22undefined%22%2C%22RTCIceCandidate%22%3A%22undefined%22%7D&t=1796343703858
+[2026-12-04 01:21:44.096] BEACON 192.168.0.49: p889i-CLOSED-WebRTC%20bindings%20absent%20on%2014.23%20%E2%80%94%20CVE-113901%20unreachable&t=1796343703858

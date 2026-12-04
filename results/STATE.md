@@ -9,9 +9,9 @@ were measured; they are measurements, not truths.
 - console: unknown  (run: state.py check --ip <addr>)
 - kernel_base: unknown  (re-measure with .local/1331a.lua after every boot)
 - kernel_base_measured: -
-- last_probe: P888B
+- last_probe: P889
 - active_question: -
-- next_action: The last WSA-2026-0007 candidate with a public recipe is closed. Remaining advisory leads are recipe-less (Bugzilla restricted): fingerprint-census by credit-line cluster (Euntae Jang graphics cluster 112626/112651/112655) requires writing challenge fixtures from scratch for unknown bugs — low prior, high cost. Inline bench is once again fully exhausted at zero kernel pointers; remaining external fronts: scene release ETA Jan-1, withheld 2.36MB kernel zone, 13.60 fixed ranges. Day 5 ledger: 50 rows across the campaign, 20 pushes
+- next_action: Second API-stripped subsystem confirmed (WebCodecs p886, WebRTC p889) — the 14.23 fork keeps only a minimal media-free browser profile. Advisory candidates remaining are recipe-less. Next discriminator: URL.createObjectURL + MediaSource/MSE (media pipeline adjacent, also never censused) as the last never-tested subsystem with a CVE in the WSA-0007 family; if stripped too, the fork's reachable JS surface is fully enumerated and inline work ends at device-grade completeness
 - open_risks: -
 - notes: -
 <!-- STATE:END -->
