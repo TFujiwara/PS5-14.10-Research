@@ -1,0 +1,3 @@
+[2026-12-04 01:12:55.069] BEACON 192.168.0.49: p886-BOOT-BroadcastChannel%2FWebCodecs%20IPC%20race%20(CVE-2026-113897)&t=1796343174930
+[2026-12-04 01:12:55.088] BEACON 192.168.0.49: p886-S1-%7B%22BroadcastChannel%22%3A%22function%22%2C%22Worker%22%3A%22function%22%2C%22VideoEncoder%22%3A%22undefined%22%2C%22VideoDecoder%22%3A%22undefined%22%2C%22VideoFrame%22%3A%22undefined%22%2C%22EncodedVideoChunk%22%3A%22undefined%22%2C%22EncodedAudioChunk%22%3A%22undefined%22%2C%22AudioDecoder%22%3A%22undefined%22%7D&t=1796343174931
+[2026-12-04 01:12:55.108] BEACON 192.168.0.49: p886-CLOSED-no%20WebCodecs%20chunk%20types%20on%2014.23%20%E2%80%94%20CVE-113897%20unreachable%20(serializer%20vector%20absent)&t=1796343174931
