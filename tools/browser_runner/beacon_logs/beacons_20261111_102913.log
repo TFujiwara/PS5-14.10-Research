@@ -1,0 +1,9 @@
+[2026-11-11 10:29:21.726] BEACON 192.168.0.39: V931-BOOT: v1 map mode: 160 carriers, styles rotating [italic/oblique/normal]
+[2026-11-11 10:29:21.781] BEACON 192.168.0.39: V931-READY: st=unloaded
+[2026-11-11 10:29:21.826] BEACON 192.168.0.39: V931-BASELINE: pre-free: 0(italic)=italic, 1(oblique)=oblique, 2(normal)=normal, 3(italic)=italic, 4(oblique)=oblique, 5(normal)=normal, 6(italic)=italic, 7(oblique)=oblique, 8(normal)=normal, 9(italic)=italic, 10(oblique)=oblique, 11(normal)=normal
+[2026-11-11 10:29:21.878] BEACON 192.168.0.39: V931-SPRAYED: n=160
+[2026-11-11 10:29:21.941] BEACON 192.168.0.39: V931-AFTERLOAD: ok
+[2026-11-11 10:29:21.993] BEACON 192.168.0.39: V931-MAP: 0:italic->normal* | 1:oblique->normal* | 2:normal(ok) | 3:italic->normal* | 4:oblique->normal* | 5:normal(ok) | 6:italic->normal* | 7:oblique->normal* | 8:normal(ok) | 9:italic->normal* | 10:oblique->normal* | 11:normal(ok) | 12:italic->normal* | 13:oblique->normal* | 14:normal(ok) | 15:italic->normal* | 16:oblique->normal* | 17:normal(ok) | 18:italic->normal* | 19:oblique->normal* | 20:normal(ok) | 21:italic->normal* | 22:oblique->normal* | 23:normal(ok) | 24:italic->normal* | 25:oblique->normal* | 26:normal(ok) | 27:italic->normal* | 28:oblique->normal* | 29:normal(ok) | 30:italic->normal* | 31:oblique->normal* | 32:normal(ok) | 33:italic->normal* | 34:oblique->normal* | 35:normal(ok) | 36
+[2026-11-11 10:29:22.044] BEACON 192.168.0.39: V931-SUMMARY: total=160 degraded=107 intact-undegraded=53 same-read-diff-pre=0
+[2026-11-11 10:29:22.092] BEACON 192.168.0.39: V931-GROUPS: italic: 54/54 degraded, 0 intact | oblique: 53/53 degraded, 0 intact | normal: 0/53 degraded, 53 intact
+[2026-11-11 10:29:22.146] BEACON 192.168.0.39: V931-WIN: idx=0|status=error

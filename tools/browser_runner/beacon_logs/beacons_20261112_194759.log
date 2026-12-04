@@ -1,0 +1,4 @@
+[2026-11-12 19:48:02.798] BEACON 192.168.0.39: V934-SCAN1: baseline=6 {"SST":6,"SST Light":6,"SST Medium":6,"SST Roman":6,"SST-Bold":6,"Arial":6,"Helvetica":6,"Times New Roman":6,"Courier New":6,"Georgia":6,"Verdana":6,"Meiryo":6,"MS Gothic":6,"Yu Gothic":6,"Malgun Gothic":6,"Hiragino Sans":6,"SimSun":6,"Segoe UI":6,"Roboto":6,"Droid Sans":6,"Open Sans":6,"Noto Sans":6,"Sony Sketch":6,"SF Pro Text":6,"DIN Alternate":6,"Futura":6}
+[2026-11-12 19:48:02.827] BEACON 192.168.0.39: V934-SCAN1g: generics={"serif":6,"sans-serif":6,"monospace":6}
+[2026-11-12 19:48:02.857] BEACON 192.168.0.39: V934-MATCHED: n=0 []
+[2026-11-12 19:48:02.888] BEACON 192.168.0.39: V934-DONE: sweep complete fired=false tag=null matched=0

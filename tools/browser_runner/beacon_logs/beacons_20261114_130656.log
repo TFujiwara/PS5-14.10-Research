@@ -1,0 +1,30 @@
+[2026-11-14 13:07:46.190] BEACON 192.168.0.39: V947-ENV: FontFace=function
+[2026-11-14 13:07:46.232] BEACON 192.168.0.39: V947-PRE: w00_valid_control.woff2
+[2026-11-14 13:07:46.343] BEACON 192.168.0.39: V947-w00_valid_control.woff2: status=loaded metrics a=7 WWW=33 decl=
+[2026-11-14 13:07:46.384] BEACON 192.168.0.39: V947-PRE: w01_length_lie.woff2
+[2026-11-14 13:07:46.480] BEACON 192.168.0.39: V947-w01_length_lie.woff2: status=error
+[2026-11-14 13:07:46.520] BEACON 192.168.0.39: V947-PRE: w02_numtables_ffff.woff2
+[2026-11-14 13:07:46.616] BEACON 192.168.0.39: V947-w02_numtables_ffff.woff2: status=error
+[2026-11-14 13:07:46.661] BEACON 192.168.0.39: V947-PRE: w03_compsize_small.woff2
+[2026-11-14 13:07:47.084] BEACON 192.168.0.39: V947-w03_compsize_small.woff2: status=error
+[2026-11-14 13:07:47.128] BEACON 192.168.0.39: V947-PRE: w04_sfntsize_lie.woff2
+[2026-11-14 13:07:47.228] BEACON 192.168.0.39: V947-w04_sfntsize_lie.woff2: status=loaded metrics a=7 WWW=33 decl=
+[2026-11-14 13:07:47.264] BEACON 192.168.0.39: V947-PRE: w05_meta_oob.woff2
+[2026-11-14 13:07:47.361] BEACON 192.168.0.39: V947-w05_meta_oob.woff2: status=error
+[2026-11-14 13:07:47.403] BEACON 192.168.0.39: V947-PRE: w05b_priv_oob.woff2
+[2026-11-14 13:07:47.512] BEACON 192.168.0.39: V947-w05b_priv_oob.woff2: status=error
+[2026-11-14 13:07:47.556] BEACON 192.168.0.39: V947-PRE: w05c_privlen.woff2
+[2026-11-14 13:07:47.664] BEACON 192.168.0.39: V947-w05c_privlen.woff2: status=error
+[2026-11-14 13:07:47.708] BEACON 192.168.0.39: V947-PRE: w06_first_flags_x40.woff2
+[2026-11-14 13:07:47.802] BEACON 192.168.0.39: V947-w06_first_flags_x40.woff2: status=error
+[2026-11-14 13:07:47.843] BEACON 192.168.0.39: V947-PRE: w07_first_origlen_inflate.woff2
+[2026-11-14 13:07:47.944] BEACON 192.168.0.39: V947-w07_first_origlen_inflate.woff2: status=error
+[2026-11-14 13:07:47.983] BEACON 192.168.0.39: V947-PRE: w08_stream_trunc_half.woff2
+[2026-11-14 13:07:48.082] BEACON 192.168.0.39: V947-w08_stream_trunc_half.woff2: status=error
+[2026-11-14 13:07:48.122] BEACON 192.168.0.39: V947-PRE: w09_stream_flips.woff2
+[2026-11-14 13:07:48.235] BEACON 192.168.0.39: V947-w09_stream_flips.woff2: status=error
+[2026-11-14 13:07:48.281] BEACON 192.168.0.39: V947-PRE: w10_dir_trunc.woff2
+[2026-11-14 13:07:48.384] BEACON 192.168.0.39: V947-w10_dir_trunc.woff2: status=error
+[2026-11-14 13:07:48.422] BEACON 192.168.0.39: V947-PRE: w11_content_corrupt.woff2
+[2026-11-14 13:07:48.516] BEACON 192.168.0.39: V947-w11_content_corrupt.woff2: status=loaded metrics a=7 WWW=33 decl=
+[2026-11-14 13:07:48.556] BEACON 192.168.0.39: V947-DONE: battery complete

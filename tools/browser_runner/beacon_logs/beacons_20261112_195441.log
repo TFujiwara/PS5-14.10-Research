@@ -1,0 +1,33 @@
+[2026-11-12 19:54:44.301] BEACON 192.168.0.39: V935-ENV: DOMException=function FontFace=function TextMetrics=function
+[2026-11-12 19:54:44.334] BEACON 192.168.0.39: V935-W: a@10sans=6 a@30sans=17 WWW@30serif=87 WWW@30mono=87 WWW@30sans=87 iiiii@30mono=40 iiiii@30serif=40
+[2026-11-12 19:54:44.362] BEACON 192.168.0.39: V935-B-A: face added fam=NPB src=local(ZZNoSuchFontV935) status=unloaded
+[2026-11-12 19:54:44.391] BEACON 192.168.0.39: V935-B-D: measureText returned (w=6) getterFired=0 status=unloaded
+[2026-11-12 19:54:44.425] BEACON 192.168.0.39: V935-B-J: variant done
+[2026-11-12 19:54:44.452] BEACON 192.168.0.39: V935-C-A: face added fam=NPC src=local(ZZNoSuchFontV935) status=unloaded
+[2026-11-12 19:54:44.485] BEACON 192.168.0.39: V935-C-D: measureText returned (w=6) getterFired=0 status=unloaded
+[2026-11-12 19:54:44.512] BEACON 192.168.0.39: V935-C-J: variant done
+[2026-11-12 19:54:44.538] BEACON 192.168.0.39: V935-D0-A: face added fam=NPD0 src=local('SST') status=unloaded
+[2026-11-12 19:54:44.579] BEACON 192.168.0.39: V935-D0-D: measureText returned (w=6) getterFired=0 status=loaded
+[2026-11-12 19:54:44.607] BEACON 192.168.0.39: V935-D0-J: variant done
+[2026-11-12 19:54:44.635] BEACON 192.168.0.39: V935-D1-A: face added fam=NPD1 src=local('Arial') status=unloaded
+[2026-11-12 19:54:44.670] BEACON 192.168.0.39: V935-D1-D: measureText returned (w=6) getterFired=0 status=loaded
+[2026-11-12 19:54:44.705] BEACON 192.168.0.39: V935-D1-J: variant done
+[2026-11-12 19:54:44.734] BEACON 192.168.0.39: V935-D2-A: face added fam=NPD2 src=local('Helvetica') status=unloaded
+[2026-11-12 19:54:44.765] BEACON 192.168.0.39: V935-D2-D: measureText returned (w=6) getterFired=0 status=loaded
+[2026-11-12 19:54:44.794] BEACON 192.168.0.39: V935-D2-J: variant done
+[2026-11-12 19:54:44.822] BEACON 192.168.0.39: V935-D3-A: face added fam=NPD3 src=local('Times New Roman') status=unloaded
+[2026-11-12 19:54:44.849] BEACON 192.168.0.39: V935-D3-D: measureText returned (w=6) getterFired=0 status=loaded
+[2026-11-12 19:54:44.877] BEACON 192.168.0.39: V935-D3-J: variant done
+[2026-11-12 19:54:44.902] BEACON 192.168.0.39: V935-D4-A: face added fam=NPD4 src=local('Meiryo') status=unloaded
+[2026-11-12 19:54:44.929] BEACON 192.168.0.39: V935-D4-D: measureText returned (w=6) getterFired=0 status=unloaded
+[2026-11-12 19:54:44.956] BEACON 192.168.0.39: V935-D4-J: variant done
+[2026-11-12 19:54:44.988] BEACON 192.168.0.39: V935-D5-A: face added fam=NPD5 src=local('Yu Gothic') status=unloaded
+[2026-11-12 19:54:45.018] BEACON 192.168.0.39: V935-D5-D: measureText returned (w=6) getterFired=0 status=unloaded
+[2026-11-12 19:54:45.043] BEACON 192.168.0.39: V935-D5-J: variant done
+[2026-11-12 19:54:45.069] BEACON 192.168.0.39: V935-D6-A: face added fam=NPD6 src=local('Sony Sketch') status=unloaded
+[2026-11-12 19:54:45.096] BEACON 192.168.0.39: V935-D6-D: measureText returned (w=6) getterFired=0 status=unloaded
+[2026-11-12 19:54:45.121] BEACON 192.168.0.39: V935-D6-J: variant done
+[2026-11-12 19:54:45.149] BEACON 192.168.0.39: V935-D7-A: face added fam=NPD7 src=local('Futura') status=unloaded
+[2026-11-12 19:54:45.177] BEACON 192.168.0.39: V935-D7-D: measureText returned (w=6) getterFired=0 status=unloaded
+[2026-11-12 19:54:45.207] BEACON 192.168.0.39: V935-D7-J: variant done
+[2026-11-12 19:54:45.234] BEACON 192.168.0.39: V935-DONE: sweep complete B=false C=false D=false

@@ -1,0 +1,5 @@
+[2026-11-14 12:47:54.567] BEACON 192.168.0.39: V946-g00_valid_woff1.woff: status=loaded metrics a=7 WWW=33
+[2026-11-14 12:47:54.699] BEACON 192.168.0.39: V946-g01_valid_woff2.woff2: status=loaded metrics a=7 WWW=33
+[2026-11-14 12:47:54.796] BEACON 192.168.0.39: V946-j00_jp2_magic.bin: ERROR 0x0
+[2026-11-14 12:47:54.890] BEACON 192.168.0.39: V946-j01_jpx_codestream.bin: ERROR 0x0
+[2026-11-14 12:47:54.933] BEACON 192.168.0.39: V946-DONE: discriminators complete

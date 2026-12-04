@@ -1,0 +1,19 @@
+[2026-11-12 19:42:15.353] BEACON 192.168.0.39: V933-A-A: face created MyTestFam
+[2026-11-12 19:42:15.382] BEACON 192.168.0.39: V933-A-B: ctx ok
+[2026-11-12 19:42:15.409] BEACON 192.168.0.39: V933-A-C: font set
+[2026-11-12 19:42:15.437] BEACON 192.168.0.39: V933-A-D: getter installed
+[2026-11-12 19:42:15.468] BEACON 192.168.0.39: V933-A-E: measureText returned (w=6) getterFired=0
+[2026-11-12 19:42:15.505] BEACON 192.168.0.39: V933-A-J: variant done, getter removed
+[2026-11-12 19:42:15.532] BEACON 192.168.0.39: V933-B-A: face created MyTestFam2
+[2026-11-12 19:42:15.558] BEACON 192.168.0.39: V933-B-B: ctx ok
+[2026-11-12 19:42:15.585] BEACON 192.168.0.39: V933-B-C: font set
+[2026-11-12 19:42:15.617] BEACON 192.168.0.39: V933-B-D: getter installed
+[2026-11-12 19:42:15.662] BEACON 192.168.0.39: V933-B-E: measureText returned (w=6) getterFired=0
+[2026-11-12 19:42:15.696] BEACON 192.168.0.39: V933-B-J: variant done, getter removed
+[2026-11-12 19:42:15.723] BEACON 192.168.0.39: V933-C-A: face created MyTestFam3
+[2026-11-12 19:42:15.750] BEACON 192.168.0.39: V933-C-B: ctx ok
+[2026-11-12 19:42:15.777] BEACON 192.168.0.39: V933-C-C: font set
+[2026-11-12 19:42:15.808] BEACON 192.168.0.39: V933-C-D: getter installed
+[2026-11-12 19:42:15.841] BEACON 192.168.0.39: V933-C-E: measureText returned (w=6) getterFired=0
+[2026-11-12 19:42:15.869] BEACON 192.168.0.39: V933-C-J: variant done, getter removed
+[2026-11-12 19:42:15.898] BEACON 192.168.0.39: V933-DONE: all variants returned without crash

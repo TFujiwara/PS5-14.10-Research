@@ -1,0 +1,10 @@
+[2026-11-12 21:30:21.071] BEACON 192.168.0.39: V937-S1-FONTSET: status right after ctx.font = loaded
+[2026-11-12 21:30:21.115] BEACON 192.168.0.39: V937-S1-MT: measureText done w=6 status=loaded
+[2026-11-12 21:30:21.169] BEACON 192.168.0.39: V937-S2-F: GETTER FIRED (S2)
+[2026-11-12 21:30:21.209] BEACON 192.168.0.39: V937-S2-G: getter done
+[2026-11-12 21:30:21.253] BEACON 192.168.0.39: V937-S2-FONTSET: status after ctx.font = loaded
+[2026-11-12 21:30:21.295] BEACON 192.168.0.39: V937-S2-MT: measureText done w=6 status=loaded
+[2026-11-12 21:30:21.336] BEACON 192.168.0.39: V937-S3-PRE: primary status f1=loaded fallback face status=unloaded
+[2026-11-12 21:30:21.386] BEACON 192.168.0.39: V937-S3-CJK: CJK measureText w=18 f3.status=unloaded
+[2026-11-12 21:30:21.436] BEACON 192.168.0.39: V937-S3-EMOJI: emoji measureText w=20 f3.status=unloaded
+[2026-11-12 21:30:21.474] BEACON 192.168.0.39: V937-DONE: script end

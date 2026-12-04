@@ -1,0 +1,9 @@
+[2026-11-14 13:16:47.128] BEACON 192.168.0.39: V948-PRE: x12_hmtx_maxadv.woff2
+[2026-11-14 13:16:47.220] BEACON 192.168.0.39: V948-x12_hmtx_maxadv.woff2: status=error
+[2026-11-14 13:16:47.264] BEACON 192.168.0.39: V948-PRE: x13_hmtx_zerowidth.woff2
+[2026-11-14 13:16:47.376] BEACON 192.168.0.39: V948-x13_hmtx_zerowidth.woff2: status=error
+[2026-11-14 13:16:47.426] BEACON 192.168.0.39: V948-PRE: x14_glyf_header_ff.woff2
+[2026-11-14 13:16:47.533] BEACON 192.168.0.39: V948-x14_glyf_header_ff.woff2: status=error
+[2026-11-14 13:16:47.574] BEACON 192.168.0.39: V948-PRE: x15_hmtx_and_glyf.woff2
+[2026-11-14 13:16:47.684] BEACON 192.168.0.39: V948-x15_hmtx_and_glyf.woff2: status=error
+[2026-11-14 13:16:47.728] BEACON 192.168.0.39: V948-DONE: discriminators complete

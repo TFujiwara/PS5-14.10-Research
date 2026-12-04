@@ -1,0 +1,34 @@
+[2026-11-12 22:51:43.105] BEACON 192.168.0.39: V940-ENV: fetch=function location=/document/es/ps5/
+[2026-11-12 22:51:43.137] BEACON 192.168.0.39: V940-PRE: r00_control
+[2026-11-12 22:51:43.210] BEACON 192.168.0.39: V940-POST: r00_control status=200 bodylen=160
+[2026-11-12 22:51:43.243] BEACON 192.168.0.39: V940-PRE: r01_bad_version
+[2026-11-12 22:51:43.318] BEACON 192.168.0.39: V940-POST: r01_bad_version fetch-throw:TypeError: Load failed
+[2026-11-12 22:51:43.360] BEACON 192.168.0.39: V940-PRE: r02_header_flood
+[2026-11-12 22:51:43.479] BEACON 192.168.0.39: V940-POST: r02_header_flood status=200 bodylen=160
+[2026-11-12 22:51:43.515] BEACON 192.168.0.39: V940-PRE: r03_header_smuggle
+[2026-11-12 22:51:43.572] BEACON 192.168.0.39: V940-POST: r03_header_smuggle status=200 bodylen=0
+[2026-11-12 22:51:43.599] BEACON 192.168.0.39: V940-PRE: r04_cl_lie_big
+[2026-11-12 22:51:43.677] BEACON 192.168.0.39: V940-POST: r04_cl_lie_big status=200 bodylen=text-throw:TypeError: Load failed
+[2026-11-12 22:51:43.710] BEACON 192.168.0.39: V940-PRE: r05_cl_overflow
+[2026-11-12 22:51:43.783] BEACON 192.168.0.39: V940-POST: r05_cl_overflow status=200 bodylen=text-throw:TypeError: Load failed
+[2026-11-12 22:51:43.812] BEACON 192.168.0.39: V940-PRE: r06_cl_duplicate
+[2026-11-12 22:51:43.871] BEACON 192.168.0.39: V940-POST: r06_cl_duplicate status=200 bodylen=5
+[2026-11-12 22:51:43.899] BEACON 192.168.0.39: V940-PRE: r07_chunked_malformed
+[2026-11-12 22:51:43.963] BEACON 192.168.0.39: V940-POST: r07_chunked_malformed fetch-throw:TypeError: Load failed
+[2026-11-12 22:51:44.008] BEACON 192.168.0.39: V940-PRE: r08_chunked_size_overflow
+[2026-11-12 22:51:44.071] BEACON 192.168.0.39: V940-POST: r08_chunked_size_overflow fetch-throw:TypeError: Load failed
+[2026-11-12 22:51:44.105] BEACON 192.168.0.39: V940-PRE: r09_no_headers
+[2026-11-12 22:51:44.176] BEACON 192.168.0.39: V940-POST: r09_no_headers status=200 bodylen=160
+[2026-11-12 22:51:44.207] BEACON 192.168.0.39: V940-PRE: r10_huge_reason
+[2026-11-12 22:51:44.279] BEACON 192.168.0.39: V940-POST: r10_huge_reason status=200 bodylen=4
+[2026-11-12 22:51:44.314] BEACON 192.168.0.39: V940-PRE: r11_cl_lie_small
+[2026-11-12 22:51:44.389] BEACON 192.168.0.39: V940-POST: r11_cl_lie_small status=200 bodylen=10
+[2026-11-12 22:51:44.432] BEACON 192.168.0.39: V940-PRE: r12_nul_header
+[2026-11-12 22:51:44.515] BEACON 192.168.0.39: V940-POST: r12_nul_header fetch-throw:TypeError: Load failed
+[2026-11-12 22:51:44.552] BEACON 192.168.0.39: V940-PRE: r13_obs_fold
+[2026-11-12 22:51:44.629] BEACON 192.168.0.39: V940-POST: r13_obs_fold status=200 bodylen=4
+[2026-11-12 22:51:44.661] BEACON 192.168.0.39: V940-PRE: r14_status_nonnum
+[2026-11-12 22:51:44.717] BEACON 192.168.0.39: V940-POST: r14_status_nonnum fetch-throw:TypeError: Load failed
+[2026-11-12 22:51:44.755] BEACON 192.168.0.39: V940-PRE: r15_huge_header
+[2026-11-12 22:51:44.826] BEACON 192.168.0.39: V940-POST: r15_huge_header status=200 bodylen=4
+[2026-11-12 22:51:44.860] BEACON 192.168.0.39: V940-DONE: battery complete

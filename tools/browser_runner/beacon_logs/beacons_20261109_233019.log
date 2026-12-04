@@ -1,0 +1,57 @@
+[2026-11-09 23:30:25.169] BEACON 192.168.0.39: V926-BOOT: candidate=Event (2/15)
+[2026-11-09 23:30:25.209] BEACON 192.168.0.39: V926-READY: st=unloaded
+[2026-11-09 23:30:25.241] BEACON 192.168.0.39: V926-SPRAYED: candidate=Event|made=200
+[2026-11-09 23:30:27.676] BEACON 192.168.0.39: V926-KILLER: candidate=Event — the context died in the continuation with this candidate sprayed (landing row: walk consumed its fields)
+[2026-11-09 23:30:27.707] BEACON 192.168.0.39: V926-BOOT: candidate=CustomEvent (3/15)
+[2026-11-09 23:30:27.740] BEACON 192.168.0.39: V926-READY: st=unloaded
+[2026-11-09 23:30:27.772] BEACON 192.168.0.39: V926-SPRAYED: candidate=CustomEvent|made=200
+[2026-11-09 23:30:30.104] BEACON 192.168.0.39: V926-KILLER: candidate=CustomEvent — the context died in the continuation with this candidate sprayed (landing row: walk consumed its fields)
+[2026-11-09 23:30:30.134] BEACON 192.168.0.39: V926-BOOT: candidate=DOMRect (4/15)
+[2026-11-09 23:30:30.169] BEACON 192.168.0.39: V926-READY: st=unloaded
+[2026-11-09 23:30:30.206] BEACON 192.168.0.39: V926-SPRAYED: candidate=DOMRect|made=200
+[2026-11-09 23:30:32.213] BEACON 192.168.0.39: V926-KILLER: candidate=DOMRect — the context died in the continuation with this candidate sprayed (landing row: walk consumed its fields)
+[2026-11-09 23:30:32.242] BEACON 192.168.0.39: V926-BOOT: candidate=TextDecoder (5/15)
+[2026-11-09 23:30:32.271] BEACON 192.168.0.39: V926-READY: st=unloaded
+[2026-11-09 23:30:32.300] BEACON 192.168.0.39: V926-SPRAYED: candidate=TextDecoder|made=200
+[2026-11-09 23:30:34.444] BEACON 192.168.0.39: V926-KILLER: candidate=TextDecoder — the context died in the continuation with this candidate sprayed (landing row: walk consumed its fields)
+[2026-11-09 23:30:34.470] BEACON 192.168.0.39: V926-BOOT: candidate=AbortController (6/15)
+[2026-11-09 23:30:34.501] BEACON 192.168.0.39: V926-READY: st=unloaded
+[2026-11-09 23:30:34.528] BEACON 192.168.0.39: V926-SPRAYED: candidate=AbortController|made=200
+[2026-11-09 23:30:36.864] BEACON 192.168.0.39: V926-KILLER: candidate=AbortController — the context died in the continuation with this candidate sprayed (landing row: walk consumed its fields)
+[2026-11-09 23:30:36.898] BEACON 192.168.0.39: V926-BOOT: candidate=MessageChannel (7/15)
+[2026-11-09 23:30:36.929] BEACON 192.168.0.39: V926-READY: st=unloaded
+[2026-11-09 23:30:36.957] BEACON 192.168.0.39: V926-SPRAYED: candidate=MessageChannel|made=200
+[2026-11-09 23:30:39.183] BEACON 192.168.0.39: V926-KILLER: candidate=MessageChannel — the context died in the continuation with this candidate sprayed (landing row: walk consumed its fields)
+[2026-11-09 23:30:39.213] BEACON 192.168.0.39: V926-BOOT: candidate=Range (8/15)
+[2026-11-09 23:30:39.243] BEACON 192.168.0.39: V926-READY: st=unloaded
+[2026-11-09 23:30:39.277] BEACON 192.168.0.39: V926-SPRAYED: candidate=Range|made=200
+[2026-11-09 23:30:41.519] BEACON 192.168.0.39: V926-KILLER: candidate=Range — the context died in the continuation with this candidate sprayed (landing row: walk consumed its fields)
+[2026-11-09 23:30:41.545] BEACON 192.168.0.39: V926-BOOT: candidate=NodeIterator (9/15)
+[2026-11-09 23:30:41.570] BEACON 192.168.0.39: V926-READY: st=unloaded
+[2026-11-09 23:30:41.600] BEACON 192.168.0.39: V926-SPRAYED: candidate=NodeIterator|made=200
+[2026-11-09 23:30:43.452] BEACON 192.168.0.39: V926-KILLER: candidate=NodeIterator — the context died in the continuation with this candidate sprayed (landing row: walk consumed its fields)
+[2026-11-09 23:30:43.481] BEACON 192.168.0.39: V926-BOOT: candidate=Headers (10/15)
+[2026-11-09 23:30:43.511] BEACON 192.168.0.39: V926-READY: st=unloaded
+[2026-11-09 23:30:43.549] BEACON 192.168.0.39: V926-SPRAYED: candidate=Headers|made=200
+[2026-11-09 23:30:45.356] BEACON 192.168.0.39: V926-KILLER: candidate=Headers — the context died in the continuation with this candidate sprayed (landing row: walk consumed its fields)
+[2026-11-09 23:30:45.382] BEACON 192.168.0.39: V926-BOOT: candidate=URLSearchParams (11/15)
+[2026-11-09 23:30:45.409] BEACON 192.168.0.39: V926-READY: st=unloaded
+[2026-11-09 23:30:45.445] BEACON 192.168.0.39: V926-SPRAYED: candidate=URLSearchParams|made=200
+[2026-11-09 23:30:47.288] BEACON 192.168.0.39: V926-KILLER: candidate=URLSearchParams — the context died in the continuation with this candidate sprayed (landing row: walk consumed its fields)
+[2026-11-09 23:30:47.319] BEACON 192.168.0.39: V926-BOOT: candidate=DOMParser (12/15)
+[2026-11-09 23:30:47.349] BEACON 192.168.0.39: V926-READY: st=unloaded
+[2026-11-09 23:30:47.382] BEACON 192.168.0.39: V926-SPRAYED: candidate=DOMParser|made=200
+[2026-11-09 23:30:49.115] BEACON 192.168.0.39: V926-KILLER: candidate=DOMParser — the context died in the continuation with this candidate sprayed (landing row: walk consumed its fields)
+[2026-11-09 23:30:49.149] BEACON 192.168.0.39: V926-BOOT: candidate=VTTCue (13/15)
+[2026-11-09 23:30:49.187] BEACON 192.168.0.39: V926-READY: st=unloaded
+[2026-11-09 23:30:49.226] BEACON 192.168.0.39: V926-SPRAYED: candidate=VTTCue|made=200
+[2026-11-09 23:30:51.029] BEACON 192.168.0.39: V926-KILLER: candidate=VTTCue — the context died in the continuation with this candidate sprayed (landing row: walk consumed its fields)
+[2026-11-09 23:30:51.060] BEACON 192.168.0.39: V926-BOOT: candidate=FormData (14/15)
+[2026-11-09 23:30:51.094] BEACON 192.168.0.39: V926-READY: st=unloaded
+[2026-11-09 23:30:51.129] BEACON 192.168.0.39: V926-SPRAYED: candidate=FormData|made=200
+[2026-11-09 23:30:52.948] BEACON 192.168.0.39: V926-KILLER: candidate=FormData — the context died in the continuation with this candidate sprayed (landing row: walk consumed its fields)
+[2026-11-09 23:30:52.974] BEACON 192.168.0.39: V926-BOOT: candidate=Blob (15/15)
+[2026-11-09 23:30:53.003] BEACON 192.168.0.39: V926-READY: st=unloaded
+[2026-11-09 23:30:53.032] BEACON 192.168.0.39: V926-SPRAYED: candidate=Blob|made=200
+[2026-11-09 23:30:54.700] BEACON 192.168.0.39: V926-KILLER: candidate=Blob — the context died in the continuation with this candidate sprayed (landing row: walk consumed its fields)
+[2026-11-09 23:30:54.729] BEACON 192.168.0.39: V926-EXHAUSTED: catalog complete — KILLER = landed-with-garbage-fields; LOADED/WALK-SURVIVED = landed-with-walkable-fields (phase-2 corruption targets); DECODE-ERR-shaped no-land rows noted per candidate

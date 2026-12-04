@@ -1,0 +1,5 @@
+[2026-12-03 11:00:52.236] BEACON 192.168.0.49: P817-BOOT: p817v1 start
+[2026-12-03 11:00:52.487] BEACON 192.168.0.49: P817-S1-OK: aliasIdx=9
+[2026-12-03 11:00:52.501] BEACON 192.168.0.49: P817-DONE: p817 v1 complete
+[2026-12-03 11:00:52.507] BEACON 192.168.0.49: P817-S3: alias-px=bb00bbffbb00bbff  stale-px=bb00bbffbb00bbff  (same=new-pos-shared, different=per-canvas)
+[2026-12-03 11:00:52.525] BEACON 192.168.0.49: P817-S4: drawImage: stale-px-after=bb00bbffbb00bbff

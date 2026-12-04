@@ -1,0 +1,10 @@
+[2026-11-12 22:22:40.579] BEACON 192.168.0.39: V938-ADDED: n=27 all status=unloaded expected
+[2026-11-12 22:22:40.617] BEACON 192.168.0.39: V938-PRIMARY: status=loaded (eager, expected loaded)
+[2026-11-12 22:22:40.652] BEACON 192.168.0.39: V938-CJK: w=27 fired=0 flipped=none-flipped
+[2026-11-12 22:22:40.688] BEACON 192.168.0.39: V938-EMOJI: w=20 fired=0 flipped=none-flipped
+[2026-11-12 22:22:40.754] BEACON 192.168.0.39: V938-ARABIC: w=17 fired=0 flipped=none-flipped
+[2026-11-12 22:22:40.800] BEACON 192.168.0.39: V938-SWEEP-DONE: fired=0 flipped=none-flipped
+[2026-11-12 22:22:40.842] BEACON 192.168.0.39: V938-R-F: reentrancy getter fired during font-set; calling ctx.measureText reentrantly
+[2026-11-12 22:22:40.879] BEACON 192.168.0.39: V938-R-MT: reentrant measureText returned w=5
+[2026-11-12 22:22:40.913] BEACON 192.168.0.39: V938-R: font-set done rFired=1 status=loaded
+[2026-11-12 22:22:40.949] BEACON 192.168.0.39: V938-DONE: script end

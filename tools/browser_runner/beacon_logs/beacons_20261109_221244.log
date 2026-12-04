@@ -1,0 +1,4 @@
+[2026-11-09 22:12:48.040] BEACON 192.168.0.39: V925-BOOT: v1
+[2026-11-09 22:12:48.068] BEACON 192.168.0.39: V925-WASM: typeof=undefined
+[2026-11-09 22:12:48.097] BEACON 192.168.0.39: V925-VERDICT: INTERPRETER-ONLY: Wasm undefined => JIT OFF per config (OptionsPlayStation.cmake:205-208); no tier above LLInt; p680/p704/p695/p696 are dead letters; CVE-2023-42916 retires as leak candidate (DFG never executes)
+[2026-11-09 22:12:48.129] BEACON 192.168.0.39: V925-ERA: interpreter-only holds across 14.10/14.20/14.22 (three firmwares)

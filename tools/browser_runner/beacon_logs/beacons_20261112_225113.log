@@ -1,0 +1,43 @@
+[2026-11-12 22:51:15.335] BEACON 192.168.0.39: V939-ENV: FontFace=function fonts=object
+[2026-11-12 22:51:15.366] BEACON 192.168.0.39: V939-PRE: f00_valid.ttf
+[2026-11-12 22:51:15.456] BEACON 192.168.0.39: V939-f00_valid.ttf: loaded
+[2026-11-12 22:51:15.489] BEACON 192.168.0.39: V939-f00_valid.ttf-W: measureText a=7 WWW=33
+[2026-11-12 22:51:15.520] BEACON 192.168.0.39: V939-PRE: f01_badmagic.ttf
+[2026-11-12 22:51:15.594] BEACON 192.168.0.39: V939-f01_badmagic.ttf: loaded
+[2026-11-12 22:51:15.626] BEACON 192.168.0.39: V939-f01_badmagic.ttf-W: measureText a=7 WWW=33
+[2026-11-12 22:51:15.659] BEACON 192.168.0.39: V939-PRE: f02_numtables_ffff.ttf
+[2026-11-12 22:51:15.732] BEACON 192.168.0.39: V939-f02_numtables_ffff.ttf: loaded
+[2026-11-12 22:51:16.098] BEACON 192.168.0.39: V939-f02_numtables_ffff.ttf-W: measureText a=7 WWW=33
+[2026-11-12 22:51:16.133] BEACON 192.168.0.39: V939-PRE: f03_trunc_half.ttf
+[2026-11-12 22:51:16.211] BEACON 192.168.0.39: V939-f03_trunc_half.ttf: loaded
+[2026-11-12 22:51:16.240] BEACON 192.168.0.39: V939-f03_trunc_half.ttf-W: measureText a=7 WWW=33
+[2026-11-12 22:51:16.270] BEACON 192.168.0.39: V939-PRE: f04_trunc_hdr.ttf
+[2026-11-12 22:51:16.334] BEACON 192.168.0.39: V939-f04_trunc_hdr.ttf: error
+[2026-11-12 22:51:16.365] BEACON 192.168.0.39: V939-PRE: f05_otto.ttf
+[2026-11-12 22:51:16.445] BEACON 192.168.0.39: V939-f05_otto.ttf: error
+[2026-11-12 22:51:16.479] BEACON 192.168.0.39: V939-PRE: f06_head_len_lie.ttf
+[2026-11-12 22:51:16.550] BEACON 192.168.0.39: V939-f06_head_len_lie.ttf: error
+[2026-11-12 22:51:16.586] BEACON 192.168.0.39: V939-PRE: f07_cmap_len_lie.ttf
+[2026-11-12 22:51:16.666] BEACON 192.168.0.39: V939-f07_cmap_len_lie.ttf: loaded
+[2026-11-12 22:51:16.699] BEACON 192.168.0.39: V939-f07_cmap_len_lie.ttf-W: measureText a=7 WWW=33
+[2026-11-12 22:51:16.727] BEACON 192.168.0.39: V939-PRE: f08_trailing_garbage.ttf
+[2026-11-12 22:51:16.804] BEACON 192.168.0.39: V939-f08_trailing_garbage.ttf: loaded
+[2026-11-12 22:51:16.832] BEACON 192.168.0.39: V939-f08_trailing_garbage.ttf-W: measureText a=7 WWW=33
+[2026-11-12 22:51:16.863] BEACON 192.168.0.39: V939-PRE: f09_table_oob.ttf
+[2026-11-12 22:51:16.934] BEACON 192.168.0.39: V939-f09_table_oob.ttf: loaded
+[2026-11-12 22:51:16.963] BEACON 192.168.0.39: V939-f09_table_oob.ttf-W: measureText a=7 WWW=33
+[2026-11-12 22:51:16.989] BEACON 192.168.0.39: V939-PRE: f10_zero_checksums.ttf
+[2026-11-12 22:51:17.062] BEACON 192.168.0.39: V939-f10_zero_checksums.ttf: loaded
+[2026-11-12 22:51:17.096] BEACON 192.168.0.39: V939-f10_zero_checksums.ttf-W: measureText a=7 WWW=33
+[2026-11-12 22:51:17.124] BEACON 192.168.0.39: V939-PRE: f11_zero_tables.ttf
+[2026-11-12 22:51:17.211] BEACON 192.168.0.39: V939-f11_zero_tables.ttf: error
+[2026-11-12 22:51:17.238] BEACON 192.168.0.39: V939-PRE: f12_woff_valid.woff
+[2026-11-12 22:51:17.320] BEACON 192.168.0.39: V939-f12_woff_valid.woff: error
+[2026-11-12 22:51:17.350] BEACON 192.168.0.39: V939-PRE: f13_woff_badnum.woff
+[2026-11-12 22:51:17.432] BEACON 192.168.0.39: V939-f13_woff_badnum.woff: error
+[2026-11-12 22:51:17.465] BEACON 192.168.0.39: V939-PRE: f14_woff_oob_offset.woff
+[2026-11-12 22:51:17.537] BEACON 192.168.0.39: V939-f14_woff_oob_offset.woff: error
+[2026-11-12 22:51:17.564] BEACON 192.168.0.39: V939-PRE: f15_ttf_as_woff2.woff2
+[2026-11-12 22:51:17.632] BEACON 192.168.0.39: V939-f15_ttf_as_woff2.woff2: loaded
+[2026-11-12 22:51:17.664] BEACON 192.168.0.39: V939-f15_ttf_as_woff2.woff2-W: measureText a=7 WWW=33
+[2026-11-12 22:51:17.694] BEACON 192.168.0.39: V939-DONE: battery complete

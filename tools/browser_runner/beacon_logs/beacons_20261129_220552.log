@@ -1,0 +1,7 @@
+[2026-11-29 22:15:08.680] BEACON 192.168.0.49: V936-ENV: beginLayer=undefined endLayer=undefined loadingdone-hook-able=true
+[2026-11-29 22:15:08.774] BEACON 192.168.0.49: V936-B: measureText OK w=6 inWindowFlag=0 faceStatus=loaded
+[2026-11-29 22:15:08.857] BEACON 192.168.0.49: V936-A: measureText OK w=6 faceStatus=loaded
+[2026-11-29 22:15:08.933] BEACON 192.168.0.49: V936-C-A: ctx ready, beginLayer=undefined
+[2026-11-29 22:15:09.017] BEACON 192.168.0.49: V936-C-SKIP: beginLayer absent - CanvasLayersEnabled off on this port; lane closed at the API gate
+[2026-11-29 22:15:09.080] BEACON 192.168.0.49: V936-DONE: script end; A-FULFILL beacon arrives after this (microtask drain)
+[2026-11-29 22:15:09.131] BEACON 192.168.0.49: V936-A-FULFILL: typeof=object isFace=true ctor=FontFace

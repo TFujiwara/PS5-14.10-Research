@@ -1,0 +1,8 @@
+[2026-12-03 10:58:05.835] BEACON 192.168.0.49: P816-BOOT: p816v1 start
+[2026-12-03 10:58:06.132] BEACON 192.168.0.49: P816-S1-OK: aliasIdx=9
+[2026-12-03 10:58:06.139] BEACON 192.168.0.49: P816-S2: transform-cross a=1 b=2 f=6
+[2026-12-03 10:58:06.146] BEACON 192.168.0.49: P816-S3: dash-one-element-back n=2 bits=0x0000000000000000
+[2026-12-03 10:58:06.150] BEACON 192.168.0.49: P816-S4: transform-after-dash a=1 b=2 f=6
+[2026-12-03 10:58:06.158] BEACON 192.168.0.49: P816-S5: dash-64-back n=64 bitexact=true
+[2026-12-03 10:58:06.164] BEACON 192.168.0.49: P816-S6: split-brain alias n=6 stale n=6 alias-first=0x4027000000000000 stale-first=0x4027000000000000
+[2026-12-03 10:58:06.170] BEACON 192.168.0.49: P816-DONE: p816 v1 complete — pointer forge candidates measured

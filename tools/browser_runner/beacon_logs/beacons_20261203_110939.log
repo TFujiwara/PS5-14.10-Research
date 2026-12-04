@@ -1,0 +1,8 @@
+[2026-12-03 11:09:45.551] BEACON 192.168.0.49: P819-BOOT: p819v1 start
+[2026-12-03 11:09:45.853] BEACON 192.168.0.49: P819-S1-OK: aliasIdx=9(48x1 default)
+[2026-12-03 11:09:45.860] BEACON 192.168.0.49: P819-S2: alias resized to 48x4; backing state unknown
+[2026-12-03 11:09:45.866] BEACON 192.168.0.49: P819-S3: alias-row0 (stale-painted)=1a1b1cff1a1b1cff
+[2026-12-03 11:09:45.873] BEACON 192.168.0.49: P819-S4: alias-row1 (stale-OOB-painted)=3e5f70ff3e5f70ff (3e5f70ff-pattern => OOB write CROSSED to shared backing by row)
+[2026-12-03 11:09:45.878] BEACON 192.168.0.49: P819-S4: OOB putImageData(y=1) on stale survived
+[2026-12-03 11:09:45.886] BEACON 192.168.0.49: P819-S5: stale-row0 (alias-painted)=77aabbff77aabbff (77aabbff => cross-ok)
+[2026-12-03 11:09:45.904] BEACON 192.168.0.49: P819-DONE: p819 v1 complete

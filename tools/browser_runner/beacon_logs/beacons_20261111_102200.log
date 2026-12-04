@@ -1,0 +1,11 @@
+[2026-11-11 10:23:15.819] BEACON 192.168.0.39: V930-BOOT: v1 repaired census arm
+[2026-11-11 10:23:15.897] BEACON 192.168.0.39: V930-CTLL: trigger-free italic faces: 0:italic, 1:italic, 2:italic
+[2026-11-11 10:23:15.943] BEACON 192.168.0.39: V930-CTLL-VERDICT: style channel carries member values on this build
+[2026-11-11 10:23:15.990] BEACON 192.168.0.39: V930-READY: st=unloaded
+[2026-11-11 10:23:16.050] BEACON 192.168.0.39: V930-SPRAYED: n=160 (all {style:italic}, families cA*/cB*)
+[2026-11-11 10:23:16.118] BEACON 192.168.0.39: V930-AFTERLOAD: ok
+[2026-11-11 10:23:16.164] BEACON 192.168.0.39: V930-WIN: idx=0|status=VALUE:error (value, not just idx — lifecycle race separator)
+[2026-11-11 10:23:16.232] BEACON 192.168.0.39: V930-CENSUS: winner(hex)=6e6f726d616c|winStr="normal"
+[2026-11-11 10:23:16.838] BEACON 192.168.0.39: V930-CENSUS-T: twin(hex)=6e6f726d616c|twinStr="normal"
+[2026-11-11 10:23:16.907] BEACON 192.168.0.39: V930-CENSUS-C: ctl(hex)=6974616c6963|ctlStr="italic"
+[2026-11-11 10:23:16.950] BEACON 192.168.0.39: V930-BRANCH: (b) winner "normal" + ctl-leg "italic" — DEGRADED BACKING: literal fallback fired (FontFace.cpp:261) — impl-scale scrub witness, ZERO addresses needed

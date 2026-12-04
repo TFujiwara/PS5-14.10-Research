@@ -1,0 +1,7 @@
+[2026-11-18 20:06:18.502] BEACON 192.168.0.39: V949-O1: UA=Mozilla/5.0 (PlayStation; PlayStation 5/14.23) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15
+[2026-11-18 20:06:18.559] BEACON 192.168.0.39: V949-O2: Wasm=undefined SharedArrayBuffer=undefined OffscreenCanvas=undefined TextDecoderStream=function TransformStream=function
+[2026-11-18 20:06:18.604] BEACON 192.168.0.39: V949-O3: beginLayer=undefined endLayer=undefined getContext2d=ok
+[2026-11-18 20:06:18.838] BEACON 192.168.0.39: V949-O6: eager: status right after ctx.font = loaded (law HOLDS)
+[2026-11-18 20:06:18.884] BEACON 192.168.0.39: V949-O7: after font-set: loadingdone fired in-window = 0 faceStatus=loaded (0 = async, 14.22 law)
+[2026-11-18 20:06:18.934] BEACON 192.168.0.39: V949-DONE: battery complete; O5 lands after this (async load)
+[2026-11-18 20:06:19.010] BEACON 192.168.0.39: V949-O5: woff2 status=loaded (loaded = brotli gate ON, v947/v948 lane alive)
