@@ -315,10 +315,11 @@ class ProbeHandler(http.server.BaseHTTPRequestHandler):
         # 2026-12-04Z: p892 hub - MSE/SourceBuffer binding-lifetime stress
         # 2026-12-04aa: p917 hub - CVE-2026-112697 CSSStyleSheet fan-out UAF
         # 2026-12-04ab: p918 hub - CVE-2026-112640 FontCascadeFonts non-worker trigger
+        # 2026-12-04ac: p919 hub - Kernelkatio 46341 canvas overflow (hardened)
         if path in ('/', '/index.html'):
             body = (b"<!DOCTYPE html><html><body style=color:#0f0>"
-                    b"p918 112640 fonts<br>"
-                    b"<iframe src='/p918_112640_fonts.html' width='100%' height='900' style='border:1px solid #444'></iframe>"
+                    b"p919 kernelkatio canvas of<br>"
+                    b"<iframe src='/p919_kernelkatio_canvas.html' width='100%' height='900' style='border:1px solid #444'></iframe>"
                     b"</body></html>")
             self.send_response(200)
             self.send_header('Content-Type', 'text/html; charset=utf-8')
@@ -327,6 +328,16 @@ class ProbeHandler(http.server.BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(body)
             return
+        if path == '/p919_kernelkatio_canvas.html':
+            body = (ROOT / 'p919_kernelkatio_canvas.html').read_bytes()
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(body)
+            return
+
         if path == '/p918_112640_fonts.html':
             body = (ROOT / 'p918_112640_fonts.html').read_bytes()
             self.send_response(200)
