@@ -9,9 +9,9 @@ were measured; they are measurements, not truths.
 - console: unknown  (run: state.py check --ip <addr>)
 - kernel_base: 0xFFFFFFFF90A00000..0xFFFFFFFF98BFFFFF (130 MB image, 2MB aligned, decode tool) + stub 0xFFFFFFFF80000000; slide +0x10A00000; measured 2026-12-04 08:38 boot (1199a/1199b/1199c, 1552 child probes, 512+528+512 all spawned)
 - kernel_base_measured: -
-- last_probe: COVERAGE
+- last_probe: P895
 - active_question: -
-- next_action: Coverage math corrected (84.6MB true gap, 130MB 14.23 image). 9026 alive, kernel base banked (90A00000-98BFFFFF this boot, slide +0x10A00000). Vehicle still live for further runs: (a) 1199-style sweep with sub-2MB resolution inside the 130MB image to char driver-loaded sub-ranges (presence-only, cheap), or (b) rerun SYSCALLS audit key syscalls with the freshly-mastered 14.23 kernel base in proxy for the impossible 14.23 ELF. Neither inline path can yield kernel-rw without material; open to operator direction
+- next_action: Image is DENSE (no holes at 512KB, no side oracle). Kernel base banked for this boot; all inline fronts closed. Nothing more inline-derivable for kernel-rw; queued remains material acquisition ONLY (14.23 kernel dump min 130MB, or scene release)
 - open_risks: -
 - notes: -
 <!-- STATE:END -->
