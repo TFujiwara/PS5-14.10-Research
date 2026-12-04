@@ -1,0 +1,13 @@
+=== PROBE p903: gadget-anchored access on fresh mmap ===
+
+pid=320
+eboot (live 14.23): 0x0000000079F4C000
+[1] mmap 0x4000 prot=3 flags=0x1002
+  hi=3 lo=282329088 pb=282329088
+  alive: true
+
+[2] LANE A: ROP-gadget read via fcall_with_rax — read [pb] via g_mov_rax_mem
+  fcall getpid sanity = 320 (expected=320)
+  alive: true
+
+[3] LANE B: probe read via MOVER — read [pb] by loading pb into rax then g_mov_rax_mem
