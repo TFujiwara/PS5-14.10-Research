@@ -308,10 +308,11 @@ class ProbeHandler(http.server.BaseHTTPRequestHandler):
         # 2026-12-04S: p886 hub - BroadcastChannel/WebCodecs IPC race (CVE-2026-113897)
         # 2026-12-04T: p887 hub - measureText FontProxy UAF (CVE-2026-112637)
         # 2026-12-04U: p888 hub - staged measureText UAF (hardened beacons)
+        # 2026-12-04V: p888b hub - async-font measureText UAF discriminator
         if path in ('/', '/index.html'):
             body = (b"<!DOCTYPE html><html><body style=color:#0f0>"
-                    b"p888 staged measuretext<br>"
-                    b"<iframe src='/p888_staged.html' width='100%' height='900' style='border:1px solid #444'></iframe>"
+                    b"p888b asyncfont measuretext<br>"
+                    b"<iframe src='/p888b_asyncfont.html' width='100%' height='900' style='border:1px solid #444'></iframe>"
                     b"</body></html>")
             self.send_response(200)
             self.send_header('Content-Type', 'text/html; charset=utf-8')
@@ -320,6 +321,16 @@ class ProbeHandler(http.server.BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(body)
             return
+        if path == '/p888b_asyncfont.html':
+            body = (ROOT / 'p888b_asyncfont.html').read_bytes()
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(body)
+            return
+
         if path == '/p888_staged.html':
             body = (ROOT / 'p888_staged.html').read_bytes()
             self.send_response(200)
