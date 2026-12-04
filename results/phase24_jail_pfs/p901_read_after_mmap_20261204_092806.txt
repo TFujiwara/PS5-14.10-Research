@@ -1,0 +1,9 @@
+=== PROBE p901: READ-after-mmap discriminator (14.23) ===
+
+pid=313
+[1] mmap 0x4000/prot=3/flags=0x1002 (the canonical p99 shape)
+  hi=3 lo=279019520
+  pb=279019520
+  alive post-mmap: true
+
+[2] READ 32 dwords from the fresh region (NO WRITES)
