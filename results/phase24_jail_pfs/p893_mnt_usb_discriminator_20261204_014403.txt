@@ -1,0 +1,24 @@
+=== PROBE p893: /mnt with-USB discriminator ===
+
+[p893] control: stat / works?
+  stat /        -> 0xffffffffffffffffffffffff
+  stat /app0    -> 0xffffffffffffffffffffffff
+
+[p893] Theory N discriminators (USB is expected MOUNTED this run):
+  stat /mnt         -> 0xffffffffffffffffffffffff
+  stat /mnt/usb0    -> 0xffffffffffffffffffffffff
+  stat /mnt/usb0/.  -> 0xffffffffffffffffffffffff
+
+[p893] open + readdir:
+  open /mnt -> fd=-1
+  open /mnt/usb0 -> fd=-1
+
+[p893] depth-2 reach (a named file if the listing gave us one):
+  stat /mnt/usb0/PS5 -> 0xffffffffffffffffffffffff
+  stat /mnt/usb0/media -> 0xffffffffffffffffffffffff
+  stat /mnt/usb0/p893.txt -> 0xffffffffffffffffffffffff
+
+[p893] sys 674 mount-path cross-check (region names):
+  674 rv=0xffffffffffffffffffffffff
+
+=== p893 COMPLETE ===
