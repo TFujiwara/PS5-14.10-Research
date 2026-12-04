@@ -1,0 +1,14 @@
+=== PROBE p904: 1199m canonical shape replay on 14.23 ===
+
+pid=327
+[1] 1199m canonical: ctr_buf = mmap(0, 0x800000, 3, 0x1002, -1, 0)
+  hi=3 lo=288800768
+  ctr_base=288800768 (1199m shape)
+  alive: true
+[2] sysarch(129, SET_FSBASE) on a fake TCB (1199m shape line-by-line)
+  fs_ptr points to self-referencing TCB = 13172164704
+  alive: true
+[3] fcall getpid sanity (must be 327)
+  getpid=327
+  alive: true
+[4] touch ctr_base (main thread, no thr_new) — 1-word write via memory wd
