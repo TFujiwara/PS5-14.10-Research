@@ -9,9 +9,9 @@ were measured; they are measurements, not truths.
 - console: unknown  (run: state.py check --ip <addr>)
 - kernel_base: unknown  (re-measure with .local/1331a.lua after every boot)
 - kernel_base_measured: -
-- last_probe: P888
+- last_probe: P888B
 - active_question: -
-- next_action: p888b — the async-font discriminator: rerun the staged P4/P5 with a genuine async font (blob URL woff2 like p887, or url() data font) so the promise continuation lands INSIDE measureText — that is the exact upstream precondition missing from p888 (local(Helvetica) resolved synchronously). If P5R w=NaN/absurd or P6R metrics change across runs, the freed-FontProxy read is live and reclaim engineering starts from the Vector<State> realloc size (sizeof(State) x capacity, p599 layout work applies)
+- next_action: The last WSA-2026-0007 candidate with a public recipe is closed. Remaining advisory leads are recipe-less (Bugzilla restricted): fingerprint-census by credit-line cluster (Euntae Jang graphics cluster 112626/112651/112655) requires writing challenge fixtures from scratch for unknown bugs — low prior, high cost. Inline bench is once again fully exhausted at zero kernel pointers; remaining external fronts: scene release ETA Jan-1, withheld 2.36MB kernel zone, 13.60 fixed ranges. Day 5 ledger: 50 rows across the campaign, 20 pushes
 - open_risks: -
 - notes: -
 <!-- STATE:END -->
