@@ -9,9 +9,9 @@ were measured; they are measurements, not truths.
 - console: unknown  (run: state.py check --ip <addr>)
 - kernel_base: 0xFFFFFFFF90A00000..0xFFFFFFFF98BFFFFF (130 MB image, 2MB aligned, decode tool) + stub 0xFFFFFFFF80000000; slide +0x10A00000; measured 2026-12-04 08:38 boot (1199a/1199b/1199c, 1552 child probes, 512+528+512 all spawned)
 - kernel_base_measured: -
-- last_probe: P909
+- last_probe: P910
 - active_question: -
-- next_action: p910: the 14.23 kernel says the mmap region is IN THE VM (delta +5) yet 547/674 refuse -1 AND any direct access kills; the kernel-vm_map query lane is hardened. p910's job: find ANY sys shape whose out-buffer can echo the region's backing, e.g. sys 663 evf-marshal wait DID resolve sys 593's module base cleanly in p902 and module base is reachable to mem-lib (p898 read without dying); if the fresh mmap region is IN a different container with sys 601's authid family, the loader is placed in a different UAC lane and the region's owner is a different pid — check sys 593/597 pid-tiebreaking:
+- next_action: p911: switch lane to syscalls only ALL the way through (no memory-alloc operations, but also compare sys 477 with an EXPLICIT flag 0x1050 (which is the mmap PROT_READ|MAP_FIXED for the old 14.10 loader); if 477 still returns a pb AND memory-library-free sys 624 delta (p909 banked +5) that we verified counts the same, sys 477's own count already banked a +5 operation, and the kernel has the region in its VM map. The difference: the region's very address NEVER comes back into sys 547/674; in the 14.23 reality, some shape change in the 477 mmap is what keeps it unidentifiable, and that is the reverse of the p897-p905 reverse; only 1 path remains precision: the sys 477 CONVERSION — run sys 477 with the 14.10 canonical NOMMAP flag (prot=3, flags=0x1002, size 0x4000) TWICE IN A ROW and force delta = 10 exactly (5+5), then compare with a 0x12-flags shape: if +5 with 0x12 too (p906 said 477 0x12 returns all-1 so it's an unreachable shape), the biggest remaining test is a sys 477 with flags = 0x1000 (which was p906's shape 4 and succeeded)
 - open_risks: -
 - notes: -
 - observation: the p897 crash is itself a finding: nothing in the loader-audited surface prior to this has killed the loader from a plain gadget-chain mmap alone
