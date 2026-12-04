@@ -1,8 +1,20 @@
-# == STATE: current block (rewritten in place, ~12 lines max) ==
+# Research state
 
-console: PS5 retail 14.23 (192.168.0.49:9026, save-vehicle Hamidashi tile; relaunch needed per session | loader tile)
-kernel_base unknown on 14.23 (14.10 fault-oracle not yet re-validated on 14.23 device)
-last_probe: N24b (double-free race measured dead both directions: each id deletable once, second deleter ESRCH)
-next_action: dive 666/evf bodies (static); await external kernel-rw (scene ETA Jan-1); STATE-era transition 14.22->14.23 complete here
-open_risks: 14.23 engine worker of AIO unsampled (CC-hole in 14.22 dump); blackhole flag must be ON for research sessions
-notes: lapse port closed at race stage (ao_rem_ids hardened from 14.22 on, K1422F/K1422I); evf/ENLARGE alive (N18); sysent 690 dumped; idr law carries (K1422H corrects N11); CFI ror-3 whitelist on destroy path; dump withholds 2.36MB boot/SBL zone (K1422G)
+Rewrite this block with `python tools/state.py set key=value`. It is the
+only memory that survives a context compaction, so keep it current and
+short. Volatile values (kernel base, console liveness) carry the time they
+were measured; they are measurements, not truths.
+
+<!-- STATE:BEGIN -->
+- console: unknown  (run: state.py check --ip <addr>)
+- kernel_base: unknown  (re-measure with .local/1331a.lua after every boot)
+- kernel_base_measured: -
+- last_probe: P884
+- active_question: -
+- next_action: Day 5 fully closed: 42 probes banked across day3-5 (p838-p884), the ENTIRE web-facing surface of the 14.23 User's Guide shell is device-grade mapped with zero JS-visible kernel pointer, zero corruption, zero fake-vtable deref, zero native stack addresses. Error().stack is the final JS-observable channel and it is sanitized. Front-A inline bench is EXHAUSTED — kernel-rw requires external material: the withheld 2.36MB kernel zone, the scene release (ETA Jan-1), or a 14.23 kernel dump. State doc: docs/STATE_A_B_PIVOT_20261203.md
+- open_risks: -
+- notes: -
+<!-- STATE:END -->
+
+Session start: this block, then the last ten rows of `results/INDEX.md`,
+then only the document section the active question names.

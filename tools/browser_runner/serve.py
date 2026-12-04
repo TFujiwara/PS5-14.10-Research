@@ -274,10 +274,40 @@ class ProbeHandler(http.server.BaseHTTPRequestHandler):
         # 2026-12-03s: p841 hub - state stack forge
         # 2026-12-03t: p850 hub - DataListButton UAF (CVE-2026-64783 probe)
         # 2026-12-03u: p851 hub - metadata overflow retest (14.23)
+        # 2026-12-03v: p852 hub - OOB detect
+        # 2026-12-03w: p853 hub - controls
+        # 2026-12-03x: p854 hub - entry-894 OOB census
+        # 2026-12-03y: p855 hub - fresh WebKit fork bug hunt
+        # 2026-12-03z: p856 hub - bitmap split discriminator
+        # 2026-12-03A: p857 hub - snapshot forge sweep
+        # 2026-12-03B: p858 hub - last two surfaces
+        # 2026-12-03C: p859 hub - P0+P4 line (768B layout + self-address)
+        # 2026-12-03D: p860 hub - P1+P3 APNG shapes census
+        # 2026-12-03E: p861 hub - OffscreenCanvas worker line
+        # 2026-12-03F: p862 hub - non-audit WebKit surfaces
+        # 2026-12-03G: p863 hub - TransformStream race (fresh-fork)
+        # 2026-12-03H: p864 hub - WebKit IPC census
+        # 2026-12-03I: p865 hub - S3/S8 IPC round-trip
+        # 2026-12-03J: p866 hub - media/audio/crypto/WebSocket leftovers
+        # 2026-12-03K: p867 hub - RNG big-scale consistency
+        # 2026-12-03L: p868 hub - RNG quota + seed
+        # 2026-12-04A: p870 hub - day 4 WebIDL/history census
+        # 2026-12-04B: p871 hub - CSS-OM window
+        # 2026-12-04C: p872 hub - last pure-DOM territories
+        # 2026-12-04D: p873 hub - navigator API + postMessage IPC
+        # 2026-12-04E: p874 hub - event-face + DOM attributes
+        # 2026-12-04F: p875 hub - window internals
+        # 2026-12-04G: p876 hub - storage quota / postMessage IPC
+        # 2026-12-04H: p877 hub - Mutation/Intl/crypto/locks
+        # 2026-12-04M: p880 hub - cross-primitive hunt
+        # 2026-12-04N: p881 hub - Canvas2D forged internals
+        # 2026-12-04N: p881 hub - Canvas2D forged internals
+        # 2026-12-04O: p882 hub - WebGL presence + toDataURL scan
+        # 2026-12-04P: p884 hub - Error().stack deep-ret from Canvas
         if path in ('/', '/index.html'):
             body = (b"<!DOCTYPE html><html><body style=color:#0f0>"
-                    b"p851 metadata overflow retest<br>"
-                    b"<iframe src='/p851_metadata_overflow.html' width='100%' height='900' style='border:1px solid #444'></iframe>"
+                    b"p884 error stack<br>"
+                    b"<iframe src='/p884_error_stack.html' width='100%' height='900' style='border:1px solid #444'></iframe>"
                     b"</body></html>")
             self.send_response(200)
             self.send_header('Content-Type', 'text/html; charset=utf-8')
@@ -286,6 +316,306 @@ class ProbeHandler(http.server.BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(body)
             return
+        if path == '/p884_error_stack.html':
+            body = (ROOT / 'p884_error_stack.html').read_bytes()
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(body)
+            return
+
+        if path == '/p882_webgl_todataurl.html':
+            body = (ROOT / 'p882_webgl_todataurl.html').read_bytes()
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(body)
+            return
+
+        if path == '/p881_canvas_forge.html':
+            body = (ROOT / 'p881_canvas_forge.html').read_bytes()
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(body)
+            return
+
+        if path == '/p881_canvas_forge.lua':
+            body = (ROOT / 'p881_canvas_forge.lua').read_bytes()
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(body)
+            return
+
+        if path == '/p880_cross_primitive.html':
+            body = (ROOT / 'p880_cross_primitive.html').read_bytes()
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(body)
+            return
+
+        if path == '/p877_intl_crypto.html':
+            body = (ROOT / 'p877_intl_crypto.html').read_bytes()
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(body)
+            return
+
+        if path == '/p876_quota_pm.html':
+            body = (ROOT / 'p876_quota_pm.html').read_bytes()
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(body)
+            return
+
+        if path == '/p875_window_internals.html':
+            body = (ROOT / 'p875_window_internals.html').read_bytes()
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(body)
+            return
+
+        if path == '/p874_event_face.html':
+            body = (ROOT / 'p874_event_face.html').read_bytes()
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(body)
+            return
+
+        if path == '/p873_nav_postmessage.html':
+            body = (ROOT / 'p873_nav_postmessage.html').read_bytes()
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(body)
+            return
+
+        if path == '/p872_last_dom.html':
+            body = (ROOT / 'p872_last_dom.html').read_bytes()
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(body)
+            return
+
+        if path == '/p871_cssom.html':
+            body = (ROOT / 'p871_cssom.html').read_bytes()
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(body)
+            return
+
+        if path == '/p870_day4_webidl.html':
+            body = (ROOT / 'p870_day4_webidl.html').read_bytes()
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(body)
+            return
+
+        if path == '/p868_rng_quota.html':
+            body = (ROOT / 'p868_rng_quota.html').read_bytes()
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(body)
+            return
+
+        if path == '/p867_rng_big.html':
+            body = (ROOT / 'p867_rng_big.html').read_bytes()
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(body)
+            return
+
+        if path == '/p866_media_leftovers.html':
+            body = (ROOT / 'p866_media_leftovers.html').read_bytes()
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(body)
+            return
+
+        if path == '/p865_s3s8_roundtrip.html':
+            body = (ROOT / 'p865_s3s8_roundtrip.html').read_bytes()
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(body)
+            return
+
+        if path == '/p864_ipc_line.html':
+            body = (ROOT / 'p864_ipc_line.html').read_bytes()
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(body)
+            return
+
+        if path == '/p863_ts_race.html':
+            body = (ROOT / 'p863_ts_race.html').read_bytes()
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(body)
+            return
+
+        if path == '/p862_non_audit.html':
+            body = (ROOT / 'p862_non_audit.html').read_bytes()
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(body)
+            return
+
+        if path == '/p861_offscreen_canvas.html':
+            body = (ROOT / 'p861_offscreen_canvas.html').read_bytes()
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(body)
+            return
+
+        if path == '/p860_apng_shapes.html':
+            body = (ROOT / 'p860_apng_shapes.html').read_bytes()
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(body)
+            return
+
+        if path == '/p859_p0p4_line.html':
+            body = (ROOT / 'p859_p0p4_line.html').read_bytes()
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(body)
+            return
+
+        if path == '/p858_last_two.html':
+            body = (ROOT / 'p858_last_two.html').read_bytes()
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(body)
+            return
+
+        if path == '/p857_snapshot_forge.html':
+            body = (ROOT / 'p857_snapshot_forge.html').read_bytes()
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(body)
+            return
+
+        if path == '/p856_bitmap_split.html':
+            body = (ROOT / 'p856_bitmap_split.html').read_bytes()
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(body)
+            return
+
+        if path == '/p855_fresh_fork.html':
+            body = (ROOT / 'p855_fresh_fork.html').read_bytes()
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(body)
+            return
+
+        if path == '/p854_oob_census.html':
+            body = (ROOT / 'p854_oob_census.html').read_bytes()
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(body)
+            return
+
+        if path == '/p853_controls.html':
+            body = (ROOT / 'p853_controls.html').read_bytes()
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(body)
+            return
+
+        if path == '/p852_oob_detect.html':
+            body = (ROOT / 'p852_oob_detect.html').read_bytes()
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(body)
+            return
+
         if path == '/p851_metadata_overflow.html':
             body = (ROOT / 'p851_metadata_overflow.html').read_bytes()
             self.send_response(200)
