@@ -9,9 +9,9 @@ were measured; they are measurements, not truths.
 - console: unknown  (run: state.py check --ip <addr>)
 - kernel_base: unknown  (re-measure with .local/1331a.lua after every boot)
 - kernel_base_measured: -
-- last_probe: P892
+- last_probe: P894
 - active_question: -
-- next_action: The inline bench is at COMPLETENESS: every reachable subsystem stressed (MSE closes the list), every public-recipe CVE closed negative, zero kernel pointers across ~56 rows. Remaining fronts all external: scene release ETA Jan-1, withheld 2.36MB kernel zone (needs kernel dump), 13.60 fixed ranges. Bench day closes — the p613 law stands: no JS-visible corruption exists anywhere on this build. Until scene material or a fresh 14.23 dump arrives, inline work is terminal
+- next_action: p894 CLOSED the last SYSCALLS review lead (record disclosure gate-off dynamically verified). Next queued: p893 /mnt USB discriminator — is the USB inserted? If yes send now via --ip 192.168.0.49 (was ConnectionRefused before the relaunch, 9026 now ALIVE — re-run send_probe after the USB lands, or bank p893 closed if the system didn't mount it) — then .local/1331a.lua kernel-base re-measure
 - open_risks: -
 - notes: -
 <!-- STATE:END -->
