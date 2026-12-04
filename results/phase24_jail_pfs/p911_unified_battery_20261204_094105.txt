@@ -1,0 +1,14 @@
+=== PROBE p911: unified mmap-battery on 14.23 ===
+
+pid=356
+module base: 0x00000000688B0000
+  module base word0 = 1651076143
+  alive: true
+  [1] 624 pre-mmap = 3372
+  [2] mmap hi=3 lo=286867456
+  [3] 624 post-mmap = 3377 delta=5
+  alive: true
+  [4] 674 ok=false rv=/savedata0/misc.lua:15: uint64:new: invalid type passed to constructor (nil)
+  alive: true
+  [5] module base word0 after mmap = 1651076143 (expect same as pre=1651076143)
+  alive: true
