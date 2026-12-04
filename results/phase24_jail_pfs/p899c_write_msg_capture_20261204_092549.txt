@@ -1,0 +1,8 @@
+=== PROBE p899c: write-path exception capture ===
+
+pid=299
+[1] mmap 0x4000 MAP_SHARED prot=3 (fresh)
+  hi=3 lo=286326784
+  pb=286326784
+  alive post-mmap: true
+[2] 10 targeted writes, each pcall'd; errmsg verbatim
