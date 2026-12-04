@@ -1,0 +1,8 @@
+=== PROBE p899b: write-index bisect ===
+
+pid=292
+[1] probe_block mmap (fresh 0x4000, MAP_SHARED 0x1002, prot=3)
+  hi=3 lo=291684352
+  pb=291684352
+  alive: true
+[2] bisect — individual pcall'd wq writes, checkpoint per 10
