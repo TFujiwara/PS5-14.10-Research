@@ -1,0 +1,5 @@
+=== PROBE p900: mmap-param write kill bisect ===
+
+pid=306
+[v1] canonical 0x4000/prot3/0x1002 (the p99 shape) — 1 word only
+v1a: mmap rv=0x10EA4000 (lo=283787264 hi=3)
