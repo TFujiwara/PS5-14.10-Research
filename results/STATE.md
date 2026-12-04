@@ -9,9 +9,9 @@ were measured; they are measurements, not truths.
 - console: unknown  (run: state.py check --ip <addr>)
 - kernel_base: 0xFFFFFFFF90A00000..0xFFFFFFFF98BFFFFF (130 MB image, 2MB aligned, decode tool) + stub 0xFFFFFFFF80000000; slide +0x10A00000; measured 2026-12-04 08:38 boot (1199a/1199b/1199c, 1552 child probes, 512+528+512 all spawned)
 - kernel_base_measured: -
-- last_probe: P895
+- last_probe: P896
 - active_question: -
-- next_action: Image is DENSE (no holes at 512KB, no side oracle). Kernel base banked for this boot; all inline fronts closed. Nothing more inline-derivable for kernel-rw; queued remains material acquisition ONLY (14.23 kernel dump min 130MB, or scene release)
+- next_action: Sysent tail is NOT the +28MB source — that delta is data/driver territory only reachable with a 14.23 kernel dump (>=130MB per the p895 dense-mapping prescription) or the scene release. Every inline, web, syscall, and KASLR front banked on 14.23; the kernel-rw objective requires external material and the session's inline surface is at TRACE-complete state
 - open_risks: -
 - notes: -
 <!-- STATE:END -->
