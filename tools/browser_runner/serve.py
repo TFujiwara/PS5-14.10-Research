@@ -305,10 +305,11 @@ class ProbeHandler(http.server.BaseHTTPRequestHandler):
         # 2026-12-04O: p882 hub - WebGL presence + toDataURL scan
         # 2026-12-04P: p884 hub - Error().stack deep-ret from Canvas
         # 2026-12-04Q: p885 hub - Canvas beginLayer UAF at MaxSaveCount (W38)
+        # 2026-12-04S: p886 hub - BroadcastChannel/WebCodecs IPC race (CVE-2026-113897)
         if path in ('/', '/index.html'):
             body = (b"<!DOCTYPE html><html><body style=color:#0f0>"
-                    b"p885 beginLayer uaf<br>"
-                    b"<iframe src='/p885_beginlayer_uaf.html' width='100%' height='900' style='border:1px solid #444'></iframe>"
+                    b"p886 bc race webcodecs<br>"
+                    b"<iframe src='/p886_bcrace_webcodecs.html' width='100%' height='900' style='border:1px solid #444'></iframe>"
                     b"</body></html>")
             self.send_response(200)
             self.send_header('Content-Type', 'text/html; charset=utf-8')
@@ -317,6 +318,25 @@ class ProbeHandler(http.server.BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(body)
             return
+        if path == '/p886_bcrace_webcodecs.html':
+            body = (ROOT / 'p886_bcrace_webcodecs.html').read_bytes()
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        if path == '/p886_worker.js':
+            body = (ROOT / 'p886_worker.js').read_bytes()
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/javascript; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(body)
+            return
+
         if path == '/p885_beginlayer_uaf.html':
             body = (ROOT / 'p885_beginlayer_uaf.html').read_bytes()
             self.send_response(200)
