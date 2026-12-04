@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html><body style="background:#111;color:#0f0;font-family:monospace;white-space:pre-wrap;font-size:12px">
+<script>
+'use strict';
+// p890 — the FINAL enumeration census: last API families never touched
+// on this bench. Closes the device-grade map of the 14.23 fork's
+// JS-reachable surface.
+//
+// Families (each never tested in the ledger):
+//   S1: MSE/MediaSource — URL.createObjectURL + SourceBuffer
+//       (media pipeline adjacency; HTMLMediaElement itself is present
+//       per p866, so MSE is the interesting half)
+//   S2: clipboard (navigator.clipboard readText/writeText)
+//   S3: input-family — Gamepad API, PointerLock, pointer events
+//   S4: speech + misc — SpeechSynthesis, Notification, wakeLock (known
+//       present p873), Vibration, Kerberos-auth leftovers
+//   S5: WebSocket variants — p866 tested WS presence but not the
+//       h2/ws-protocol details; skip if S1 closes it
+var out = document.body;
+function say(m){ out.textContent += '\n' + m; }
+function bk(tag,d){
+  say('['+tag+'] '+d);
+  try{ fetch('/beacon/p890-'+tag+'-'+encodeURIComponent(d)+'&t='+Date.now(), {keepalive:true}); }catch(e){}
+  try{ new Image().src='/beacon/p890i-'+tag+'-'+encodeURIComponent(d)+'&t='+Date.now(); }catch(e){}
+}
+
+function main(){
+  bk('S1', 'MSE/MediaSource census');
+  var mse = {
+    MediaSource: typeof MediaSource,
+    SourceBuffer: typeof SourceBuffer,
+    SourceBufferList: typeof SourceBufferList,
+    createObjectURL: typeof URL.createObjectURL,
+    URL: typeof URL,
+    Blob: typeof Blob,
+    isTypeSupported: (typeof MediaSource !== 'undefined' && MediaSource.isTypeSupported) ? 'function' : 'undefined'
+  };
+  bk('S1R', JSON.stringify(mse));
+  // functional probe if present
+  if (mse.MediaSource === 'function'){
+    try{
+      var ms = new MediaSource();
+      var u = URL.createObjectURL(ms);
+      var v = document.createElement('video');
+      v.src = u;
+      bk('S1F', 'MediaSource instantiated, objectURL=' + String(u).slice(0, 40) +
+         ' readyState=' + ms.readyState);
+    }catch(e){ bk('S1F-ERR', String(e).slice(0,60)); }
+  }
+
+  bk('S2', 'clipboard + input-family census');
+  var inp = {
+    'navigator.clipboard': typeof navigator.clipboard,
+    'navigator.clipboard.readText': (function(){ try{ return typeof navigator.clipboard.readText; }catch(e){ return 'ERR'; } })(),
+    'navigator.clipboard.writeText': (function(){ try{ return typeof navigator.clipboard.writeText; }catch(e){ return 'ERR'; } })(),
+    getGamepads: (function(){ try{ return typeof navigator.getGamepads; }catch(e){ return 'ERR'; } })(),
+    requestPointerLock: typeof document.body.requestPointerLock,
+    pointerLockElement: typeof document.pointerLockElement,
+    onpointermove: typeof document.onpointermove,
+    PointerEvent: typeof PointerEvent,
+    hasPointerCapture: 'runtime-only'
+  };
+  bk('S2R', JSON.stringify(inp));
+
+  bk('S3', 'speech + misc census');
+  var misc = {
+    speechSynthesis: typeof speechSynthesis,
+    SpeechSynthesisUtterance: typeof SpeechSynthesisUtterance,
+    Notification: typeof Notification,
+    navigator.vibrate: (function(){ try{ return typeof navigator.vibrate; }catch(e){ return 'ERR'; } })(),
+    wakeLockKnown: 'present-p873',
+    onmidiaccess: typeof navigator.requestMIDIAccess,
+    Credential: typeof PasswordCredential,
+    credentials: (function(){ try{ return typeof navigator.credentials; }catch(e){ return 'ERR'; } })(),
+    oncredentials: typeof CredentialsContainer,
+    payment: typeof PaymentRequest,
+    presentation: typeof PresentationRequest,
+    WebVTT: typeof window.VTTCue,
+    TextTrack: typeof TextTrack
+  };
+  bk('S3R', JSON.stringify(misc));
+
+  // S4: quick functional pins on the ones that matter for surface area
+  bk('S4', 'functional pins');
+  try{
+    // VTTCue constructor (TextTrack family, attaches to HTMLMediaElement)
+    var c = new VTTCue(0, 1, 'p890');
+    bk('S4R1', 'VTTCue ctor OK: text=' + c.text);
+  }catch(e){ bk('S4R1-ERR', String(e).slice(0,60)); }
+  try{
+    var b = new Blob(['x'], {type:'text/plain'});
+    var u2 = URL.createObjectURL(b);
+    bk('S4R2', 'createObjectURL(blob) OK: ' + String(u2).slice(0, 30));
+    URL.revokeObjectURL(u2);
+  }catch(e){ bk('S4R2-ERR', String(e).slice(0,60)); }
+  try{
+    var gp = navigator.getGamepads ? navigator.getGamepads() : null;
+    bk('S4R3', 'getGamepads() -> ' + (gp ? 'len=' + gp.length : 'rejected/null'));
+  }catch(e){ bk('S4R3-ERR', String(e).slice(0,60)); }
+
+  bk('DONE', 'final enumeration census complete');
+}
+main();
+</script>
+</body>
+</html>

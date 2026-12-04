@@ -310,10 +310,11 @@ class ProbeHandler(http.server.BaseHTTPRequestHandler):
         # 2026-12-04U: p888 hub - staged measureText UAF (hardened beacons)
         # 2026-12-04V: p888b hub - async-font measureText UAF discriminator
         # 2026-12-04W: p889 hub - WebRTC census + binding-lifetime stress
+        # 2026-12-04X: p890 hub - final enumeration census (MSE/clipboard/input/speech)
         if path in ('/', '/index.html'):
             body = (b"<!DOCTYPE html><html><body style=color:#0f0>"
-                    b"p889 webrtc census<br>"
-                    b"<iframe src='/p889_webrtc_census.html' width='100%' height='900' style='border:1px solid #444'></iframe>"
+                    b"p890 final census<br>"
+                    b"<iframe src='/p890_final_census.html' width='100%' height='900' style='border:1px solid #444'></iframe>"
                     b"</body></html>")
             self.send_response(200)
             self.send_header('Content-Type', 'text/html; charset=utf-8')
@@ -322,6 +323,16 @@ class ProbeHandler(http.server.BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(body)
             return
+        if path == '/p890_final_census.html':
+            body = (ROOT / 'p890_final_census.html').read_bytes()
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(body)
+            return
+
         if path == '/p889_webrtc_census.html':
             body = (ROOT / 'p889_webrtc_census.html').read_bytes()
             self.send_response(200)
