@@ -1,0 +1,19 @@
+=== PROBE p908: sys 547 signature map (14.23) ===
+
+pid=348
+[1] mmap 0x1000/prot=3/flags=0x1002
+  hi=3 lo=277102592 pb=277102592
+  alive: true
+[2] sys 547 signature test on pb: 3 shapes
+  shapeA 547(pb, out): ok=true rv=-1
+  alive: true
+  shapeB 547(out, 0): ok=true rv=-1
+  alive: true
+  shapeC 547(pb, out, 0x18): ok=true rv=-1
+  alive: true
+[3] 674 virtual_query_all on the fresh region (was healthy at p902)
+  674 ok=true rv=-1
+  alive: true
+
+canary=true
+=== p908 COMPLETE — sys 547 signature on 14.23 (123a shape) ===
