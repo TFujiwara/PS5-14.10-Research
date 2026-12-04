@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html><body style="background:#111;color:#0f0;font-family:monospace;white-space:pre-wrap;font-size:12px">
+<script>
+'use strict';
+// p891 — split-fixture rescue after p890's pre-beacon kill.
+//
+// The p890 page (typeof probes + object literals + runtime pins) killed
+// the WebProcess BEFORE its first beacon. This split fixture isolates
+// each family into its own sequence with a beacon BEFORE each typeof
+// group. The killer is named by the first missing beacon.
+//
+// Group layout (interrupt-per-group, no JSON blob crossing groups):
+//   G0: bare beacons only (control — if G0 missing, the channel is dead)
+//   G1: MediaSource family typeof
+//   G2: clipboard typeof
+//   G3: input family typeof (Gamepad/PointerLock/PointerEvent)
+//   G4: speech + VTT typeof
+//   G5: runtime pins (VTTCue ctor, URL.createObjectURL(Blob), getGamepads)
+// Each group scheduled as a SEPARATE task; beacons flush between.
+var out = document.body;
+function say(m){ out.textContent += '\n' + m; }
+function bk(tag,d){
+  say('['+tag+'] '+d);
+  try{ fetch('/beacon/p891-'+tag+'-'+encodeURIComponent(d)+'&t='+Date.now(), {keepalive:true}); }catch(e){}
+  try{ new Image().src='/beacon/p891i-'+tag+'-'+encodeURIComponent(d)+'&t='+Date.now(); }catch(e){}
+}
+
+function run(){
+  bk('G0', 'bare control');
+  bk('G0R', 'ctrl done');
+
+  bk('G1', 'MSE family typeof next');
+  try{
+    bk('G1R', [
+      typeof MediaSource,
+      typeof SourceBuffer,
+      typeof SourceBufferList,
+      typeof URL.createObjectURL,
+      typeof Blob
+    ].join('|'));
+  }catch(e){ bk('G1R-ERR', String(e).slice(0,60)); }
+
+  bk('G2', 'clipboard typeof next');
+  try{
+    var cb;
+    try{ cb = typeof navigator.clipboard; }catch(e){ cb = 'ERR'; }
+    var cb2;
+    try{ cb2 = cb === 'undefined' ? 'skip' : typeof navigator.clipboard.readText; }catch(e){ cb2 = 'ERR'; }
+    bk('G2R', cb + '|' + cb2);
+  }catch(e){ bk('G2R-ERR', String(e).slice(0,60)); }
+
+  bk('G3', 'input family typeof next');
+  try{
+    var gp; try{ gp = typeof navigator.getGamepads; }catch(e){ gp = 'ERR'; }
+    var pl; try{ pl = typeof document.body.requestPointerLock; }catch(e){ pl = 'ERR'; }
+    var pe; try{ pe = typeof PointerEvent; }catch(e){ pe = 'ERR'; }
+    bk('G3R', gp + '|' + pl + '|' + pe);
+  }catch(e){ bk('G3R-ERR', String(e).slice(0,60)); }
+
+  bk('G4', 'speech + VTT typeof next');
+  try{
+    var sp; try{ sp = typeof speechSynthesis; }catch(e){ sp = 'ERR'; }
+    var nt; try{ nt = typeof Notification; }catch(e){ nt = 'ERR'; }
+    var vt; try{ vt = typeof VTTCue; }catch(e){ vt = 'ERR'; }
+    bk('G4R', sp + '|' + nt + '|' + vt);
+  }catch(e){ bk('G4R-ERR', String(e).slice(0,60)); }
+
+  bk('G5', 'runtime pins next (VTTCue ctor / blob URL / gamepads)');
+  try{
+    var cue = new VTTCue(0, 1, 'p891');
+    bk('G5R1', 'VTTCue ctor OK: ' + cue.text);
+  }catch(e){ bk('G5R1-ERR', String(e).slice(0,60)); }
+  try{
+    var b = new Blob(['x'], {type:'text/plain'});
+    var u = URL.createObjectURL(b);
+    bk('G5R2', 'blob URL OK: ' + String(u).slice(0, 24));
+    URL.revokeObjectURL(u);
+  }catch(e){ bk('G5R2-ERR', String(e).slice(0,60)); }
+  try{
+    var g = navigator.getGamepads ? navigator.getGamepads() : null;
+    bk('G5R3', 'getGamepads() -> ' + (g ? 'len=' + g.length : 'null/rejected'));
+  }catch(e){ bk('G5R3-ERR', String(e).slice(0,60)); }
+
+  bk('DONE', 'split enumeration complete');
+}
+
+function main(){
+  bk('BOOT', 'split fixture boot');
+  setTimeout(run, 300);
+}
+main();
+</script>
+</body>
+</html>
