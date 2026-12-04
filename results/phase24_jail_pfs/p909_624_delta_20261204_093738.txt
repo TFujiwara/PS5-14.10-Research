@@ -1,0 +1,23 @@
+=== PROBE p909: sys 624 pre/post mmap delta ===
+
+pid=348
+[1] read 624 3x baseline
+  624: 3377 3377 3377
+  alive: true
+
+[2] mmap fresh 0x1000 (no other op)
+  hi=3 lo=277118976 pb=277118976
+  624 post-mmap: 3382 3382 3382
+  alive: true
+  post-mmap 624 delta = 5  (14.10 canonical: +5 per mmap)
+  DELTA +5: canonical mmap vm ops still counted; the region IS in the VM map,
+  but 547/674 have been hardened to the -1 lane
+
+[3] second mmap for a repeat baseline (different 477 result)
+  second mmap hi=3 lo=277921792
+  624 post-2nd-mmap: 3387 3387
+  2nd-mmap delta = 5
+  alive: true
+
+canary=true
+=== p909 COMPLETE — 624 delta for 477 mmap on 14.23 ===
