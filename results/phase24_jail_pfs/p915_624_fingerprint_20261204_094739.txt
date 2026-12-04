@@ -1,0 +1,23 @@
+=== PROBE p915: 624-delta kernel fingerprint (no thread, no mmap) ===
+
+pid=384
+[1] 624 baseline: 3371, 3371, 3371  (base=3371)
+  alive: true
+
+[2] 624-delta per-syscall fingerprint (3 calls each)
+  getpid #20   (rv=384, 384, 384): deltas 0 0 0  (total=0)
+  is_in_sandbox #585  (rv=1, 1, 1): deltas 0 0 0  (total=0)
+  dmem_container #586  (rv=-1, -1, -1): deltas 0 0 0  (total=0)
+  get_authinfo #587  (rv=-1, -1, -1): deltas 0 0 0  (total=0)
+  workaround8849 #605  (rv=-1, -1, -1): deltas 0 0 0  (total=0)
+  is_development_mode #606  (rv=0, 0, 0): deltas 0 0 0  (total=0)
+  get_vm_map_timestamp #624  (rv=3371, 3371, 3371): deltas 0 0 0  (total=0)
+  opmc_set_hw #625  (rv=-1, -1, -1): deltas 0 0 0  (total=0)
+  opmc_get_hw #626  (rv=-1, -1, -1): deltas 0 0 0  (total=0)
+  chicken_switches #643  (rv=0, 0, 0): deltas 0 0 0  (total=0)
+  aio_init #670  (rv=0, -1, -1): deltas 0 0 0  (total=0)
+  get_page_table_stats #671  (rv=-1, -1, -1): deltas 0 0 0  (total=0)
+  cpumode_yield #676  (rv=-1, -1, -1): deltas 0 0 0  (total=0)
+
+canary=true
+=== p915 COMPLETE — 624-delta per-syscall fingerprint (14.23) ===
