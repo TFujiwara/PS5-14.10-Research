@@ -9,9 +9,9 @@ were measured; they are measurements, not truths.
 - console: unknown  (run: state.py check --ip <addr>)
 - kernel_base: unknown  (re-measure with .local/1331a.lua after every boot)
 - kernel_base_measured: -
-- last_probe: P884
+- last_probe: P885
 - active_question: -
-- next_action: Day 5 fully closed: 42 probes banked across day3-5 (p838-p884), the ENTIRE web-facing surface of the 14.23 User's Guide shell is device-grade mapped with zero JS-visible kernel pointer, zero corruption, zero fake-vtable deref, zero native stack addresses. Error().stack is the final JS-observable channel and it is sanitized. Front-A inline bench is EXHAUSTED — kernel-rw requires external material: the withheld 2.36MB kernel zone, the scene release (ETA Jan-1), or a 14.23 kernel dump. State doc: docs/STATE_A_B_PIVOT_20261203.md
+- next_action: Sweep the WSA-2026-0007 (26 CVEs, Nov-2026, pre-2.54.3) for further canvas/FONT/DOM-orphan reachability candidates present in 616-era builds — face UAF siblings of 317465/322120/323265/328141, race candidates 323986, type-confusions 308231/321609, sandbox-escape 328129 (bug IDs; reachability gate = API census first, then recipe)
 - open_risks: -
 - notes: -
 <!-- STATE:END -->
