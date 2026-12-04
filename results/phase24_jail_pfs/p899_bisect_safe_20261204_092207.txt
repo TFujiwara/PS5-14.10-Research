@@ -1,0 +1,10 @@
+=== PROBE p899: bisect of the p897v2 kill (safe minimal) ===
+
+pid=285
+[1] sigaction 11/12 (verified at checkpoints C/D x N boots)
+  alive after sigaction: true
+[2] shared 0x400 alloc + zero
+  shared alloc at 13172273184
+  alive: true
+[3] probe_block mmap 0x4000 + zero loop (the 1199m shape, verified)
+  probe_block hi=3 lo=287686656
