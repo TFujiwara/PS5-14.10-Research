@@ -1,0 +1,8 @@
+=== PROBE p905: READ-ONLY lane on 1199m canonical shape on 14.23 ===
+
+pid=334
+[1] mmap 0x800000/prot=3/flags=0x1002 (canonical)
+  hi=3 lo=286457856
+  ctr_base=286457856
+  alive: true
+[2] ONE READ ONLY at ctr_base (no writes)
