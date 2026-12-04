@@ -1,0 +1,42 @@
+=== PROBE p902: mmap observation via SYSCALLS only ===
+
+pid=320
+[1] mmap 0x4000 prot=3 flags=0x1002
+  hi=3 lo=282312704 pb=282312704
+  alive: true
+
+[2] sys 547 query_memory_protection on the mmap'd VA
+  547 ok=true rv=-1 prot-record-first-dword=0
+  alive: true
+
+[3] sys 624 get_vm_map_timestamp
+  624 ok=true rv=3376
+  alive: true
+
+[4] sys 585 is_in_sandbox (sanity)
+  585 ok=true rv=1
+  alive: true
+
+[5] sys 572 virtual_query (self, addr=pb)
+  572 ok=true rv=-1
+    q572+00 = 0x0000000000000000
+    q572+08 = 0x0000000000000000
+    q572+10 = 0x0000000000000000
+    q572+18 = 0x0000000000000000
+    q572+20 = 0x0000000000000000
+    q572+28 = 0x0000000000000000
+    q572+30 = 0x0000000000000000
+    q572+38 = 0x0000000000000000
+    q572+40 = 0x0000000000000000
+  alive: true
+
+[6] UNMAPPED-neighborhood 547 probe at pb+0x4000 (guard fiction check)
+  547(pb+0x4000) ok=true rv=-1
+  alive: true
+
+[7] THOROUGH: does a plain fcall_with_rax(getpid) still work here? (that is the memory.library-free touchstone)
+  getpid via fcall_with_rax = 320 (expected=320)
+  alive: true
+
+canary=true
+=== p902 COMPLETE — syscall lane observation only ===
