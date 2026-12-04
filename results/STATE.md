@@ -7,11 +7,11 @@ were measured; they are measurements, not truths.
 
 <!-- STATE:BEGIN -->
 - console: unknown  (run: state.py check --ip <addr>)
-- kernel_base: unknown  (re-measure with .local/1331a.lua after every boot)
+- kernel_base: IDLE_TIMEOUT on both 1199a/1199b (14.23 boot) — fault-oracle child chain made no TX before 30s deadline; kernel_base_measured=UNRESOLVED this session (14.23 boot)
 - kernel_base_measured: -
-- last_probe: P893B
+- last_probe: 1199B
 - active_question: -
-- next_action: Theory N closed (game-jail lane). Next concrete: .local/1331a.lua kernel-base re-measure (protocol after the reboot from the loader relaunch), then remain on the two queued fronts: 2.36MB withheld zone needs a 14.23 kernel dump (material external), scene release ETA Jan-1. Everything else is banked closed
+- next_action: Post-relaunch re-measure of kernel base FAILED on 14.23 (1199a+1199b both IDLE_TIMEOUT, no output before 30s). 13.60 results showed the same base/step sweep returning data in seconds on 14.10 — on 14.23 either thr_create's context gates differ (the game's SIGNAL handler block shape changed) or the chain bytes must be re-derived. The inline bench (WebKit) is complete; the Lua side still unsigned kernel base on 14.23
 - open_risks: -
 - notes: -
 <!-- STATE:END -->
