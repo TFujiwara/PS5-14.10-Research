@@ -9,9 +9,9 @@ were measured; they are measurements, not truths.
 - console: unknown  (run: state.py check --ip <addr>)
 - kernel_base: 0xFFFFFFFF90A00000..0xFFFFFFFF98BFFFFF (130 MB image, 2MB aligned, decode tool) + stub 0xFFFFFFFF80000000; slide +0x10A00000; measured 2026-12-04 08:38 boot (1199a/1199b/1199c, 1552 child probes, 512+528+512 all spawned)
 - kernel_base_measured: -
-- last_probe: P912
+- last_probe: P913
 - active_question: -
-- next_action: the 14.23 mmap shape map is now COMPLETE, everything else returned -1 on both the mapped AND the module-base region. The session's answer for the operator: the sys-lane is BUILT to allow mmap, track it in 624, but deny ANY query or access from userland. The p899-p912 series (14 runs, 8 boots) is a complete banked set controlling where kernel-rw is BLOCKED on 14.23; the remaining shift is only in the PRIME+PROBE per-set eviction fingerprint (p897 v2 pre-requisite p898 gadget map verified) or a 14.23 kernel dump — everything else is closed
+- next_action: p913 read-count method was too coarse: no timer, no counter thread. p914 prospect: re-derive a small, SAFE counter-thread lane that uses the ONE thing 1199m/1199l had — a counting thread with a short budget (55 rounds, not 400k) to keep memory/cycle safety on the 14.23 loader. If the counter thread's thread-side lane causes a kill (which p897v2 has shown 3x), close the inline chain: that would prove the 14.23 loader forbids ANY userland spawn-based timing (final fence) and the kernel-rw lane closures are complete inline; the scene material or fresh 14.23 dump would be the remaining source for identifying the container system on 14.23 (vs the 547/572/624/626 upper VM shapes already banked)
 - open_risks: -
 - notes: -
 - observation: the p897 crash is itself a finding: nothing in the loader-audited surface prior to this has killed the loader from a plain gadget-chain mmap alone

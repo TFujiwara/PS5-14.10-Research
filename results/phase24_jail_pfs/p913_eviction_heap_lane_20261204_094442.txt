@@ -1,0 +1,38 @@
+=== PROBE p913: syscall eviction footprint via module-lane (safe) ===
+
+IMPORTANT: p913 does NOT touch any 477-mapped region. Only module-base +
+images built in the heap via memory.alloc. Those lanes are p898-verified clean.
+
+pid=377
+eboot base = 0x0000000054428000
+  gadget g_mov_rax_mem   = eboot + 0x1EEBB
+[1] copy a 64-line probe window from the module read range into memory.alloc
+  window (heap-allocated): 13162815744
+  window copied from eboot+0x100000 into heap OK
+  alive: true
+
+[2] per-set fingerprint (8 lines, heap-alloced, safe lanes)
+  primed all 8 sets (16 reads/line)
+[3] baseline before-syscall read counts (50 rounds per line)
+  set[0]: 50 successful reads
+  set[1]: 50 successful reads
+  set[2]: 50 successful reads
+  set[3]: 50 successful reads
+  set[4]: 50 successful reads
+  set[5]: 50 successful reads
+  set[6]: 50 successful reads
+  set[7]: 50 successful reads
+[4] getpid via fcall_with_rax result = 377 (expected 377)
+  alive: true
+[5] post-syscall read counts (50 rounds per line)
+  set[0]: 50 successful reads (delta +0)
+  set[1]: 50 successful reads (delta +0)
+  set[2]: 50 successful reads (delta +0)
+  set[3]: 50 successful reads (delta +0)
+  set[4]: 50 successful reads (delta +0)
+  set[5]: 50 successful reads (delta +0)
+  set[6]: 50 successful reads (delta +0)
+  set[7]: 50 successful reads (delta +0)
+
+canary=true
+=== p913 COMPLETE — per-set syscall eviction fingerprint (heap lane) ===
