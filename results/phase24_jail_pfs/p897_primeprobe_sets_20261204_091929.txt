@@ -1,0 +1,11 @@
+=== PROBE p897 v2: PRIME+PROBE per-set fingerprint (14.23 live catalog) ===
+
+pid=257
+dynlib base lo=0x751A0000 hi=0x00000000
+eboot=0x00000000751A0000
+  (checkpoint A: pre-gadget-caches-eprint)
+  (checkpoint B: gadget catalog built)
+  (checkpoint C: sigaction 11 done)
+  (checkpoint D: sigaction 12 done)
+  (checkpoint E: probe_block mmap done, hi=3)
+  (checkpoint F: pb=286736384)

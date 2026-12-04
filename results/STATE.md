@@ -9,9 +9,9 @@ were measured; they are measurements, not truths.
 - console: unknown  (run: state.py check --ip <addr>)
 - kernel_base: 0xFFFFFFFF90A00000..0xFFFFFFFF98BFFFFF (130 MB image, 2MB aligned, decode tool) + stub 0xFFFFFFFF80000000; slide +0x10A00000; measured 2026-12-04 08:38 boot (1199a/1199b/1199c, 1552 child probes, 512+528+512 all spawned)
 - kernel_base_measured: -
-- last_probe: P898
+- last_probe: P897V2
 - active_question: -
-- next_action: p897 v2 with the verified LIVE catalog — the eviction per-set fingerprint (PRIME+PROBE, non-transient law that 1199n showed alive even with the speculative path mitigated). Chain shape stays 1199m-law (verified on 14.10 module base layout and now confirmed byte-equal on 14.23); the remaining variable is the thr_new(455) shape itself. Add sigaction(11/12, SIG_IGN) + gate-round between phases for crash-resilience
+- next_action: p897v3: bisect the deterministic post-pb death. Two ops after checkpoint F: (1) ctr_buf = mmap(0x800000) — an 8MB one-shot mmap on 14.23 may be denied/kill, (2) the counter-chain build computes a 400000*16-byte ROP stack into an 8MB window. Test 1: drop TICKS to 200000 and shrink ctr_buf to 0x200000 and retry. If it still dies → thr_new shape itself needs 14.23 re-derivation; if it survives → 8MB mmap was the killer and the fingerprint is within reach
 - open_risks: -
 - notes: -
 - observation: the p897 crash is itself a finding: nothing in the loader-audited surface prior to this has killed the loader from a plain gadget-chain mmap alone
