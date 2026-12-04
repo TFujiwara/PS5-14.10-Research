@@ -1,0 +1,7 @@
+=== PROBE p914: SAFE counter-thread on 14.23 (small budget) ===
+
+pid=377
+eboot base = 0x0000000054428000
+gadgets: pop rax + 0x992, pop rdi + 0xC9DFE, bare ret + 0x42, mov [rdi], rax + 0x92C67
+thr_new(455) chain built (count 40 ticks, 1736 bytes)
+launching counter thread via thr_new(455) — small shape
