@@ -9,9 +9,9 @@ were measured; they are measurements, not truths.
 - console: unknown  (run: state.py check --ip <addr>)
 - kernel_base: unknown  (re-measure with .local/1331a.lua after every boot)
 - kernel_base_measured: -
-- last_probe: P889
+- last_probe: P890
 - active_question: -
-- next_action: Second API-stripped subsystem confirmed (WebCodecs p886, WebRTC p889) — the 14.23 fork keeps only a minimal media-free browser profile. Advisory candidates remaining are recipe-less. Next discriminator: URL.createObjectURL + MediaSource/MSE (media pipeline adjacent, also never censused) as the last never-tested subsystem with a CVE in the WSA-0007 family; if stripped too, the fork's reachable JS surface is fully enumerated and inline work ends at device-grade completeness
+- next_action: p891: split fixture rescue — serve ONLY the S1 MSE census (probe-literals removed, single typeof expression per page) to isolate which construct kills; beacon BEFORE each typeof group; the killer named by the missing group. Whatever kills on load, the S2/S3/S4 families still get enumerated page-by-page
 - open_risks: -
 - notes: -
 <!-- STATE:END -->
