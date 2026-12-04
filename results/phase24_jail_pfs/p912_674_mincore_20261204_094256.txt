@@ -1,0 +1,26 @@
+=== PROBE p912: sys 674 corrected + sys 473 mincore on fresh mmap ===
+
+(this run will NOT touch pb via memory library — the stays-alive-shape)
+pid=377
+module base = 0x0000000054428000
+  alive pre-everything: true
+[1] mmap fresh 0x1000/prot3/flag0x1002
+  hi=3 lo=278757376
+  alive: true
+[2] sys 674 with dedicated fresh alloc (not module base buffer)
+  674 ok=true rv=-1
+  alive: true
+[3] sys 674 on the module base for comparison (the p898-readable lane)
+  674-module ok=true rv=-1
+  alive: true
+[4] sys 473 mincore on the fresh mmap region (UNTESTED lane on 14.23)
+  473 ok=true rv=-1
+    vec[0] = true
+    vec[1] = true
+  alive: true
+[5] sys 473 on module base (healthy region control)
+  473-module ok=true rv=-1
+  alive: true
+
+canary=true
+=== p912 COMPLETE — 674-fix + 473 mincore on 14.23 ===
