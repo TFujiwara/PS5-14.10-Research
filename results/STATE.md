@@ -9,9 +9,9 @@ were measured; they are measurements, not truths.
 - console: unknown  (run: state.py check --ip <addr>)
 - kernel_base: unknown  (re-measure with .local/1331a.lua after every boot)
 - kernel_base_measured: -
-- last_probe: P890
+- last_probe: P891
 - active_question: -
-- next_action: p891: split fixture rescue — serve ONLY the S1 MSE census (probe-literals removed, single typeof expression per page) to isolate which construct kills; beacon BEFORE each typeof group; the killer named by the missing group. Whatever kills on load, the S2/S3/S4 families still get enumerated page-by-page
+- next_action: Enumeration is COMPLETE at device grade: the fork's reachable JS surface = Canvas2D+FontFace+MSE(MediaSource/SourceBuffer present!)+TextTrack/VTTCue+PointerEvent+Workers+BroadcastChannel+streams. MSE is the biggest never-stressed subsystem now revealed (SourceBuffer lifetime CVE family). p892: MSE/SourceBuffer stress probe — instantiate MediaSource on the served video element, createObjectURL cycle xN, SourceBuffer appendBuffer churn with GC pressure, the same binding-lifetime fixture shape that closed WebRTC/WebCodecs families
 - open_risks: -
 - notes: -
 <!-- STATE:END -->
