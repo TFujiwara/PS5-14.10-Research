@@ -1,0 +1,26 @@
+=== PROBE p906: 477 flags sweep (14.23 mmap shape relay) ===
+
+pid=341
+---- mmap flags=0x1002 (sz 0x1000, prot=3) ----
+  mmap OK: lo=286769152 hi=3
+  547 = -1 (0x101 means 'not recognized by kernel VM' family; -1 similar; a positive value means recognized)
+  alive: true
+---- mmap flags=0x12 (sz 0x1000, prot=3) ----
+  mmap OK: lo=4294967295 hi=-1
+  547 = -1 (0x101 means 'not recognized by kernel VM' family; -1 similar; a positive value means recognized)
+  alive: true
+---- mmap flags=0x2 (sz 0x1000, prot=3) ----
+  mmap OK: lo=4294967295 hi=-1
+  547 = -1 (0x101 means 'not recognized by kernel VM' family; -1 similar; a positive value means recognized)
+  alive: true
+---- mmap flags=0x1000 (sz 0x1000, prot=3) ----
+  mmap OK: lo=286785536 hi=3
+  547 = -1 (0x101 means 'not recognized by kernel VM' family; -1 similar; a positive value means recognized)
+  alive: true
+---- mmap flags=0x32 (sz 0x1000, prot=3) ----
+  mmap OK: lo=4294967295 hi=-1
+  547 = -1 (0x101 means 'not recognized by kernel VM' family; -1 similar; a positive value means recognized)
+  alive: true
+
+canary=true
+=== p906 COMPLETE — 477 flag sweep on 14.23 ===
