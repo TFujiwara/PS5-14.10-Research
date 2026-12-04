@@ -312,10 +312,11 @@ class ProbeHandler(http.server.BaseHTTPRequestHandler):
         # 2026-12-04W: p889 hub - WebRTC census + binding-lifetime stress
         # 2026-12-04X: p890 hub - final enumeration census (MSE/clipboard/input/speech)
         # 2026-12-04Y: p891 hub - split-fixture rescue (typeof-per-group)
+        # 2026-12-04Z: p892 hub - MSE/SourceBuffer binding-lifetime stress
         if path in ('/', '/index.html'):
             body = (b"<!DOCTYPE html><html><body style=color:#0f0>"
-                    b"p891 split rescue<br>"
-                    b"<iframe src='/p891_split_rescue.html' width='100%' height='900' style='border:1px solid #444'></iframe>"
+                    b"p892 mse stress<br>"
+                    b"<iframe src='/p892_mse_stress.html' width='100%' height='900' style='border:1px solid #444'></iframe>"
                     b"</body></html>")
             self.send_response(200)
             self.send_header('Content-Type', 'text/html; charset=utf-8')
@@ -324,6 +325,16 @@ class ProbeHandler(http.server.BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(body)
             return
+        if path == '/p892_mse_stress.html':
+            body = (ROOT / 'p892_mse_stress.html').read_bytes()
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(body)
+            return
+
         if path == '/p891_split_rescue.html':
             body = (ROOT / 'p891_split_rescue.html').read_bytes()
             self.send_response(200)
