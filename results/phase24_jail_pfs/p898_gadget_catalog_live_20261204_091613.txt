@@ -1,0 +1,73 @@
+=== PROBE p898: LIVE gadget derivation (14.23 loader) ===
+
+pid=243
+[1] dynlib_get_info for eboot base live
+     base = 0x0000000079EDC000
+[2] readable check on +0 and +0x1000 and +0x10000 (memory reads)
+     +0x0000000 = 1651076143 (readable)
+     +0x0001000 = 209110062 (readable)
+     +0x0010000 = 1617066805 (readable)
+     +0x0100000 = 2103690441 (readable)
+     +0x0200000 = 284804352 (readable)
+     +0x0400000 = 354204161 (readable)
+     +0x0800000 = 96 (readable)
+
+[3] scanning 2MB for gadget byte patterns
+   FOUND ret at +0x42
+   FOUND ret at +0x62
+   FOUND ret at +0x7A
+   FOUND pop rax;ret at +0x992
+   FOUND pop rax;ret at +0xBEB
+   FOUND pop rax;ret at +0xC5A
+   FOUND pop rsi;ret at +0xD77D
+   FOUND pop rsi;ret at +0xDAED
+   FOUND mov rax,[rax];ret at +0x1EEBB
+   FOUND mov eax,[rax];ret at +0x1EEBC
+   FOUND mov eax,[rax];ret at +0x1EEBC
+   ... 128KB / 2048KB
+   ... 256KB / 2048KB
+   ... 384KB / 2048KB
+   FOUND xor rax,rax;ret at +0x7478A
+   FOUND xor rax,rax;ret at +0x74790
+   FOUND xor rax,rax;ret at +0x74790
+   ... 512KB / 2048KB
+   FOUND pop rsi;ret at +0x8084E
+   FOUND mov [rdi],rax;ret at +0x92C67
+   ... 640KB / 2048KB
+   ... 768KB / 2048KB
+   FOUND pop rdi;ret at +0xC9DFE
+   FOUND mov [rdi],rax;ret at +0xD0B60
+   FOUND mov [rdi],rax;ret at +0xD0B60
+   FOUND shl rax,cl;ret at +0xD7885
+   ... 896KB / 2048KB
+   ... 1024KB / 2048KB
+   FOUND pop rdi;ret at +0x110E73
+   ... 1152KB / 2048KB
+   FOUND pop rdi;ret at +0x13149A
+   ... 1280KB / 2048KB
+   ... 1408KB / 2048KB
+   ... 1536KB / 2048KB
+   ... 1664KB / 2048KB
+   FOUND mov rax,[rax];ret at +0x1A26FD
+   FOUND mov eax,[rax];ret at +0x1A26FE
+   FOUND mov rax,[rax];ret at +0x1A27C7
+   FOUND mov rax,[rsi];ret at +0x1A5CC4
+   FOUND mov rax,[rsi];ret at +0x1A5CC4
+   ... 1792KB / 2048KB
+   FOUND mov rax,[rsi];ret at +0x1C5554
+   ... 1920KB / 2048KB
+
+--- LIVE gadget catalog (14.23 loader @ 'eboot') ---
+  ret: +0x41, +0x61, +0x79, 
+  xor rax,rax;ret: +0x74789, +0x7478F, +0x7478F, 
+  pop rsi;ret: +0xD77C, +0xDAEC, +0x8084D, 
+  mov rax,[rax];ret: +0x1EEBA, +0x1A26FC, +0x1A27C6, 
+  mov rax,[rsi];ret: +0x1A5CC3, +0x1A5CC3, +0x1C5553, 
+  shl rax,cl;ret: +0xD7884, 
+  pop rdi;ret: +0xC9DFD, +0x110E72, +0x131499, 
+  mov eax,[rax];ret: +0x1EEBB, +0x1EEBB, +0x1A26FD, 
+  pop rax;ret: +0x991, +0xBEA, +0xC59, 
+  mov [rdi],rax;ret: +0x92C66, +0xD0B5F, +0xD0B5F, 
+
+[E] loaded alive=true pid=243
+=== p898 COMPLETE — catalog ready for p897 v2 ===
