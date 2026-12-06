@@ -1,0 +1,19 @@
+PS5 14.22/14.23 — 134 device grades committed (TFujiwara/PS5-14.10-Research)
+40+ WebKit probes on 14.23, 65-syscall 3-pass clean on 14.22,
+KASLR fault-oracle full sweep, CVE classification, 130 MB dense kernel image mapped per boot.
+Objective: userland → kernel RW → hypervisor bypass.
+Current: kernel RW not obtained inline.
+
+═══════ 14.23 FENCE MAP (8 boots, all bench-side) ═══════
+
+• sys 455 thr_new      : kills loader in EVERY shape tested (p914 ×7 boots)
+• sys 477 mmap fresh   : succeeds, but ANY mem-lib read/write kills process (p899-p906 ×6)
+• sys 477 + sys 624    : +5 canonical delta preserved (p909/p911 ×3)
+• sys 547 query_memory_protection : -1 (was full struct) — hardened
+• sys 572/573/674      : -1 for all shapes (p902/p908)
+• sys 473 mincore      : -1 on 14.23 (bitmap on 14.10; p912)
+• sys 624 timestamp    : works; only mmap touches it (p915 fingerprint)
+• sys 637              : inert write / not exploitable (123a/339a/340a Oct-22, not the kuzi "bypass")
+• sysent 677-820       : 144 straight -1 (p896), no new surface
+• kernel image         : 130 MB dense, no holes (p895)
+• gadget catalog p898  : 10 families verified live on 14.23 loader (RVAs match)

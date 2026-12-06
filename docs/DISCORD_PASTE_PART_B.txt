@@ -1,0 +1,80 @@
+═══════ CVE REACHABILITY ON 14.23 WEBKIT 616.1.27.211.1 ═══════
+
+• CVE-2026-43720 Canvas UAF    : ACTIVE — alias, bidirectional write
+  21/21 cross-firm; only numeric state fields + save/restore through stale wrapper
+• CVE-2026-112637 measureText  : ✗ bit-identical determinism w=6/6/6 across 4 shapes
+  fork carries a 316606.666 backport (safari-7625 branch)
+• CVE-2026-113897 BroadcastChannel : ✗ WebCodecs 6/6 APIs stripped (p886)
+• CVE-2026-113901 WebRTC        : ✗ WebRTC 8/8 APIs stripped (p889)
+• CVE-2026-112697 CSSStyleSheet : ✗ NEW fork guard
+  "NotAllowedError: Sheet constructor document doesn't match" (p917)
+  (different hardening than upstream's 2.54.3 memory fix)
+• CVE-2026-112640 FontCascadeFonts : p918 driven, no crash — row banked
+• CVE-2026-313577 iterateClients   : p920 pending driver
+• beginLayer MaxSaveCount (W38)    : ✗ beginLayer undefined (p885) — canvas-layers compiled out
+• Kernelkatio 46341 canvas         : ✗ placeholder, Uint8ClampedArray bound-checked
+• YarP2JB kqueueex                 : range-out 9.00-12.70; doesn't transfer to 14.x
+
+═══════ KERNELKATIO CLAIMS — cross-audited ═══════
+
+v8 "pointers" (0x8053896f / 0x80556733 / 0x80870000):
+  All 3 land inside the audited 14.22 R-X text LOAD at offsets
+  0x32896f / 0x346733 / 0x660000 — real kernel code addresses under
+  the STATIC interpretation. But 3-for-3 cluster within 7 MB of the
+  STATIC link base 0xffffffff80210000, while live KASLR slides on the
+  bench measure +0x10A00000 / +0x46800000 / +0x54000000 — never ~0.
+  This is the fingerprint of reading the PUBLISHED static kernel ELF
+  (public since 19 Nov on multiple mirrors), not a live JS leak.
+  BreadJS acknowledged "memory dump" = external tooling, not JS primitive.
+  Pure JS has no legal path to read at -4/-20/-32 — negative index on
+  DataView throws RangeError. Not falsifiable as a JS leak until the
+  read path is named.
+
+v9/v10/v11 backward sweep (m_length / Float64Array headers / m_vector):
+  Aims are CORRECT JSC targets conceptually, but method is the wrong
+  lane on this fork. `JSArrayBufferView::m_vector` is
+  `CagedBarrierPtr<Gigacage::Primitive>` — any write is re-masked into
+  a 32-GB cage. The aimed "0x41414141" read never comes back as
+  0x41414141; it returns cage-relative garbage. 32-GB cage wall, not
+  bmalloc padding. Banked law:
+    p600: 4 runs × 3072 JSArrays × 24,576 scans = ZERO butterfly corruption
+    p613: AB(80) vs HashTable(80) = 0/4096 modified (size-class, not IsoHeap)
+    p636: AB(768) vs CanvasRenderingContext2D(768) = CRASH ×3 when ABs
+          lead reclaim → IsoHeap OFF confirmed; FastMalloc unified
+    p913: 8/8 per-set eviction delta = 0 after getpid round
+  Honest win condition: full 64-bit BigUint64Array showing the 0xFFFFFFFF
+  high half explicitly (BigInt non-FPU is the only way through MXCSR DAZ).
+
+  The 46341 canvas v1-v7 ladder is placeholder code; Uint8ClampedArray
+  is bound-checked per W3C spec; WebCore ImageBackingStore uses
+  Checked<uint32_t> math; no IMUL wrap in the shipped fork.
+
+═══════ REMAINING PATHS (ranked by P(kernel-rw)) ═══════
+
+1. Luac0re 2.0 second userland via Star Wars Racer Revenge CUSA03474/92
+   + p2jb kernel stage via that lane
+   → bypasses the 4 kernel fence models measured on this bench
+   → external; needs the operator to own the game digital/disc; setup ready
+2. CVE-2026-313577 iterateClients — p920 pending (MEDIUM)
+3. BigUint64Array probe through the 43720 alias neighborhood
+   → only JS-native route that bypasses MXCSR DAZ (MEDIUM)
+4. CVE-2026-112640 FontCascadeFonts non-worker (p918 driven, no crash)
+5. 14.23 kernel dump (>= 130 MB required; 14.22 audit covered only 45.4 of 102)
+   → external, material unlock
+6. Scene release ETA Jan-1 (Jordy)
+   → external
+
+═══════ STATUS ═══════
+
+Bench healthful, complete to the reached fences.
+Kernel RW not achieved inline.
+Two external-material items remain the unlock: 14.23 kernel dump, and the scene release Jan-1.
+134 ledger rows device-grade on 14.22/14.23 with a working cross-firm CVE-2026-43720 alias chain, complete UX docs, and a 130 MB understanding of the 14.23 kernel shape per boot.
+
+Deliverables: probe captures in results/, docs/ in docs/, ledger in results/INDEX.md, beacon log in tools/browser_runner/beacon_logs, runbook in docs/HARDWARE_SESSION_RUNBOOK_13_60.md.
+
+Full details at github.com/TFujiwara/PS5-14.10-Research
+(cross-reference lineage with pastawithpesto, TUFF, Kernelkatio, kuzi, YarP2JB, Yarkatio, and peers).
+
+Bench status: healthy, complete to the reached fences. Kernel RW not achieved inline.
+Desk ready for external material.
