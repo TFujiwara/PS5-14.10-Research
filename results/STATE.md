@@ -9,9 +9,9 @@ were measured; they are measurements, not truths.
 - console: unknown  (run: state.py check --ip <addr>)
 - kernel_base: 0xFFFFFFFF90A00000..0xFFFFFFFF98BFFFFF (130 MB image, 2MB aligned, decode tool) + stub 0xFFFFFFFF80000000; slide +0x10A00000; measured 2026-12-04 08:38 boot (1199a/1199b/1199c, 1552 child probes, 512+528+512 all spawned)
 - kernel_base_measured: -
-- last_probe: LUAC0RE-SETUP
+- last_probe: UPDATE-BLOCKER
 - active_question: -
-- next_action: LUAC0RE 2.4b setup prepared on PC (Sha256 verified); save resign procedure documented with 4 alternatives in Luac0re_setup/SETUP_INSTRUCTIONS.md. Operator needs to: (1) look up PSN account ID (16-char hex) on PS5 Account screen, (2) choose resigning path (jailbroken PS4 via Apollo / Save Wizard / community / direct PS5 import attempt), (3) copy Luac0re SLUS-20268 save payload onto the SWRR PS4 save, (4) import into PS5 Saved Data (PS4), (5) boot SWRR → OPTIONS → HALL OF FAME (6) ConfigureServices 9026 beacon from PC, (7) run getpid p913_luac0re_getpid.lua probe for the first device-grade verification of Luac0re on 14.23
+- next_action: UPDATE BLOCKER workarounds prepared. Operator needs to: (1) turn off PS5 internet from Settings->Network, (2) clear the downloaded PUP from Control Center -> Downloads/Uploads -> Delete, (3) attempt USB save copy again while offline, (4) once Luac0re payload imports successfully into SWRR PS4 save data, KEEP OFFLINE for the Luac0re JIT lane (LAN-only 9026 beacon), (5) re-enable internet only when needed for cloud backup or scene material downloads — in which case the auto-update must still be off
 - open_risks: -
 - notes: -
 - observation: the p897 crash is itself a finding: nothing in the loader-audited surface prior to this has killed the loader from a plain gadget-chain mmap alone
