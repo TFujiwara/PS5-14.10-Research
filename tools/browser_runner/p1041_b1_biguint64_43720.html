@@ -64,6 +64,7 @@ var rt = canaryF64[0];
 var rtPres = (bitsOf(rt) === bitsOf(CANARY_D));
 bk('DAZ-BASE','canary in=0x' + bitsOf(CANARY_D) + ' out=0x' + bitsOf(rt) + (rtPres ? ' PRESERVED (typed copy passes bits)' : ' FLUSHED (DAZ eats this copy)'));
 
+function main(){
 // ==================== [1] 43720 trigger + reclaim control ====================
 function makeCanvas(){ var c = document.createElement('canvas'); c.width = 256; c.height = 256; return c; }
 var cvs = makeCanvas(), inner = null;
@@ -151,6 +152,8 @@ try{
 }catch(e){ bk('WEDGE2-EXC', String(e).slice(0, 90)); }
 
 bk('DONE','B1 complete');
+}
+try{ main(); }catch(e){ bk('MAIN-EXC', String(e).slice(0,120)); bk('DONE','aborted in main'); }
 // single-shot page: no navigation, no reload, no timer loops
 </script>
 </body>
