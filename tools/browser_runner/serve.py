@@ -321,7 +321,8 @@ class ProbeHandler(http.server.BaseHTTPRequestHandler):
             body = (b"<!DOCTYPE html><html><body style=color:#0f0 font-family:monospace>"
                     b"<h2>p921 - Kernelkatio v22.15c payload runner plan</h2>"
                     b"<ul>"
-                    b"<li><a href=/p1041_b1_biguint64_43720.html>B1 BigUint64Array 43720 read-companion + DAZ band (PRIORITY)</a></li>"
+                    b"<li><a href=/p1048_b5_smil_65341.html>B5 CVE-2026-65341 SVG SMIL repeatCount overflow (last open lane)</a></li>"
+                    b"<li><a href=/p1041_b1_biguint64_43720.html>B1 BigUint64Array 43720 read-companion + DAZ band (CLOSED: branch Z)</a></li>"
                     b"<li><a href=/p920b_event_channel_control.html>p920b event-channel control (VALID font - CLOSED: channel dead)</a></li>"
                     b"<li><a href=/p920_c313577_iterateclients.html>p920 CVE-2026-313577 - CLOSED NEGATIVE on device (reentries=0)</a></li>"
                     b"<li><a href=/p921_kernelkatio_starterkit.html>Kernelkatio v22.15c payload (size-ladder, CLOSED NEGATIVE 07 Dec)</a></li>"
@@ -373,6 +374,17 @@ class ProbeHandler(http.server.BaseHTTPRequestHandler):
         # 2026-12-07ag: B1 route - BigUint64Array 43720 read-companion + DAZ band
         if path == '/p1041_b1_biguint64_43720.html':
             body = (ROOT / 'p1041_b1_biguint64_43720.html').read_bytes()
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(body)
+            return
+
+        # 2026-12-07ah: B5 route - CVE-2026-65341 SVG SMIL repeatCount overflow
+        if path == '/p1048_b5_smil_65341.html':
+            body = (ROOT / 'p1048_b5_smil_65341.html').read_bytes()
             self.send_response(200)
             self.send_header('Content-Type', 'text/html; charset=utf-8')
             self.send_header('Content-Length', str(len(body)))
