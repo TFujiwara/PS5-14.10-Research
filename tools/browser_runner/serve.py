@@ -370,7 +370,13 @@ class ProbeHandler(http.server.BaseHTTPRequestHandler):
             return
 
         if path == '/p920_valid.ttf':
-            body = (ROOT / 'p920_valid.ttf').read_bytes()
+            # Primary: local p920_valid.ttf (Windows system-font copy, NOT committed,
+            # font licensing). Fallback: our committed f00_valid.ttf fuzzcase font so
+            # the control stays reproducible for anyone who clones the repo.
+            src = (ROOT / 'p920_valid.ttf')
+            if not src.exists():
+                src = ROOT / 'fuzzcases' / 'fonts' / 'f00_valid.ttf'
+            body = src.read_bytes()
             self.send_response(200)
             self.send_header('Content-Type', 'font/ttf')
             self.send_header('Content-Length', str(len(body)))
