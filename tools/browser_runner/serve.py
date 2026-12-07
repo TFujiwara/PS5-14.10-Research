@@ -321,7 +321,8 @@ class ProbeHandler(http.server.BaseHTTPRequestHandler):
             body = (b"<!DOCTYPE html><html><body style=color:#0f0 font-family:monospace>"
                     b"<h2>p921 - Kernelkatio v22.15c payload runner plan</h2>"
                     b"<ul>"
-                    b"<li><a href=/p920_c313577_iterateclients.html>p920 CVE-2026-313577 iterateClients re-entrant font driver</a></li>"
+                    b"<li><a href=/p920b_event_channel_control.html>p920b event-channel control (VALID font - decides p920 re-scope)</a></li>"
+                    b"<li><a href=/p920_c313577_iterateclients.html>p920 CVE-2026-313577 - CLOSED NEGATIVE on device (reentries=0)</a></li>"
                     b"<li><a href=/p921_kernelkatio_starterkit.html>Kernelkatio v22.15c payload (size-ladder, CLOSED NEGATIVE 07 Dec)</a></li>"
                     b"<li><a href=/p553_cve_2026_43720_public_poc_share.html>p553 43720 full public PoC reference</a></li>"
                     b"<li><a href=/p884_error_stack.html>p884 Error().stack deep-ret control</a></li>"
@@ -351,6 +352,27 @@ class ProbeHandler(http.server.BaseHTTPRequestHandler):
             body = (ROOT / 'p920_c313577_iterateclients.html').read_bytes()
             self.send_response(200)
             self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(body)
+            return
+
+        # 2026-12-07af: p920b route - FontFaceSet event-channel control (valid TTF)
+        if path == '/p920b_event_channel_control.html':
+            body = (ROOT / 'p920b_event_channel_control.html').read_bytes()
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(body)
+            return
+
+        if path == '/p920_valid.ttf':
+            body = (ROOT / 'p920_valid.ttf').read_bytes()
+            self.send_response(200)
+            self.send_header('Content-Type', 'font/ttf')
             self.send_header('Content-Length', str(len(body)))
             self.send_header('Cache-Control', 'no-store')
             self.end_headers()

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"><title>p920b FontFaceSet event-channel control</title></head>
+<body style="background:#000;color:#0f0;font-family:monospace;font-size:12px">
+<p>p920b — FontFaceSet event-channel control [14.23]<br>Decides: events stripped on JS-API loads vs valid-font events fire (then p920 negative re-scoped)</p>
+<div id="probe" style="font-family:'p920v'">p920b</div>
+<pre id="log"></pre>
+<script>
+(function(){
+function bk(tag,d){
+    var s = String(d).slice(0,170);
+    try{ fetch('/beacon/p920b-'+tag+'-'+encodeURIComponent(s)+'&t='+Date.now(), {keepalive:true}).catch(function(){}); }catch(e){}
+    try{ new Image().src='/beacon/p920bi-'+tag+'-'+encodeURIComponent(s)+'&t='+Date.now(); }catch(e){}
+    try{ document.getElementById('log').textContent += tag+' :: '+s+'\n'; }catch(e){}
+}
+var set = document.fonts;
+if (!set){ bk('ERR','no document.fonts'); return; }
+bk('BOOT','event-channel control start set.size='+set.size);
+
+// every set-level event, logged verbatim
+['loading','loadingerror','loadingdone','loadingfailed'].forEach(function(t){
+    try{
+        set.addEventListener(t, function(e){
+            var n = e.fontfaces ? e.fontfaces.length : -1;
+            bk('EVT-'+t,'fonts.length='+n+' set.size='+set.size);
+        });
+    }catch(e){ bk('EXC','listener '+t+' add: '+String(e).slice(0,60)); }
+});
+
+// F1: valid TTF from same-origin file — the canonical load cycle
+var f1 = new FontFace('p920v', 'url(/p920_valid.ttf)', {display:'block'});
+try{ set.add(f1); bk('ADD-F1','p920v added set.size='+set.size); }catch(e){ bk('EXC','add F1 '+String(e).slice(0,60)); }
+f1.load().then(function(ff){
+    bk('F1-LOAD','resolved status='+ff.status);
+    var probe = document.getElementById('probe');
+    probe.textContent = 'p920b valid font settled';
+    bk('F1-MEAS','w='+probe.getBoundingClientRect().width.toFixed(1));
+    stage2();
+}).catch(function(e){ bk('F1-LOAD','rejected '+String(e).slice(0,80)); stage2(); });
+
+// Stage2: delete-during-flight on a VALID face — the honest re-entrancy attempt
+// with a load cycle that actually runs (unlike the p920 invalid-data farm)
+function stage2(){
+    setTimeout(function(){
+        try{
+            var f2 = new FontFace('p920v2', 'url(/p920_valid.ttf)', {display:'block'});
+            set.add(f2);
+            var pr = f2.load();
+            try{ set.delete(f2); bk('STAGE2','F2 deleted mid-flight'); }catch(e){ bk('EXC','del F2 '+String(e).slice(0,60)); }
+            pr.then(function(ff){ bk('F2-LOAD','resolved status='+ff.status+' set.size='+set.size); finish(); })
+              .catch(function(e){ bk('F2-LOAD','rejected '+String(e).slice(0,80)); finish(); });
+            var probe = document.getElementById('probe');
+            probe.style.fontFamily = 'p920v2';
+            probe.getBoundingClientRect();
+        }catch(e){ bk('EXC','stage2 '+String(e).slice(0,80)); finish(); }
+    }, 250);
+}
+
+var n = 0;
+function finish(){
+    if (++n < 2) return;
+    bk('DONE','p920b complete set.size='+set.size);
+}
+})();
+</script>
+</body>
+</html>
