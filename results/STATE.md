@@ -9,9 +9,9 @@ were measured; they are measurements, not truths.
 - console: unknown  (run: state.py check --ip <addr>)
 - kernel_base: 0xFFFFFFFF90A00000..0xFFFFFFFF98BFFFFF (130 MB image, 2MB aligned, decode tool) + stub 0xFFFFFFFF80000000; slide +0x10A00000; measured 2026-12-04 08:38 boot (1199a/1199b/1199c, 1552 child probes, 512+528+512 all spawned)
 - kernel_base_measured: -
-- last_probe: SWRR-BLOCKED
+- last_probe: SWRR-BLOCKED-CLARIFY
 - active_question: -
-- next_action: SWRR BLOCKED for Luac0re second-userland because operator does not have PSN. Five paths were evaluated: (A) create a free PSN account on the console (5 min) and buy SWRR digital (~30 USD) — the straightforward path; (B) obtain the physical PS4 disc Limited Run Games CUSA03474 (expensive on secondary market, 8,500 copies printed, scene-driven price spike to -400); (C) borrow or family-share SWRR with a friend (PSN primary-console share, needs friend's consent); (D) abandon the Luac0re second-userland path and pivot to the remaining Tier-1 probes (p918 FontCascadeFonts, p920 iterateClients, BigUint64Array 43720 alias probe, SVG SMIL); (E) wait for the scene Jan-1 Jordy release or a community member to cross-verify the p2jb kernel-stage on 14.23 through someone else's console. The kernel-RW goal doesn't disappear if Luac0re is blocked — we just stay on the WebKit-side stage-6 stall, which all 5 benches (ours + TUFF + Kernelkatio + OGScriptKid + pastawithpesto) independently hit
+- next_action: SWRR-DIGITAL-OWNED-but-not-installed. Operator decision: (A1) temporarily re-enable network, disable 3-layer update-block, download SWRR, then immediately re-apply 3-layer block before running Luac0re (ONLY safe if Sony has not yet shipped 14.30/14.40 which would auto-pull during the download window — we monitor with the 3-layer as a tripwire), (A2) PS App Remote Install from phone (no console connection required at download time); (E) pivot to Tier-1 WebKit probes since external material or a friend's console with SWRR preinstalled is not available. Recommended: A1 first (5 min operation, low risk if 14.30/14.40 doesn't silently drop during the window), A2 second, then E if both fail
 - open_risks: -
 - notes: -
 - observation: the p897 crash is itself a finding: nothing in the loader-audited surface prior to this has killed the loader from a plain gadget-chain mmap alone
