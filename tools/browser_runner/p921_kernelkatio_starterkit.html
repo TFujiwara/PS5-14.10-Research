@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>KernelKatio Exploit Trigger v22.15c</title>
+    <style>
+        :root { --bg: #070913; --panel-bg: #0d1122; --pink: #ff2a75; --cyan: #19e6ff; --green: #38f28d; --text: #e6ecff; --border-cyan: rgba(25, 230, 255, 0.45); --border-pink: rgba(255, 42, 117, 0.45); }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background: radial-gradient(circle at top left, #121833 0%, var(--bg) 55%); color: var(--text); font-family: 'Courier New', monospace; padding: 20px; line-height: 1.5; display: flex; justify-content: center; }
+        .container { width: 100%; max-width: 800px; }
+        h1 { color: var(--pink); font-size: 2.5rem; line-height: 1.1; margin-bottom: 20px; text-shadow: 0 0 10px rgba(255, 42, 117, 0.5); }
+        h1 span { display: block; }
+        .panel { background: var(--panel-bg); border: 1.5px solid var(--border-cyan); border-radius: 12px; padding: 16px; margin-bottom: 16px; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5); }
+        .panel.pink-border { border-color: var(--border-pink); }
+        .header-row { display: flex; justify-content: space-between; align-items: center; color: var(--cyan); font-size: 0.9rem; margin-bottom: 10px; text-transform: uppercase; }
+        .progress-container { background: #1a2238; height: 8px; border-radius: 4px; margin-bottom: 10px; overflow: hidden; }
+        .progress-bar-cyan { height: 100%; width: 0%; background: var(--cyan); transition: width 0.3s; }
+        .progress-bar-purple { height: 100%; width: 100%; background: #8a2be2; }
+        .waveform { height: 40px; background: #000; border: 1px solid #1a2238; border-radius: 6px; margin-top: 5px; position: relative; overflow: hidden; }
+        .status-text { color: var(--cyan); font-size: 1.1rem; margin-bottom: 5px; }
+        .status-sub { color: var(--text); font-size: 0.85rem; opacity: 0.8; }
+        .log-header { display: flex; justify-content: space-between; color: var(--cyan); margin-bottom: 15px; border-bottom: 1px solid rgba(25, 230, 255, 0.2); padding-bottom: 10px; }
+        #system-log { font-size: 0.85rem; color: #8fa0c9; height: 350px; overflow-y: auto; white-space: pre-wrap; }
+        .log-time { color: var(--text); opacity: 0.7; }
+        .log-ok { color: var(--green); }
+        .log-err { color: var(--pink); }
+        .log-info { color: var(--cyan); }
+        .log-jackpot { color: var(--pink); font-weight: bold; font-size: 1.1rem; }
+        .credits { text-align: center; color: var(--pink); font-size: 0.9rem; margin-top: 20px; }
+        .url { color: var(--cyan); margin-top: 10px; display: block; text-decoration: none; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1><span>KernelKatio</span><span>Exploit</span><span>Trigger</span><span>v22.15c</span></h1>
+    <div class="panel">
+        <div class="header-row"><span>AVAILABILITY</span><span id="avail-time">0s</span></div>
+        <div style="color: var(--text); opacity: 0.8; font-size: 0.85rem; margin-bottom: 10px;">Probe Slot // 14.22/14.23</div>
+        <div class="progress-container"><div class="progress-bar-cyan" id="avail-bar"></div></div>
+        <div class="header-row" style="margin-top: 15px;"><span>LOG-BUFFER</span></div>
+        <div class="progress-container"><div class="progress-bar-purple"></div></div>
+        <div class="waveform"></div>
+    </div>
+    <div class="panel pink-border">
+        <div class="status-text" id="status-text">Status: Initializing...</div>
+        <div class="status-sub" id="status-sub">ArrayBuffer Size-Class Matching</div>
+    </div>
+    <div class="panel">
+        <div class="log-header"><span>System Log</span><span style="opacity: 0.5;">CYBERTELEMETRY-ERRORS: 0</span></div>
+        <div id="system-log"></div>
+    </div>
+    <div class="credits">Bench-repacked by KernelKatio | original bench credit:<br><span style="color: var(--pink);">p553-p919 Tier-1 bench @ TFujiwara/PS5-14.10-Research</span></div>
+</div>
+<script>
+    var out = document.body;
+    function bk(tag,d){
+        // bench law beacon: fetch-keepalive + Image fallback
+        try{ fetch('/beacon/p921-'+tag+'-'+encodeURIComponent(d)+'&t='+Date.now(), {keepalive:true}); }catch(e){}
+        try{ new Image().src='/beacon/p921i-'+tag+'-'+encodeURIComponent(d)+'&t='+Date.now(); }catch(e){}
+        try{ if (logUI) logUI(tag + ' :: ' + d, 'info'); }catch(e){}
+    }
+    const logContainer = document.getElementById("system-log");
+    const statusText = document.getElementById("status-text");
+    const statusSub = document.getElementById("status-sub");
+    const availBar = document.getElementById("avail-bar");
+    const availTime = document.getElementById("avail-time");
+    
+    let startTime = performance.now();
+    setInterval(() => { availTime.innerText = ((performance.now() - startTime) / 1000).toFixed(0) + "s"; }, 1000);
+    
+    function getTimestamp() { const now = new Date(); return `[${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}:${now.getSeconds().toString().padStart(2, '0')}]`; }
+    
+    function logUI(msg, type = "info") {
+        const row = document.createElement("div");
+        let colorClass = "log-info";
+        if (type === "ok") colorClass = "log-ok"; if (type === "err") colorClass = "log-err"; if (type === "jackpot") colorClass = "log-jackpot";
+        row.innerHTML = `<span class="log-time">${getTimestamp()}</span> <span class="${colorClass}">${msg}</span>`;
+        logContainer.appendChild(row); logContainer.scrollTop = logContainer.scrollHeight;
+    }
+    
+    function setStatus(text, sub, isError = false) {
+        statusText.innerText = text; statusText.style.color = isError ? "var(--pink)" : "var(--cyan)"; statusSub.innerText = sub;
+    }
+
+    const sizes = [64, 128, 256, 512, 1024, 2048, 4096];
+    const urlParams = new URLSearchParams(window.location.search);
+    let currentIdx = parseInt(urlParams.get('idx') || 0);
+
+    logUI("System Log initialized...", "info");
+    logUI("--- ARRAYBUFFER SIZE-CLASS SCAN v22.15c ---", "info");
+    bk('BOOT', 'Kernelkatio v22.15c size-class bench launch');
+    bk('SIZE', 'current size idx=' + currentIdx + ' targetBytes=' + sizes[currentIdx]);
+
+    if (currentIdx >= sizes.length) {
+        logUI("[!] URL index out of bounds. Resetting to 0 and restarting...", "info");
+        bk('RESET', 'idx out of bounds, starting over');
+        currentIdx = 0;
+    }
+
+    let targetSize = sizes[currentIdx];
+    
+    availBar.style.width = (((currentIdx + 1) / sizes.length) * 100) + "%";
+    setStatus("Status: Testing " + targetSize + " Bytes", "Attempt " + (currentIdx + 1) + " of " + sizes.length);
+    logUI("=== TESTING ARRAYBUFFER SIZE: " + targetSize + " Bytes ===", "jackpot");
+
+    setTimeout(() => {
+        try {
+            let outer = document.createElement('canvas'); outer.width = 128; outer.height = 128;
+            let inner_canvas = document.createElement('canvas'); let inner_ctx = inner_canvas.getContext('2d');
+            bk('TRIGGER', 'canvas outer 128x128 + getContext("2d") inner ready');
+            
+            var spray_arr = []; 
+            var obj_arr = [];
+            
+            for (let i = 0; i < 64; i++) { 
+                let buf = new ArrayBuffer(targetSize);
+                let view = new Uint32Array(buf);
+                view[0] = 0x41414141;
+                spray_arr.push(buf); 
+            }
+            bk('SPRAY', '64 ArrayBuffers of ' + targetSize + ' bytes 																sprayed with marker 0x41414141');
+            
+            for (let i = 0; i < 64; i++) { obj_arr.push({canary: 0x1337}); }
+            bk('CANARY', '64 JS objects with canary 0x1337 armed');
+            
+            inner_ctx.lineWidth = 10; inner_ctx.scale(2, 1);
+            bk('STATE', 'canvas ctx state manipulated (lineWidth=10, scale 2,1)');
+
+            let test_obj = { magic: 0x1337 }; obj_arr[0] = test_obj;
+            
+            let leaked_view = new Uint32Array(spray_arr[0]);
+            let leaked_hex = "0x" + leaked_view[0].toString(16).padStart(8, '0');
+            bk('READBACK', 'first qword readback = ' + leaked_hex);
+
+            if (leaked_hex !== "0x41414141" && leaked_hex !== "0x00000000") {
+                logUI("[+] !!! JACKPOT !!! CORRUPTION DETECTED WITH SIZE " + targetSize, "jackpot");
+                logUI("[+] LEAKED HEX: " + leaked_hex, "jackpot");
+                setStatus("Status: SUCCESS", "Leak at size " + targetSize);
+                bk('JACKPOT', 'positive leak detected! Value: ' + leaked_hex + ' at buffer size ' + targetSize);
+            } else {
+                logUI("Canary failed (Returns " + leaked_hex + ").", "err");
+                setStatus("Status: Failed", "Loading next size...", true);
+                bk('FAIL', 'size ' + targetSize + ' no leak — readback ' + leaked_hex + ' as expected');
+                let nextIdx = currentIdx + 1;
+                setTimeout(() => { 
+                    window.location.href = "?idx=" + nextIdx + "&nocache=" + Date.now(); 
+                }, 1500);
+            }
+        } catch(e) { logUI("FATAL ERROR: " + e.message, "err"); bk('ERR', String(e).slice(0,60)); }
+    }, 500);
+</script>
+</body>
+</html>

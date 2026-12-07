@@ -316,10 +316,17 @@ class ProbeHandler(http.server.BaseHTTPRequestHandler):
         # 2026-12-04aa: p917 hub - CVE-2026-112697 CSSStyleSheet fan-out UAF
         # 2026-12-04ab: p918 hub - CVE-2026-112640 FontCascadeFonts non-worker trigger
         # 2026-12-04ac: p919 hub - Kernelkatio 46341 canvas overflow (hardened)
+        # 2026-12-07ad: p921 hub - Kernelkatio v22.15c StarterKit payload
         if path in ('/', '/index.html'):
-            body = (b"<!DOCTYPE html><html><body style=color:#0f0>"
-                    b"p919 kernelkatio canvas of<br>"
-                    b"<iframe src='/p919_kernelkatio_canvas.html' width='100%' height='900' style='border:1px solid #444'></iframe>"
+            body = (b"<!DOCTYPE html><html><body style=color:#0f0 font-family:monospace>"
+                    b"<h2>p921 - Kernelkatio v22.15c payload runner plan</h2>"
+                    b"<ul>"
+                    b"<li><a href=/p921_kernelkatio_starterkit.html>Kernelkatio v22.15c payload (size-ladder 64..4096 B)</a></li>"
+                    b"<li><a href=/p553_cve_2026_43720_public_poc_share.html>p553 43720 full public PoC reference</a></li>"
+                    b"<li><a href=/p884_error_stack.html>p884 Error().stack deep-ret control</a></li>"
+                    b"</ul>"
+                    b"<p>ps5 side note: each size-class case is wrapped in the bench beacon law;</p>"
+                    b"<p>Kernelkatio payload auto-paginates to next ?idx=N via window.location.replace.</p>"
                     b"</body></html>")
             self.send_response(200)
             self.send_header('Content-Type', 'text/html; charset=utf-8')
@@ -328,6 +335,16 @@ class ProbeHandler(http.server.BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(body)
             return
+        if path == '/p921_kernelkatio_starterkit.html':
+            body = (ROOT / 'p921_kernelkatio_starterkit.html').read_bytes()
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(body)
+            return
+
         if path == '/p919_kernelkatio_canvas.html':
             body = (ROOT / 'p919_kernelkatio_canvas.html').read_bytes()
             self.send_response(200)
