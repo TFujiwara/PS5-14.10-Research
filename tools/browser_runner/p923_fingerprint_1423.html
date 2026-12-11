@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"><title>p923 WebKit 14.23 build fingerprint + reuse-decision census</title></head>
+<body style="background:#000;color:#0f0;font-family:monospace;font-size:12px">
+<pre id="probe">p923 booting…</pre>
+<script>
+// ============================================================================
+// p923 — Phase A: decide whether the upstream 14.10 offsets can be reused verbatim
+// for 14.23. Everything here is read-only / zero-trigger: census of the features
+// and behavior fingerprints that both benches have shown to track the WebKit
+// build family. The chain gate, not the chain itself.
+//
+// prior art:
+//   p659-p660 (14.10): cutoff fingerprint via API presence (TransformStream,
+//     RAB, Set.union, RegExp.v present; Wasm/SAB/ClipboardItem/Temporal absent)
+//   p601/p605 + B1 INFO: Wasm OFF, SAB OFF, DFg/FTL OFF, LLInt only
+//   p617/p625: desynchronized-getter re-entry — the arw.js UAF family engine
+//   upstream exploit/firmware/offsets/14.10.js: wk_* gadget set to reuse
+//
+// Decision table this page answers (one beacon per verdict, no ambiguous logs):
+//   A: UA + feature census identical to 14.10-era baseline -> offsets candidate
+//      = copy 14.10 verbatim; proceed to Phase B geometry calibration.
+//   B: any census row differs -> offsets derive from the console's own PUP
+//      (Phase A2: dump + REA) before anything runs.
+// ============================================================================
+'use strict';
+var LOG = document.getElementById('probe');
+function bk(tag, d){
+  var s = String(d === undefined ? '' : d).slice(0, 150);
+  try{ fetch('/beacon/P923-'+tag+'-'+encodeURIComponent(s)+'&t='+Date.now(), {keepalive:true}).catch(function(){}); }catch(e){}
+  try{ new Image().src='/beacon/P923i-'+tag+'-'+encodeURIComponent(s)+'&t='+Date.now(); }catch(e){}
+  LOG.textContent += tag+' :: '+s+'\n';
+}
+
+function main(){
+  bk('BOOT','ua=' + navigator.userAgent);
+  bk('UA-NATIVE','locale=' + navigator.language + ' hw=' + (navigator.hardwareConcurrency||'?') + ' mem=' + (navigator.deviceMemory||'?'));
+
+  // ---- census: the feature vectors both benches used for the cutoff law ----
+  var rows = [];
+  function has(name, probe){ var v = 'x'; try{ v = probe(); }catch(e){ v = 'E'; } rows.push(name + '=' + v); }
+  has('wasm', function(){ return typeof WebAssembly; });
+  has('sab', function(){ return typeof SharedArrayBuffer; });
+  has('rab', function(){ return typeof ArrayBuffer.prototype.resize; });
+  has('ts', function(){ return typeof TransformStream; });
+  has('setunion', function(){ return typeof Set.prototype.union; });
+  has('regexpv', function(){ return typeof RegExp.prototype[Symbol.match]; });
+  has('temporal', function(){ return typeof Temporal; });
+  has('clipboarditem', function(){ return typeof ClipboardItem; });
+  has('fontface', function(){ return typeof FontFace; });
+  has('fontfaceset', function(){ return typeof FontFaceSet; });
+  has('canvasbd', function(){ return ('bitmaprenderer' in document.createElement('canvas')) || typeof document.createElement('canvas').getContext === 'function'; });
+  has('resizablebuf', function(){ try { new ArrayBuffer(8, {maxByteLength: 64}); return 'ok'; } catch(e){ return 'E'; } });
+  has('structuredclone', function(){ return typeof structuredClone; });
+  has('bigint64', function(){ return typeof BigUint64Array; });
+  has('worker', function(){ return typeof Worker; });
+  has('weakref', function(){ return typeof WeakRef; });
+  has('offscreen', function(){ return typeof OffscreenCanvas; });
+  has('webgl', function(){ return typeof WebGLRenderingContext; });
+  has('webrtc', function(){ return typeof RTCPeerConnection; });
+  has('indexeddb', function(){ return typeof indexedDB; });
+  has('mediasource', function(){ return typeof MediaSource; });
+  has('webcodecs', function(){ return typeof VideoDecoder; });
+  has('smil', function(){ var s = document.createElementNS('http://www.w3.org/2000/svg','animate'); return s ? typeof s.setCurrentTime; });
+  var census = rows.join(' ');
+  bk('CENSUS', census);
+
+  // ---- behavior fingerprint 1: RAB resize actually resizes (vs option parsed) ----
+  try{
+    var ab = new ArrayBuffer(8, {maxByteLength: 1024});
+    ab.resize(64);
+    bk('RAB-RESIZE','ok len=' + ab.byteLength);
+  }catch(e){ bk('RAB-RESIZE','E ' + String(e && e.name)); }
+
+  // ---- behavior fingerprint 2: numeric state precision census (DAZ-era marker) ----
+  try{
+    var c = document.createElement('canvas'); var x = c.getContext('2d');
+    var denorm = (function(){ var f = new Float64Array(1); var u = new Uint32Array(f.buffer); u[0] = 0xA1B2C3D5; u[1] = 0x00010000; return f[0]; })();
+    x.setTransform(denorm, 2, 3, 4, 5, 6);
+    var t = x.getTransform();
+    var f64b = new Float64Array(1); var u32b = new Uint32Array(f64b.buffer);
+    f64b[0] = t.a; bk('DAZ-MARK','a-hi=0x' + (u32b[1]>>>0).toString(16) + ' (00010000=input passed; 0=flushed)');
+  }catch(e){ bk('DAZ-MARK','E ' + String(e && e.name)); }
+
+  // ---- behavior fingerprint 3: error-face closure (fork guard fingerprint) -----
+  try{
+    var s = document.createElement('style');
+    s.textContent = '@font-face{font-family:p923f;src:url(data:font/woff2,AA)}';
+    document.head.appendChild(s);
+    var sheet = new CSSStyleSheet();
+    bk('SHEET-OK','constructable+adoptable=' + (sheet && typeof sheet.replaceSync));
+  }catch(e){ bk('SHEET-OK','E ' + String(e && e.name)); }
+
+  // ---- verdict beacon: compare to 14.10-era baseline rows (p660 tables) ----
+  // baseline TRUE rows: wasm=undefined, sab=undefined, rab=function, ts=function,
+  // setunion=function, fontface=function, worker=function, webgl=undefined,
+  // webrtc=undefined, mediasource=function, webcodecs=undefined
+  var baseline = { wasm:'undefined', sab:'undefined', rab:'function', ts:'function', setunion:'function', fontface:'function', worker:'function', webgl:'undefined', webrtc:'undefined', mediasource:'function', webcodecs:'undefined' };
+  var diffs = [];
+  for (var k in baseline){
+    var got = null;
+    for (var i = 0; i < rows.length; i++){ if (rows[i].indexOf(k + '=') === 0) got = rows[i].split('=')[1]; }
+    if (got !== baseline[k]) diffs.push(k + ':' + got);
+  }
+  if (diffs.length === 0) bk('MATCH','14.10-era census identical — offsets/14.23.js candidate = copy 14.10 verbatim (Phase B next)');
+  else bk('DIFF','rows differ from 14.10 baseline: ' + diffs.join(','));
+
+  bk('DONE','p923 complete — mouse nothing else, read beacons');
+}
+try{ main(); }catch(e){ bk('MAIN-EXC', String(e).slice(0,120)); bk('DONE','aborted'); }
+</script>
+</body>
+</html>
