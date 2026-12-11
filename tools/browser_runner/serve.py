@@ -321,7 +321,7 @@ class ProbeHandler(http.server.BaseHTTPRequestHandler):
             body = (b"<!DOCTYPE html><html><body style=color:#0f0 font-family:monospace>"
                     b"<h2>p921 - Kernelkatio v22.15c payload runner plan</h2>"
                     b"<ul>"
-                    b"<li><a href=/p924_walk_1423.html?preset=1>p924 walk-forge 14.23 (addrof/VP leak walk — p691 fixture unchanged)</a></li>"
+                    b"<li><a href=/p924_walk_1423.html>p924 walk-forge 14.23 (addrof/VP leak walk - p691 fixture unchanged)</a></li>"
                     b"<li><a href=/p1048_b5_smil_65341.html>B5 CVE-2026-65341 SVG SMIL repeatCount overflow (last open lane)</a></li>"
                     b"<li><a href=/p1041_b1_biguint64_43720.html>B1 BigUint64Array 43720 read-companion + DAZ band (CLOSED: branch Z)</a></li>"
                     b"<li><a href=/p920b_event_channel_control.html>p920b event-channel control (VALID font - CLOSED: channel dead)</a></li>"
