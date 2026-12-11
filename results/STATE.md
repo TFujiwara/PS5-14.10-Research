@@ -9,9 +9,9 @@ were measured; they are measurements, not truths.
 - console: unknown  (run: state.py check --ip <addr>)
 - kernel_base: 0xFFFFFFFF90A00000..0xFFFFFFFF98BFFFFF (130 MB image, 2MB aligned, decode tool) + stub 0xFFFFFFFF80000000; slide +0x10A00000; measured 2026-12-04 08:38 boot (1199a/1199b/1199c, 1552 child probes, 512+528+512 all spawned)
 - kernel_base_measured: -
-- last_probe: UPSTREAM-CAL
+- last_probe: P923-PREP
 - active_question: -
-- next_action: UPSTREAM-CAL banked: upstream chain ingested, enablement gate = create exploit/firmware/{offsets,calibration}/14.23.js + widen host.py regex. Calibration plan for the operator: Phase A 1 click p923-page (WebKIt build fingerprint: UA + typeof census + a few probe beacons) to decide if 14.23 WebKit binary == 14.10 build (then copy offsets 14.10 verbatim into 14.23); Phase B heuristic bench run from THEIR host (or our serve proxy) at 8443 with auth tokens on our own 14.23 console, sweep early_string_idx/early_dash_idx around (1523,1537)/(1527,1541) start candidates from 14.10 values until winner_anchor matches; Phase C device-grade run with 8-point stability recipe; then their P884 kernel payload stage; kernel R/W still open everywhere. Next concrete step: draft the 14.23 offsets+calibration files + host regex patch + the Phase-A fingerprint page
+- next_action: P923-PREP: operator clicks p923 fingerprint page on device, pastes the beacons; then (MATCH path) we copy溃疡14.10 offsets verbatim into exploit/firmware/offsets/14.23.js + placeholder calibration and patch the host.py regex (14.00|14.10|14.23) — Phase B geometry bench on the 14.23 console with their own host.py 8443 or our serve.py proxy; (DIFF path) derive offsets from operator's own PUP via REA before anything runs. Note: upstream calibration Phase Bench discipline: 30 fires max/day, 30s spacing, fresh Settings close per fire (their STATUS recipe). This is the enablement gate that must land before the upstream chain runs on our bench
 - open_risks: -
 - notes: -
 - observation: the p897 crash is itself a finding: nothing in the loader-audited surface prior to this has killed the loader from a plain gadget-chain mmap alone
