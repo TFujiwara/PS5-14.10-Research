@@ -61,7 +61,7 @@ function main(){
   has('indexeddb', function(){ return typeof indexedDB; });
   has('mediasource', function(){ return typeof MediaSource; });
   has('webcodecs', function(){ return typeof VideoDecoder; });
-  has('smil', function(){ var s = document.createElementNS('http://www.w3.org/2000/svg','animate'); return s ? typeof s.setCurrentTime; });
+  has('smil', function(){ var s = document.createElementNS('http://www.w3.org/2000/svg','animate'); return s && typeof s.setCurrentTime; });
   var census = rows.join(' ');
   bk('CENSUS', census);
 
