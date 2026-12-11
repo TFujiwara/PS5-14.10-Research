@@ -9,9 +9,9 @@ were measured; they are measurements, not truths.
 - console: unknown  (run: state.py check --ip <addr>)
 - kernel_base: 0xFFFFFFFF90A00000..0xFFFFFFFF98BFFFFF (130 MB image, 2MB aligned, decode tool) + stub 0xFFFFFFFF80000000; slide +0x10A00000; measured 2026-12-04 08:38 boot (1199a/1199b/1199c, 1552 child probes, 512+528+512 all spawned)
 - kernel_base_measured: -
-- last_probe: P923-PREP
+- last_probe: ENABLE-14.23
 - active_question: -
-- next_action: P923-PREP: operator clicks p923 fingerprint page on device, pastes the beacons; then (MATCH path) we copy溃疡14.10 offsets verbatim into exploit/firmware/offsets/14.23.js + placeholder calibration and patch the host.py regex (14.00|14.10|14.23) — Phase B geometry bench on the 14.23 console with their own host.py 8443 or our serve.py proxy; (DIFF path) derive offsets from operator's own PUP via REA before anything runs. Note: upstream calibration Phase Bench discipline: 30 fires max/day, 30s spacing, fresh Settings close per fire (their STATUS recipe). This is the enablement gate that must land before the upstream chain runs on our bench
+- next_action: ENABLE-14.23: operator Phase-B bench from the upstream host. Concrete command sequence (from E:\Proyectos\WIP\PS5-1410\V14-research\exploit): (1) python host\host.py --port 8443 --ip 192.168.0.70 --log (DNS needs the manuals.playstation.net hijack like our serve.py); (2) PS5 DNS primary = 192.168.0.70, open User's Guide; (3) page /document/en/ps5/ loads main.js -> offsets 14.23 -> calibration -> arw.js; first fire: watch for VERDICT/geometry drift beacons; sweep calibration indices if drift. Success = PID verdict; then kernel chain follows. NOTE: their host.py serves /document/en/ps5/ directly — our serve.py DNS hijack + their host can coexist ONLY if ports dont clash (our 443 vs their 8443). Use THEIR host for Phase B/C: it snapshots, tokens, JSONL history all integrated. Operator should confirm way before firing the first payload run
 - open_risks: -
 - notes: -
 - observation: the p897 crash is itself a finding: nothing in the loader-audited surface prior to this has killed the loader from a plain gadget-chain mmap alone
