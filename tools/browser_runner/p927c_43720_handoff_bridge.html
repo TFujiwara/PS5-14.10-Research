@@ -61,12 +61,12 @@ async function main(){
   bk('BOOT','ua=' + navigator.userAgent.slice(0,52));
 
   // ---- load upstream core + native stack (no arw.js) ----
-  await load_script('https://192.168.0.70:8443/document/en/ps5/src/core.js');
+  await load_script('/document/en/ps5/src/core.js');
   logger.init();
-  bk('CORE','loaded x1 (upstream host :8443 — cross-origin script lane)');
-  await load_script('https://192.168.0.70:8443/document/en/ps5/src/firmware/offsets/14.23.js');
-  await load_script('https://192.168.0.70:8443/document/en/ps5/src/firmware/calibration/14.23.js');
-  await load_script('https://192.168.0.70:8443/document/en/ps5/src/firmware/impl.js');
+  bk('CORE','loaded x1 (bridged V14 tree via serve.py — cross-origin script lane)');
+  await load_script('/document/en/ps5/src/firmware/offsets/14.23.js');
+  await load_script('/document/en/ps5/src/firmware/calibration/14.23.js');
+  await load_script('/document/en/ps5/src/firmware/impl.js');
   bk('FW','offsets+calibration+impl loaded (fw=' + OFFSETS.firmware + ')');
 
   // ---- R1: 43720 alias (p553 trigger + P840 alias lock) ----
