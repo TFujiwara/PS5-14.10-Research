@@ -338,7 +338,8 @@ class ProbeHandler(http.server.BaseHTTPRequestHandler):
             body = (b"<!DOCTYPE html><html><body style=color:#0f0 font-family:monospace>"
                     b"<h2>p921 - Kernelkatio v22.15c payload runner plan</h2>"
                     b"<ul>"
-                    b"<li><a href=/p927c_43720_handoff_bridge.html>p927c 43720-arm handoff bridge (option-B rung 1 - 6-field validation)</a></li>"
+                    b"<li><a href=/p927d_43720_rung2_real.html>p927d rung-2 real boot_native_stage (first real gate identification)</a></li>"
+                    b"<li><a href=/p927c_43720_handoff_bridge.html>p927c 43720-arm handoff bridge (rung-1 PASSED 3/3)</a></li>"
                     b"<li><a href=/p926b_forged_null_walk_v2.html>p926b forged walk V2 (CLOSED: 0/64 rung-1 negative)</a></li>"
                     b"<li><a href=/p926_forged_null_walk.html>p926 forged-null walk v1 (missing load driver - superseded)</a></li>"
                     b"<li><a href=/p923_fingerprint_1423.html>p923 WebKit 14.23 build fingerprint + reuse-decision census (Phase A)</a></li>"
@@ -396,6 +397,17 @@ class ProbeHandler(http.server.BaseHTTPRequestHandler):
         # 2026-12-07ag: B1 route - BigUint64Array 43720 read-companion + DAZ band
         if path == '/p1041_b1_biguint64_43720.html':
             body = (ROOT / 'p1041_b1_biguint64_43720.html').read_bytes()
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(body)
+            return
+
+        # 2026-12-12ao: p927d route - 43720-arm rung-2 (real boot_native_stage attempt)
+        if path == '/p927d_43720_rung2_real.html':
+            body = (ROOT / 'p927d_43720_rung2_real.html').read_bytes()
             self.send_response(200)
             self.send_header('Content-Type', 'text/html; charset=utf-8')
             self.send_header('Content-Length', str(len(body)))
