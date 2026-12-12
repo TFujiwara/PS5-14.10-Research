@@ -9,9 +9,9 @@ were measured; they are measurements, not truths.
 - console: unknown  (run: state.py check --ip <addr>)
 - kernel_base: 0xFFFFFFFF90A00000..0xFFFFFFFF98BFFFFF (130 MB image, 2MB aligned, decode tool) + stub 0xFFFFFFFF80000000; slide +0x10A00000; measured 2026-12-04 08:38 boot (1199a/1199b/1199c, 1552 child probes, 512+528+512 all spawned)
 - kernel_base_measured: -
-- last_probe: P927D-GATE4
+- last_probe: P927D-GATE5
 - active_question: -
-- next_action: P927D-GATE4 banked: author p927d-v3 = stub payload.js (poc_run returns null) served at /document/en/ps5/src/poc/payload.js (backup the original), rerun p927d — boot stage should then walk resolve_kernel/locate_stage with only handoff+targets and either reach the pivot attempt or expose the next REAL gate (module needs). The module address chain (read_client_module cross-check) still gates everything upstream of the pivot - expect it to throw there unless the synthetic weak_face happens to pass (unlikely)
+- next_action: P927D-GATE5 banked: reload Guide -> p927d. Expected next gates: read_client_module cross-check (the deep real gate) OR later stage machinery steps. Track STAGE_GATE name per run
 - open_risks: -
 - notes: -
 - observation: the p897 crash is itself a finding: nothing in the loader-audited surface prior to this has killed the loader from a plain gadget-chain mmap alone
