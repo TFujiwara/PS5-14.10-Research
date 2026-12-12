@@ -261,6 +261,23 @@ class ProbeHandler(http.server.BaseHTTPRequestHandler):
         path = parsed.path
 
         if path.startswith('/document/') and '/ps5/' in path:
+            # 2026-12-12an: upstream-stack bridge — V14-research document tree first,
+            # then fall back to the legacy probe rewrite (N25 law).
+            suffix0 = path.split('/ps5/', 1)[1]
+            cand = (ROOT / '..' / '..' / '..' / 'V14-research' / 'exploit' / 'host' / 'document' / 'en' / 'ps5').resolve() / suffix0
+            try:
+                if cand.is_file():
+                    body = cand.read_bytes()
+                    ctype = 'application/javascript; charset=utf-8' if suffix0.endswith('.js') else 'text/html; charset=utf-8'
+                    self.send_response(200)
+                    self.send_header('Content-Type', ctype)
+                    self.send_header('Content-Length', str(len(body)))
+                    self.send_header('Cache-Control', 'no-store')
+                    self.end_headers()
+                    self.wfile.write(body)
+                    return
+            except OSError:
+                pass
             suffix = path.split('/ps5/', 1)[1]
             path = '/' + suffix
 
