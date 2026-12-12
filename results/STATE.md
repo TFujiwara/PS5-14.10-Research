@@ -9,9 +9,9 @@ were measured; they are measurements, not truths.
 - console: unknown  (run: state.py check --ip <addr>)
 - kernel_base: 0xFFFFFFFF90A00000..0xFFFFFFFF98BFFFFF (130 MB image, 2MB aligned, decode tool) + stub 0xFFFFFFFF80000000; slide +0x10A00000; measured 2026-12-04 08:38 boot (1199a/1199b/1199c, 1552 child probes, 512+528+512 all spawned)
 - kernel_base_measured: -
-- last_probe: P927D-GATE5
+- last_probe: P927D-CLOSE
 - active_question: -
-- next_action: P927D-GATE5 banked: reload Guide -> p927d. Expected next gates: read_client_module cross-check (the deep real gate) OR later stage machinery steps. Track STAGE_GATE name per run
+- next_action: P927D-CLOSE banked: campaign verdict for 14.23 userland = structural close under current measured bug classes. Post the rung-2 close to issue #77 (their chain stage-2 + our rung-2 gate map converge on the SAME conclusion from independent benches). Then: (1) watch upstream for 14.2x leak lanes; (2) watch scene (Jordy Jan-1, kernel-stage material); (3) keep the bench standing - all infrastructure (certs/fakedns/tree/14.23 firmware) persists for any future stage-2 attempt
 - open_risks: -
 - notes: -
 - observation: the p897 crash is itself a finding: nothing in the loader-audited surface prior to this has killed the loader from a plain gadget-chain mmap alone
