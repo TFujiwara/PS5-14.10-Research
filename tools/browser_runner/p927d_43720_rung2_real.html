@@ -96,6 +96,8 @@ async function main(){
 
   // ---- ATTTEMPT: real boot_native_stage ----
   try{
+    await load_script('/document/en/ps5/src/native/arena.js');
+    bk('ARENAJS','loaded (HEAP_OFFSET, STAGE_SIZE arena globals)');
     await load_script('/document/en/ps5/src/native/boot.js');
     bk('BOOTJS','loaded (globals: boot_native_stage, read_client_module, locate_stage, resolve_kernel)');
     bk('ATTEMPT','calling boot_native_stage(handoff) — first real dependency gate');
