@@ -84,27 +84,18 @@ async function main(){
   if (!inner || inner === outer) throw new Error('T1_FAIL armed=' + armed);
   bk('T1','desync OK');
 
-  var N = 80, pair = null;
+  var N = 80, ctxs = [];
   for (var i = 0; i < N; i++){
     var s = makeCanvas(256, 256); var c = s.getContext('2d');
     c.setTransform(3.0 + i, 1, 1, 1, 1, 1);
-    if (!pair && inner){
-      // keep a reference to candidate pair contexts
-    }
-    pair = pair || { ctx: c, idx: i };
+    ctxs.push(c);
   }
-  for (i = 0; i < N; i++) { /* markers below */ }
-  var sprays = [];
-  for (i = 0; i < N; i++){
-    var s2 = makeCanvas(256, 256); var c2 = s2.getContext('2d');
-    c2.lineWidth = 1000 + i;
-    sprays.push({ ctx: c2, idx: i });
-  }
+  for (i = 0; i < N; i++) ctxs[i].lineWidth = 1000 + i;
   var lw = inner.lineWidth;
   var ai = Math.round(lw) - 1000;
   if (!(ai >= 0 && ai < N)) throw new Error('ALIAS_MISS lw=' + lw);
-  var aliasCtx = sprays[ai].ctx;
-  bk('ALIAS','locked at spray[' + ai + '] (harness law)');
+  var aliasCtx = ctxs[ai];
+  bk('ALIAS','locked at spray[' + ai + '] (single-pool marker law — B1/P840)');
 
   // ---- R2: W2 readback through the alias (+0x68 via matrix channel f?) ----
   // 43720 state fields are doubles; p656 law read W2 by writing a known marker
