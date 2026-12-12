@@ -58,6 +58,16 @@ async function main(){
   await load_script('/document/en/ps5/src/firmware/impl.js');
   bk('FW','fw=' + OFFSETS.firmware + ' calibrated=' + OFFSETS.calibrated);
 
+  // ---- arw.js compat layer: load arw.js for its GLOBALS without arw_main run ----
+  // arw.js defines font_sets/snapshot_carrier/beacon/pack_read_graph/verdict/
+  // FAKE_PROPERTIES/OFFSET helpers — 37 globals boot.js depends on. It only
+  // EXECUTES via main.js's explicit arw_main() call; main.js is not loaded on
+  // this page, so loading arw.js provides the globals with zero auto-run.
+  try{
+    await load_script('/document/en/ps5/src/webkit/arw.js');
+    bk('ARWJS','37 globals loaded w/o arw_main (font_sets/beacon/verdict/carrier machinery)');
+  }catch(e){ throw new Error('ARWJS load fail: ' + String(e && e.message)); }
+
   // ---- alias lock (rung-1 proven law) ----
   function makeCanvas(w, h){ var c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
   var cvs = makeCanvas(256, 256); document.body.appendChild(cvs);
