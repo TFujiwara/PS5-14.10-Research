@@ -1158,6 +1158,25 @@ class ProbeHandler(http.server.BaseHTTPRequestHandler):
                     self.wfile.write(data)
                     return
 
+        if path.startswith('/src/'):
+            # 2026-12-12ao: boot_native_stage loads 'src/poc/payload.js' RELATIVE to
+            # the page (no /document prefix after the guide rewrite) — map /src/<x>
+            # into the V14-research served tree so the internal load succeeds.
+            src_path = (ROOT / '..' / '..' / '..' / 'V14-research' / 'exploit' / 'host' / 'document' / 'en' / 'ps5' / 'src').resolve()
+            cand = src_path / path.split('/src/', 1)[1].split('?')[0]
+            try:
+                if cand.is_file():
+                    data = cand.read_bytes()
+                    self.send_response(200)
+                    self.send_header('Content-Type', 'application/javascript; charset=utf-8')
+                    self.send_header('Content-Length', str(len(data)))
+                    self.send_header('Cache-Control', 'no-store')
+                    self.end_headers()
+                    self.wfile.write(data)
+                    return
+            except OSError:
+                pass
+
         target = STATIC.get(path)
         if target and target.is_file():
             data = target.read_bytes()
