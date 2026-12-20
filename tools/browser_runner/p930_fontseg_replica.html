@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"><title>p930 FontSeg ARW replica on 14.23 (cross-bench)</title></head>
+<body style="background:#000;color:#0f0;font-family:monospace;font-size:12px">
+<pre id="console" style="min-height:60vh"></pre>
+<script src="p930_prelude.js"></script>
+<script>
+// Page shell: p930 loads the upstream 06_fontseg.js (sread2 variant) after the
+// prelude defines window.RC + window.recon_beacon. The phase emits FONTSEG_*
+// beacons through recon_beacon; our serve.py logs them (POST /beacon/<tag>).
+// One-shot per page load (fresh WebProcess). CRASH_CLASS: HIGH (full ARW chain).
+'use strict';
+var LOG = document.getElementById('console');
+function bk(tag, d){
+  var s = String(d === undefined ? '' : d).slice(0, 180);
+  try{ fetch('/beacon/P930-'+tag+'-'+encodeURIComponent(s)+'&t='+Date.now(), {keepalive:true}).catch(function(){}); }catch(e){}
+  try{ new Image().src='/beacon/P930i-'+tag+'-'+encodeURIComponent(s)+'&t='+Date.now(); }catch(e){}
+  LOG.textContent += tag+' :: '+s+'\n';
+}
+function load_script(src){
+  return new Promise(function(resolve, reject){
+    var s = document.createElement('script');
+    var t = setTimeout(function(){ cleanup(); reject(new Error('timeout ' + src)); }, 15000);
+    function cleanup(){ clearTimeout(t); s.onload = null; s.onerror = null; s.remove(); }
+    s.src = src + (src.indexOf('?') >= 0 ? '&' : '?') + 'v=' + Date.now();
+    s.onload = function(){ cleanup(); resolve(); };
+    s.onerror = function(){ cleanup(); reject(new Error('load fail ' + src)); };
+    document.head.appendChild(s);
+  });
+}
+async function main(){
+  bk('BOOT','FontSeg replica run=' + window.RC.run);
+  bk('PRELUDE','RC + recon_beacon armed');
+  await load_script('fontseg_06.js');
+  bk('PHASE06','loaded and executed (FONTSEG_* beacons are flowing above)');
+  bk('DONE','p930 page complete — read FONTSEG_* beacon stream for the ARW proof');
+}
+main().catch(function(e){
+  bk('MAIN-EXC', String(e && e.message || e).slice(0,140));
+  bk('DONE','aborted');
+});
+</script>
+</body>
+</html>
