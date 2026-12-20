@@ -9,9 +9,9 @@ were measured; they are measurements, not truths.
 - console: unknown  (run: state.py check --ip <addr>)
 - kernel_base: 0xFFFFFFFF90A00000..0xFFFFFFFF98BFFFFF (130 MB image, 2MB aligned, decode tool) + stub 0xFFFFFFFF80000000; slide +0x10A00000; measured 2026-12-04 08:38 boot (1199a/1199b/1199c, 1552 child probes, 512+528+512 all spawned)
 - kernel_base_measured: -
-- last_probe: P927D-CLOSE
+- last_probe: UPSTREAM-PR404
 - active_question: -
-- next_action: P927D-CLOSE banked: campaign verdict for 14.23 userland = structural close under current measured bug classes. Post the rung-2 close to issue #77 (their chain stage-2 + our rung-2 gate map converge on the SAME conclusion from independent benches). Then: (1) watch upstream for 14.2x leak lanes; (2) watch scene (Jordy Jan-1, kernel-stage material); (3) keep the bench standing - all infrastructure (certs/fakedns/tree/14.23 firmware) persists for any future stage-2 attempt
+- next_action: UPSTREAM-PR404 banked: the zero-wash era verdict was correct for the OLD lane; gringoestrangeiro delivered the era-appropriate stage-2 via CSSSegmentedFontFace::fontRanges() reentrancy (m_cache 848B class-69 reclaim - separate path, NO contradiction with our zero-wash law which was scoped to the CAL_ADD carrier). WebProcess byte-level ARW proven [M] on retail 14.23 + JSC NativeExecutable::m_function arbitrary native entry call (cos-sin swap + GOT[14] getpid survival, no CFI). Remaining upstream blocker: native RIP/RSP pivot (setjmp return path broken by R15/m_vm overlap; real 14.23 jmp_buf layout = top suspect). OUR NEXT: (1) replicate FontSeg ARW on OUR console via our serve.py lane (fetch recon kit from pr404-fontseg branch: recon/agent/phases/06_fontseg.js + station); (2) after replication, the upstream back-half wiring the handoff wanted (backing/weak_face REAL values) becomes possible; (3) kernel R/W still open upstream too - the setjmp/jmp_buf layout is their top suspect and may need 14.23 libc dump
 - open_risks: -
 - notes: -
 - observation: the p897 crash is itself a finding: nothing in the loader-audited surface prior to this has killed the loader from a plain gadget-chain mmap alone
