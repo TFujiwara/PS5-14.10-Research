@@ -9,9 +9,9 @@ were measured; they are measurements, not truths.
 - console: unknown  (run: state.py check --ip <addr>)
 - kernel_base: 0xFFFFFFFF90A00000..0xFFFFFFFF98BFFFFF (130 MB image, 2MB aligned, decode tool) + stub 0xFFFFFFFF80000000; slide +0x10A00000; measured 2026-12-04 08:38 boot (1199a/1199b/1199c, 1552 child probes, 512+528+512 all spawned)
 - kernel_base_measured: -
-- last_probe: ELNINO-PORTFIX
+- last_probe: ELNINO-FIRE1
 - active_question: -
-- next_action: ELNINO-PORTFIX banked: operator runs python .\serve.py --host 192.168.0.70 (LAN-specific bind coexists with the node dev server). Then Guide -> hub -> ElNino link -> JB chain. Post-JB: kstuff.elf build + send to elfldr port 9021
+- next_action: ELNINO-FIRE1 banked: JB chain ran from our mirror to elfldr fetch (42s of kernel work). Operator reports: (1) PS5 screen Logs panel content - PID verdict? p12esc2 beacons? jailbreak notification?; (2) did the Guide freeze (expected)?; (3) if jailbroken: test elfldr port 9021 (payload-reloader or nc) and send kstuff.elf. If the chain failed at some stage, the Logs panel shows WHERE (their logger writes every step). NOTE: /hb.js 404 is harmless (optional Worker bootstrap, try/catch)
 - open_risks: -
 - notes: -
 - observation: the p897 crash is itself a finding: nothing in the loader-audited surface prior to this has killed the loader from a plain gadget-chain mmap alone
