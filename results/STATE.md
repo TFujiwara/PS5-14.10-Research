@@ -9,9 +9,9 @@ were measured; they are measurements, not truths.
 - console: unknown  (run: state.py check --ip <addr>)
 - kernel_base: 0xFFFFFFFF90A00000..0xFFFFFFFF98BFFFFF (130 MB image, 2MB aligned, decode tool) + stub 0xFFFFFFFF80000000; slide +0x10A00000; measured 2026-12-04 08:38 boot (1199a/1199b/1199c, 1552 child probes, 512+528+512 all spawned)
 - kernel_base_measured: -
-- last_probe: ELNINO-FIRE1
+- last_probe: ELNINO-JB-LANDED
 - active_question: -
-- next_action: ELNINO-FIRE1 banked: JB chain ran from our mirror to elfldr fetch (42s of kernel work). Operator reports: (1) PS5 screen Logs panel content - PID verdict? p12esc2 beacons? jailbreak notification?; (2) did the Guide freeze (expected)?; (3) if jailbroken: test elfldr port 9021 (payload-reloader or nc) and send kstuff.elf. If the chain failed at some stage, the Logs panel shows WHERE (their logger writes every step). NOTE: /hb.js 404 is harmless (optional Worker bootstrap, try/catch)
+- next_action: ELNINO-JB-LANDED banked: JAILBREAK LIVE on 14.23. Priority queue: (A) kstuff.elf to port 9021 (build from kstuff-ng source with 14.23 offsets + PS5 SDK + sqlite, OR test if EchoStretch published a 14.xx build), (B) post-JB probe battery via payload SDK: retest fence map + AIO + syscall surface in the granted context (our pre-JB rows = baseline for the comparison), (C) test FPKG install + FSELF loading once kstuff is in, (D) document the full serve trace + the post-JB environment for the ledger. The console stays jailbroken until power cycle — operator should decide whether to keep the session alive for payload loading or test persistence boundaries first
 - open_risks: -
 - notes: -
 - observation: the p897 crash is itself a finding: nothing in the loader-audited surface prior to this has killed the loader from a plain gadget-chain mmap alone
