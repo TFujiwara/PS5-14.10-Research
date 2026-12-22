@@ -338,6 +338,7 @@ class ProbeHandler(http.server.BaseHTTPRequestHandler):
             body = (b"<!DOCTYPE html><html><body style=color:#0f0 font-family:monospace>"
                     b"<h2>p921 - Kernelkatio v22.15c payload runner plan</h2>"
                     b"<ul>"
+                    b"<li><a href=/elnino/index.html>ElNino 14.23 JB (local mirror - full chain + elfldr, no external DNS)</a></li>"
                     b"<li><a href=/p930_fontseg_replica.html>p930 FontSeg ARW replica (upstream PR #404 - the era-appropriate stage-2)</a></li>"
                     b"<li><a href=/p927d_43720_rung2_real.html>p927d rung-2 (CLOSED: coupling map complete - see P927D-CLOSE)</a></li>"
                     b"<li><a href=/p927c_43720_handoff_bridge.html>p927c 43720-arm handoff bridge (rung-1 PASSED 3/3)</a></li>"
@@ -1206,6 +1207,30 @@ class ProbeHandler(http.server.BaseHTTPRequestHandler):
                     return
             except OSError:
                 pass
+
+        if path.startswith('/elnino/'):
+            # 2026-12-22: ElNino local mirror — serve the BreadJS/elnino tree
+            # (cloned at PS5-1410/elnino) so the JB runs from OUR lane without
+            # the 45.56.67.85 DNS dependency. Static files with MIME mapping.
+            rel = path.split('/elnino/', 1)[1] or 'index.html'
+            elnino_root = (ROOT / '..' / '..' / '..' / 'elnino').resolve()
+            cand = (elnino_root / rel).resolve()
+            if not str(cand).startswith(str(elnino_root)):
+                self.send_error(403)
+                return
+            if cand.is_file():
+                ext = cand.suffix.lower()
+                mime = MIME.get(ext, 'application/octet-stream' if ext == '.elf' else 'application/octet-stream')
+                data = cand.read_bytes()
+                self.send_response(200)
+                self.send_header('Content-Type', mime)
+                self.send_header('Content-Length', str(len(data)))
+                self.send_header('Cache-Control', 'no-store')
+                self.end_headers()
+                self.wfile.write(data)
+                return
+            self.send_error(404)
+            return
 
         target = STATIC.get(path)
         if target and target.is_file():
