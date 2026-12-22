@@ -9,9 +9,9 @@ were measured; they are measurements, not truths.
 - console: unknown  (run: state.py check --ip <addr>)
 - kernel_base: 0xFFFFFFFF90A00000..0xFFFFFFFF98BFFFFF (130 MB image, 2MB aligned, decode tool) + stub 0xFFFFFFFF80000000; slide +0x10A00000; measured 2026-12-04 08:38 boot (1199a/1199b/1199c, 1552 child probes, 512+528+512 all spawned)
 - kernel_base_measured: -
-- last_probe: ELNINO-RELEASE
+- last_probe: ELNINO-KSTUFF-PATCHES
 - active_question: -
-- next_action: ELNINO-RELEASE banked: PUBLIC 14.23 JAILBREAK EXISTS (BreadJS/elnino, userland R/W by SSN/Jaden Miller, elfldr payload delivery). The campaign's userland goal is delivered by the scene. New research frontier for OUR bench: post-jailbreak kernel mapping on 14.23 - our kernel fence map + AIO laws + syscall surface are the knowledge base for whatever runs after elfldr. Operator decision points: (A) run elnino directly on the console (DNS 45.56.67.85 + guide + breadjs.github.io/elnino) - first jailbreak of the bench, with our fence-map as the research follow-up; (B) keep the bench as-is and archive the campaign state; (C) contribute our kernel surface map upstream to the elnino/unknownlabs ecosystem. Note: our served probes (p923-p930) all remain valid for pre-jailbreak research on any 14.2x console
+- next_action: ELNINO-KSTUFF-PATCHES banked: kstuff-ng 14.23 support is COMPLETE in-repo (offsets + shellcore patches 36+ retail). Port plan: (1) operator runs elnino on console (DNS 45.56.67.85 + guide + breadjs.github.io/elnino + elfldr.elf at site root comes with their pages), (2) after elfldr lands: send kstuff.elf to port 9021 (ps5-payload-sdk style), (3) FPKG patch notification = success. Our serve.py can also mirror elnino locally if the operator prefers our lane. Build path for kstuff.elf: Ubuntu 24.04 + PS5 Payload SDK + sqlite 3.46.1 + clang-18/lld-18 (repo .github/workflows/build.yml is the recipe). Awaiting operator go: JB first, then kstuff
 - open_risks: -
 - notes: -
 - observation: the p897 crash is itself a finding: nothing in the loader-audited surface prior to this has killed the loader from a plain gadget-chain mmap alone
