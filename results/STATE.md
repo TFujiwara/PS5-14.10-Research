@@ -9,9 +9,9 @@ were measured; they are measurements, not truths.
 - console: unknown  (run: state.py check --ip <addr>)
 - kernel_base: 0xFFFFFFFF90A00000..0xFFFFFFFF98BFFFFF (130 MB image, 2MB aligned, decode tool) + stub 0xFFFFFFFF80000000; slide +0x10A00000; measured 2026-12-04 08:38 boot (1199a/1199b/1199c, 1552 child probes, 512+528+512 all spawned)
 - kernel_base_measured: -
-- last_probe: KSTUFF-SENT
+- last_probe: ELFDR-PIPELINE-TEST
 - active_question: -
-- next_action: KSTUFF-SENT banked: kstuff_1423.elf delivered via explicit --ip. Awaiting console screen: kstuff-ng notification = kernel patches active. If loaded: post-JB probe battery (fence map retest, AIO, syscall surface) via payload SDK. If no notification: elfldr may have rejected the ELF (check console screen for error). FPKG install blocked pending 14.23 fpkg_profiles entry
+- next_action: ELFDR-PIPELINE-TEST banked: canary payload sent. Operator: LOOK AT THE PS5 SCREEN NOW. hello_argv shows a notification banner. If YES = pipeline works, kstuff silence is kstuff-specific. If NO = elfldr broken, need to debug the JB->elfldr handoff
 - open_risks: -
 - notes: -
 - observation: the p897 crash is itself a finding: nothing in the loader-audited surface prior to this has killed the loader from a plain gadget-chain mmap alone
