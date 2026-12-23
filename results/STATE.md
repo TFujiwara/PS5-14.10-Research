@@ -9,9 +9,9 @@ were measured; they are measurements, not truths.
 - console: unknown  (run: state.py check --ip <addr>)
 - kernel_base: 0xFFFFFFFF90A00000..0xFFFFFFFF98BFFFFF (130 MB image, 2MB aligned, decode tool) + stub 0xFFFFFFFF80000000; slide +0x10A00000; measured 2026-12-04 08:38 boot (1199a/1199b/1199c, 1552 child probes, 512+528+512 all spawned)
 - kernel_base_measured: -
-- last_probe: KSTUFF-SEND-FAIL
+- last_probe: KSTUFF-SENT
 - active_question: -
-- next_action: KSTUFF-SEND-FAIL banked: send failed, ports timeout. Operator: check PS5 screen state. If JB is gone: re-run elnino from our mirror, wait for elfldr, immediately send kstuff.elf to port 9021. The console IP may change per boot - check DHCP. The send script is ready at E:\Proyectos\WIP\PS5-1410\PS5-14.10-Research\tools\send_kstuff.py
+- next_action: KSTUFF-SENT banked: kstuff_1423.elf delivered via explicit --ip. Awaiting console screen: kstuff-ng notification = kernel patches active. If loaded: post-JB probe battery (fence map retest, AIO, syscall surface) via payload SDK. If no notification: elfldr may have rejected the ELF (check console screen for error). FPKG install blocked pending 14.23 fpkg_profiles entry
 - open_risks: -
 - notes: -
 - observation: the p897 crash is itself a finding: nothing in the loader-audited surface prior to this has killed the loader from a plain gadget-chain mmap alone
